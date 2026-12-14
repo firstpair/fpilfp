@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Worked example: typed queries</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent" checked="checked"/></label><span class="number">8.</span> <span><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></span></div><table><tr class="numbered"><td class="num">8.1.</td><td><a href="../../Programming-with-Dependent-Types/Types-that-depend-on-values/">Types that depend on values</a></td></tr><tr class="numbered"><td class="num">8.2.</td><td><a href="../../Programming-with-Dependent-Types/Indexed-families/">Indexed families</a></td></tr><tr class="numbered"><td class="num">8.3.</td><td><a href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/">Parameters, indices, and universe levels</a></td></tr><tr class="numbered"><td class="num">8.4.</td><td><a href="../../Programming-with-Dependent-Types/The-universe-design-pattern/">The universe design pattern</a></td></tr><tr class="current numbered"><td class="num">8.5.</td><td><a href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/">Worked example: typed queries</a></td></tr><tr class="numbered"><td class="num">8.6.</td><td><a href="../../Programming-with-Dependent-Types/Pitfalls-what-the-type-checker-can-see/">Pitfalls: what the type checker can see</a></td></tr><tr class="numbered"><td class="num">8.7.</td><td><a href="../../Programming-with-Dependent-Types/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent-5" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent-5" checked="checked"/></label><span class="number">8.5.</span> <span class="current"><a href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/">Worked example: typed queries</a></span></div><table><tr class="numbered"><td class="num">8.5.1.</td><td><a href="#schemas-and-rows">Schemas and rows</a></td></tr><tr class="numbered"><td class="num">8.5.2.</td><td><a href="#evidence-that-doubles-as-a-pointer">Evidence that doubles as a pointer</a></td></tr><tr class="numbered"><td class="num">8.5.3.</td><td><a href="#expressions-and-queries">Expressions and queries</a></td></tr><tr class="numbered"><td class="num">8.5.4.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/The-universe-design-pattern/" rel="prev" title="8.4. The universe design pattern"><span class="arrow">←</span><span class="where">8.4. The universe design pattern</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/Pitfalls-what-the-type-checker-can-see/" rel="next" title="8.6. Pitfalls: what the type checker can see"><span class="where">8.6. Pitfalls: what the type checker can see</span><span class="arrow">→</span></a></nav><section><h1 id="worked-example-typed-queries">8.5. Worked example: typed queries</h1>
+<p>The techniques so far combine in a small typed query language, a cut-down relational algebra embedded in Lean. It is the original book’s worked example, shortened. The goal is concrete: a query that names a missing column, compares an integer to a string, or joins two tables with clashing column names should fail to compile, and the type of a query’s result should be computed from the query.</p>
+<h2 id="schemas-and-rows">8.5.1. Schemas and rows</h2>
+<p>Column types form a universe, and a schema is a list of named codes:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> DBType <span class="keyword token">where</span>
+  | int | string | bool
+  <span class="keyword token">deriving</span> BEq, Repr
+
+<span class="keyword token">abbrev</span> DBType.asType : DBType → Type
+  | .int =&gt; Int
+  | .string =&gt; String
+  | .bool =&gt; Bool
+
+<span class="keyword token">structure</span> Column <span class="keyword token">where</span>
+  name : String
+  contains : DBType
+  <span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">abbrev</span> Schema := List Column</code>
+<p>A schema is plain data: a <code>List</code> of structures holding a <code>String</code> and an enumeration. Nothing about it is type-level. The type of a row is computed from it by recursion, which makes <code>Schema</code> a universe as well, with <code>Row</code> as its decoder:</p>
+<code class="hl lean block"><span class="keyword token">abbrev</span> Row : Schema → Type
+  | [] =&gt; Unit
+  | [col] =&gt; col.contains.asType
+  | col1 :: col2 :: cols =&gt; col1.contains.asType × Row (col2 :: cols)
+
+<span class="keyword token">abbrev</span> Table (s : Schema) := List (Row s)
+
+<span class="keyword token">abbrev</span> peak : Schema := [
+  ⟨<span class="literal string token">"name"</span>, .string⟩,
+  ⟨<span class="literal string token">"location"</span>, .string⟩,
+  ⟨<span class="literal string token">"elevation"</span>, .int⟩,
+  ⟨<span class="literal string token">"lastVisited"</span>, .int⟩
+]
+
+<span class="keyword token">def</span> mountainDiary : Table peak := [
+  (<span class="literal string token">"Mount Nebo"</span>,       <span class="literal string token">"USA"</span>,     <span class="literal number token">3637</span>, <span class="literal number token">2013</span>),
+  (<span class="literal string token">"Moscow Mountain"</span>,  <span class="literal string token">"USA"</span>,     <span class="literal number token">1519</span>, <span class="literal number token">2015</span>),
+  (<span class="literal string token">"Himmelbjerget"</span>,    <span class="literal string token">"Denmark"</span>,  <span class="literal number token">147</span>, <span class="literal number token">2004</span>),
+  (<span class="literal string token">"Mount St. Helens"</span>, <span class="literal string token">"USA"</span>,     <span class="literal number token">2549</span>, <span class="literal number token">2010</span>)
+]
+
+<span class="keyword token">abbrev</span> waterfall : Schema := [
+  ⟨<span class="literal string token">"name"</span>, .string⟩,
+  ⟨<span class="literal string token">"location"</span>, .string⟩,
+  ⟨<span class="literal string token">"lastVisited"</span>, .int⟩
+]
+
+<span class="keyword token">def</span> waterfallDiary : Table waterfall := [
+  (<span class="literal string token">"Multnomah Falls"</span>, <span class="literal string token">"USA"</span>, <span class="literal number token">2018</span>),
+  (<span class="literal string token">"Shoshone Falls"</span>,  <span class="literal string token">"USA"</span>, <span class="literal number token">2014</span>)
+]</code>
+<p><code>Row peak</code> reduces to <code>String × String × Int × Int</code>, so rows are written as ordinary tuples, and a tuple of the wrong shape is a type error. The singleton case in <code>Row</code> exists to make that reduction come out without a trailing <code>Unit</code>. It has a cost, which shows up in the first function over rows. The natural two-case recursion is rejected:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Row.cells : (s : Schema) → Row s → List String
+  | [], () =&gt; []
+  | c :: cs, (v, r) =&gt; c.contains.render v :: cells cs r</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Type mismatch
+  (v, r)
+has type
+  ?m.7 × ?m.8
+but is expected to have type
+  Row (c :: cs)</span></span></pre>
+<p><code>Row (c :: cs)</code> is stuck: <code>Row</code> needs to know whether <code>cs</code> is empty before it can pick an arm. Every function that takes a row apart has to split the schema the same three ways <code>Row</code> does:</p>
+<code class="hl lean block"><span class="keyword token">def</span> DBType.render (t : DBType) (x : t.asType) : String :=
+  <span class="keyword token">match</span> t <span class="keyword token">with</span>
+  | .int =&gt; toString x
+  | .string =&gt; x
+  | .bool =&gt; toString x
+
+<span class="keyword token">def</span> Row.cells : (s : Schema) → Row s → List String
+  | [], () =&gt; []
+  | [c], v =&gt; [c.contains.render v]
+  | c :: _ :: _, (v, r) =&gt; c.contains.render v :: cells _ r
+
+<span class="keyword token">def</span> Table.render (s : Schema) (t : Table s) : String :=
+  <span class="keyword token">let</span> line (cells : List String) := <span class="literal string token">" | "</span>.intercalate cells
+  <span class="literal string token">"\n"</span>.intercalate (line (s.map (·.name)) :: t.map <span class="keyword token">fun</span> r =&gt; line (Row.cells s r))
+
+<span class="keyword token">#eval</span> IO.println (Table.render waterfall waterfallDiary)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">name | location | lastVisited
+Multnomah Falls | USA | 2018
+Shoshone Falls | USA | 2014</span></span></pre>
+<p><code>Table.render</code> shows the two lives of a schema in one function. In the signature, <code>s</code> constrains the type of <code>t</code>. In the body, the same <code>s</code> is a list that gets mapped over to print the header and recursed over to print each cell. No singleton, type-class reflection or code generation sits between the two uses.</p>
+<h2 id="evidence-that-doubles-as-a-pointer">8.5.2. Evidence that doubles as a pointer</h2>
+<p>A query that mentions a column needs to know the column is there. The claim “schema <code>s</code> has a column named <code>n</code> of type <code>t</code>” is expressed as an indexed family whose values are the possible justifications:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> HasCol : Schema → String → DBType → Type <span class="keyword token">where</span>
+  | here : HasCol (⟨name, t⟩ :: _) name t
+  | there : HasCol s name t → HasCol (_ :: s) name t
+
+<span class="keyword token">example</span> : HasCol peak <span class="literal string token">"elevation"</span> .int := .there (.there .here)</code>
+<p>Either the column is first in the schema (<code>here</code>), or it is in the tail (<code>there</code>). No constructor targets the empty schema, so <code>HasCol [] n t</code> has no values at all. The definition reads as inference rules for a membership proposition, and it could have been declared in <code>Prop</code>. It is in <code>Type</code> because programs will take it apart: a <code>HasCol</code> value is a unary number, <code>there (there here)</code> being 2, and that number is the position of the column. One value is at once evidence that a lookup will succeed and the pointer that performs it.</p>
+<code class="hl lean block"><span class="keyword token">def</span> Row.get (row : Row s) (col : HasCol s n t) : t.asType :=
+  <span class="keyword token">match</span> s, col, row <span class="keyword token">with</span>
+  | [_], .here, v =&gt; v
+  | _::_::_, .here, (v, _) =&gt; v
+  | _::_::_, .there next, (_, r) =&gt; get r next</code>
+<p>The return type is <code>t.asType</code>, computed from an index of the evidence, and there is no <code>Option</code>. The empty-schema case is absent because no <code>HasCol</code> fits it, and so is <code>.there</code> for a one-column schema, because its argument would be a <code>HasCol []</code>.</p>
+<p>Writing <code>there (there here)</code> by hand is no better than writing an index by hand. Since the indices determine which constructor applies, Lean can find the value by trying constructors until none is needed, which is what the tactic script <code>by repeat constructor!</code> does:</p>
+<code class="hl lean block"><span class="keyword token">example</span> : HasCol peak <span class="literal string token">"elevation"</span> .int := <span class="keyword token">by</span> <span class="keyword token">repeat</span> constructor!</code>
+<p>Tactics were introduced in <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a> and are the subject of <a href="../../Tactics-Induction-and-Proofs/"><em>Tactics, Induction, and Proofs</em></a>. Here, <code>constructor!</code> applies the first constructor whose type fits the goal, and <code>repeat</code> keeps going on whatever goals remain. The plain <code>constructor</code> does the same and adds a warning when more than one constructor fits, as happens here whenever a name matches, since <code>there</code> fits any non-empty schema. The warning is fair. With duplicate column names the type <code>HasCol s n t</code> has several values, they point at different columns, and which one you get matters. That is the difference between evidence in <code>Type</code> and a proof in <code>Prop</code>, where any two proofs of the same proposition are interchangeable.</p>
+<p>Projection onto a smaller schema needs one pointer per column kept, and a second family packages them:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Subschema : Schema → Schema → Type <span class="keyword token">where</span>
+  | nil : Subschema [] bigger
+  | cons : HasCol bigger n t → Subschema smaller bigger →
+      Subschema (⟨n, t⟩ :: smaller) bigger
+
+<span class="keyword token">def</span> Row.project (row : Row s) : (s' : Schema) → Subschema s' s → Row s'
+  | [], .nil =&gt; ()
+  | [_], .cons c .nil =&gt; row.get c
+  | _::_::_, .cons c cs =&gt; (row.get c, row.project _ cs)</code>
+<h2 id="expressions-and-queries">8.5.3. Expressions and queries</h2>
+<p>Expressions are the conditions of a <code>WHERE</code> clause. The schema they are evaluated against is the same in every subexpression, so it is a parameter; the type of the expression varies by constructor, so it is an index:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> DBExpr (s : Schema) : DBType → Type <span class="keyword token">where</span>
+  | col (n : String) (loc : HasCol s n t) : DBExpr s t
+  | eq (e1 e2 : DBExpr s t) : DBExpr s .bool
+  | lt (e1 e2 : DBExpr s .int) : DBExpr s .bool
+  | and (e1 e2 : DBExpr s .bool) : DBExpr s .bool
+  | const : t.asType → DBExpr s t
+
+<span class="keyword token">def</span> DBType.beq (t : DBType) (x y : t.asType) : Bool :=
+  <span class="keyword token">match</span> t <span class="keyword token">with</span>
+  | .int =&gt; x == y
+  | .string =&gt; x == y
+  | .bool =&gt; x == y
+
+<span class="keyword token">def</span> DBExpr.evaluate (row : Row s) : DBExpr s t → t.asType
+  | .col _ loc =&gt; row.get loc
+  | .eq (t := t) e1 e2 =&gt; t.beq (evaluate row e1) (evaluate row e2)
+  | .lt e1 e2 =&gt; evaluate row e1 &lt; evaluate row e2
+  | .and e1 e2 =&gt; evaluate row e1 &amp;&amp; evaluate row e2
+  | .const v =&gt; v</code>
+<p>This is the well-typed evaluator that every GADT tutorial builds, with two additions. The result type <code>t.asType</code> is computed from a code, so <code>evaluate</code> needs no tag on its result and no failure case. And a column reference carries its own <code>HasCol</code>, so an expression can mention only columns that its schema has. In the <code>.eq</code> arm, the pattern <code>(t := t)</code> binds the constructor’s implicit code, which then serves as the dictionary for comparing two values of a type known only at run time.</p>
+<p>A one-line macro hides the evidence search behind a column name:</p>
+<code class="hl lean block"><span class="keyword token">macro</span> <span class="literal string token">"c!"</span> n:term : term =&gt; `(DBExpr.col $n (<span class="keyword token">by</span> <span class="keyword token">repeat</span> constructor!))
+
+<span class="keyword token">def</span> tallInDenmark : DBExpr peak .bool :=
+  .and (.lt (.const <span class="literal number token">1000</span>) (c! <span class="literal string token">"elevation"</span>))
+       (.eq (c! <span class="literal string token">"location"</span>) (.const <span class="literal string token">"Denmark"</span>))
+
+<span class="keyword token">#eval</span> tallInDenmark.evaluate (<span class="literal string token">"Valby Bakke"</span>, <span class="literal string token">"Denmark"</span>, <span class="literal number token">31</span>, <span class="literal number token">2023</span>)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">false</span></span></pre>
+<p>The tactic runs at each use site against whatever schema is expected there. The constants needed no annotation: an expected <code>DBExpr peak .int</code> makes the argument type <code>DBType.int.asType</code>, which reduces to <code>Int</code>.</p>
+<p>Queries are indexed by the schema of their result:</p>
+<code class="hl lean block"><span class="keyword token">def</span> disjoint [BEq α] (xs ys : List α) : Bool :=
+  not (xs.any ys.contains || ys.any xs.contains)
+
+<span class="keyword token">inductive</span> Query : Schema → Type <span class="keyword token">where</span>
+  | table : Table s → Query s
+  | union : Query s → Query s → Query s
+  | select : Query s → DBExpr s .bool → Query s
+  | project : Query s → (s' : Schema) → Subschema s' s → Query s'
+  | product :
+      Query s1 → Query s2 →
+      disjoint (s1.map Column.name) (s2.map Column.name) →
+      Query (s1 ++ s2)
+  | prefixWith :
+      (n : String) → Query s →
+      Query (s.map <span class="keyword token">fun</span> c =&gt; {c <span class="keyword token">with</span> name := n ++ <span class="literal string token">"."</span> ++ c.name})</code>
+<p>Each constructor’s type is a typing rule. <code>union</code> requires both sides to share a schema. <code>select</code> requires a Boolean expression over the query’s own schema. <code>project</code> takes the target schema and the evidence that it is a subschema. The last two compute their result schemas with ordinary list functions: <code>++</code>, and <code>List.map</code> with a structure update. <code>product</code> also takes a third argument whose type is a <code>Bool</code> expression; Lean coerces a <code>Bool</code> <code>b</code> in type position to the proposition <code>b = true</code>, so the argument is a proof that the column names do not clash, and for concrete schemas <code>by decide</code> supplies it by evaluating <code>disjoint</code>.</p>
+<p>Running a query needs helpers that follow the shape of <code>Row</code> once more, and then one arm per constructor:</p>
+<code class="hl lean block"><span class="keyword token">def</span> addVal (v : c.contains.asType) (row : Row s) : Row (c :: s) :=
+  <span class="keyword token">match</span> s, row <span class="keyword token">with</span>
+  | [], () =&gt; v
+  | _ :: _, v' =&gt; (v, v')
+
+<span class="keyword token">def</span> Row.append (r1 : Row s1) (r2 : Row s2) : Row (s1 ++ s2) :=
+  <span class="keyword token">match</span> s1, r1 <span class="keyword token">with</span>
+  | [], () =&gt; r2
+  | [_], v =&gt; addVal v r2
+  | _::_::_, (v, r') =&gt; (v, r'.append r2)
+
+<span class="keyword token">def</span> prefixRow (row : Row s) :
+    Row (s.map <span class="keyword token">fun</span> c =&gt; {c <span class="keyword token">with</span> name := n ++ <span class="literal string token">"."</span> ++ c.name}) :=
+  <span class="keyword token">match</span> s, row <span class="keyword token">with</span>
+  | [], _ =&gt; ()
+  | [_], v =&gt; v
+  | _::_::_, (v, r) =&gt; (v, prefixRow r)
+
+<span class="keyword token">def</span> Query.exec : Query s → Table s
+  | .table t =&gt; t
+  | .union q1 q2 =&gt; exec q1 ++ exec q2
+  | .select q e =&gt; exec q |&gt;.filter e.evaluate
+  | .project q _ sub =&gt; exec q |&gt;.map (·.project _ sub)
+  | .product q1 q2 _ =&gt;
+    exec q1 |&gt;.flatMap <span class="keyword token">fun</span> r1 =&gt; (exec q2).map r1.append
+  | .prefixWith _ q =&gt; exec q |&gt;.map prefixRow</code>
+<p><code>prefixRow</code> returns the data it was given, unchanged. It exists to convince the type checker that a row for <code>s</code> is also a row for the renamed schema. Lean cannot see that without a walk down the schema, because <code>Row (s.map …)</code> is stuck until <code>s</code> is split, and the walk happens at run time. Such re-indexing functions are a recurring cost of indexed designs.</p>
+<p>A query over both diaries puts the pieces together:</p>
+<code class="hl lean block"><span class="keyword token">open</span> Query <span class="keyword token">in</span>
+<span class="keyword token">def</span> example2 :=
+  <span class="keyword token">let</span> mountain := table mountainDiary |&gt;.prefixWith <span class="literal string token">"mountain"</span>
+  <span class="keyword token">let</span> waterfall := table waterfallDiary |&gt;.prefixWith <span class="literal string token">"waterfall"</span>
+  mountain.product waterfall (<span class="keyword token">by</span> <span class="keyword token">decide</span>)
+    |&gt;.select (.eq (c! <span class="literal string token">"mountain.location"</span>) (c! <span class="literal string token">"waterfall.location"</span>))
+    |&gt;.project [⟨<span class="literal string token">"mountain.name"</span>, .string⟩, ⟨<span class="literal string token">"waterfall.name"</span>, .string⟩]
+        (<span class="keyword token">by</span> <span class="keyword token">repeat</span> constructor!)
+
+<span class="keyword token">#check</span> example2
+
+<span class="keyword token">def</span> Query.run {s : Schema} (q : Query s) : String :=
+  Table.render s q.exec
+
+<span class="keyword token">#eval</span> IO.println example2.run</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">example2 :
+  Query
+    [{ name := "mountain.name", contains := DBType.string }, { name := "waterfall.name", contains := DBType.string }]
+mountain.name | waterfall.name
+Mount Nebo | Multnomah Falls
+Mount Nebo | Shoshone Falls
+Moscow Mountain | Multnomah Falls
+Moscow Mountain | Shoshone Falls
+Mount St. Helens | Multnomah Falls
+Mount St. Helens | Shoshone Falls</span></span></pre>
+<p>Nobody wrote the type of <code>example2</code>. Lean computed the schema by running <code>List.map</code> and <code>++</code> on the input schemas during elaboration, found <code>"mountain.location"</code> in the result, and checked that both sides of the <code>.eq</code> have the same column type. <code>Query.run</code> then prints the header from its implicit argument <code>s</code>: the schema that existed at compile time to check the query is passed at run time to label the output. Nothing requires it to be a literal, either: a function <code>(s : Schema) → Table s → HasCol s "name" .string → …</code> works for a schema read from a file, provided the caller can produce the evidence.</p>
+<p>The errors are where the design shows its limits. A misspelled column:</p>
+<code class="hl lean block"><span class="keyword token">def</span> bad : DBExpr peak .bool := .lt (.const <span class="literal number token">1000</span>) (c! <span class="literal string token">"height"</span>)</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">unsolved goals
+⊢ HasCol [] "height" DBType.int</span></span></pre>
+<p>The search walked off the end of the schema, and the message reports where it stopped. It is accurate, and it is phrased in terms of the encoding. Omitting the prefixes in <code>example2</code> does better: <code>decide</code> reports that it proved <code>disjoint (List.map Column.name peak) (List.map Column.name waterfall) = true</code> to be false. A library built this way would keep <code>Query</code> as its typed core and put a macro layer with its own error messages on top.</p>
+<h2 id="exercises">8.5.4. Exercises</h2>
+<ul>
+<li>Add <code>diff : Query s → Query s → Query s</code>, which removes the rows of the second query from the first. You will need <code>Row.beq</code>, defined by recursion on the schema with the same three cases as <code>Row</code>.</li>
+<li>Add a <code>renameColumn</code> constructor that takes a <code>HasCol s n t</code> and a new name. Define <code>Schema.renameColumn</code> by recursion on the <code>HasCol</code>, use it in the result index, and write the re-indexing function on rows that <code>exec</code> needs.</li>
+<li>Evaluate <code>(by repeat constructor! : T)</code> with <code>#eval</code> for <code>T</code> among <code>Nat</code>, <code>List Nat</code>, <code>Vect Nat 4</code> and <code>Row [⟨"n", .int⟩, ⟨"ok", .bool⟩]</code>, and explain each result.</li>
+</ul>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/The-universe-design-pattern/" rel="prev" title="8.4. The universe design pattern"><span class="arrow">←</span><span class="where">8.4. The universe design pattern</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/Pitfalls-what-the-type-checker-can-see/" rel="next" title="8.6. Pitfalls: what the type checker can see"><span class="where">8.6. Pitfalls: what the type checker can see</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

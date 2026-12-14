@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>What your types compile to</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-10-performance" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-10-performance" checked="checked"/></label><span class="number">10.</span> <span><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></span></div><table><tr class="numbered"><td class="num">10.1.</td><td><a href="../../Programs-Proofs-and-Performance/Tail-recursion-in-Lean/">Tail recursion in Lean</a></td></tr><tr class="numbered"><td class="num">10.2.</td><td><a href="../../Programs-Proofs-and-Performance/Proving-the-fast-version-equal-to-the-clear-one/">Proving the fast version equal to the clear one</a></td></tr><tr class="numbered"><td class="num">10.3.</td><td><a href="../../Programs-Proofs-and-Performance/Arrays-and-termination/">Arrays and termination</a></td></tr><tr class="numbered"><td class="num">10.4.</td><td><a href="../../Programs-Proofs-and-Performance/Inequalities/">Inequalities</a></td></tr><tr class="numbered"><td class="num">10.5.</td><td><a href="../../Programs-Proofs-and-Performance/Bounded-numbers/">Bounded numbers</a></td></tr><tr class="numbered"><td class="num">10.6.</td><td><a href="../../Programs-Proofs-and-Performance/Insertion-sort-and-in-place-mutation/">Insertion sort and in-place mutation</a></td></tr><tr class="current numbered"><td class="num">10.7.</td><td><a href="../../Programs-Proofs-and-Performance/What-your-types-compile-to/">What your types compile to</a></td></tr><tr class="numbered"><td class="num">10.8.</td><td><a href="../../Programs-Proofs-and-Performance/When-to-prove/">When to prove</a></td></tr><tr class="numbered"><td class="num">10.9.</td><td><a href="../../Programs-Proofs-and-Performance/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-10-performance-7" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-10-performance-7" checked="checked"/></label><span class="number">10.7.</span> <span class="current"><a href="../../Programs-Proofs-and-Performance/What-your-types-compile-to/">What your types compile to</a></span></div><table><tr class="numbered"><td class="num">10.7.1.</td><td><a href="#exercise">Exercise</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-Proofs-and-Performance/Insertion-sort-and-in-place-mutation/" rel="prev" title="10.6. Insertion sort and in-place mutation"><span class="arrow">←</span><span class="where">10.6. Insertion sort and in-place mutation</span></a><a class="local-button active" href="../../Programs-Proofs-and-Performance/When-to-prove/" rel="next" title="10.8. When to prove"><span class="where">10.8. When to prove</span><span class="arrow">→</span></a></nav><section><h1 id="what-your-types-compile-to">10.7. What your types compile to</h1>
+<p>The definitions in Lean’s library are written for the logic. <code>Nat</code> is declared with <code>zero</code> and <code>succ</code>; an <code>Array</code> is declared as a structure containing a <code>List</code>. If the compiler took those declarations literally, nothing in this chapter would be fast. It does not: some types have a logical definition for proofs and a separate run-time representation.</p>
+<p>For ordinary inductive types, the representation is what you would guess. A constructor application is a heap object with a header (holding the reference count and the constructor tag) followed by its fields, a pointer each unless the field is a scalar, so <code>List</code> is a linked list. Three general rules then trim this:</p>
+<ul>
+<li><strong>Types, propositions and proofs are erased.</strong> They occupy no memory and cost no time. Any computation done in a proof never runs.</li>
+<li><strong>A structure with one relevant field is that field.</strong> After erasure, if a single-constructor type has exactly one field left, the wrapper disappears. <code>Subtype</code>, <code>Fin</code>, and any single-field structure of your own are free, so a <code>newtype</code> needs no keyword.</li>
+<li><strong>Constructors without relevant fields are constants.</strong> <code>none</code>, <code>[]</code>, <code>true</code> and the like are immediate values, not allocations, and a type whose constructors all look like that is compiled to a small integer.</li>
+</ul>
+<p>You can watch the last two happen:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Meters <span class="keyword token">where</span>
+  val : Float
+
+<span class="keyword token">inductive</span> Color <span class="keyword token">where</span>
+  | red | green | blue
+
+<span class="keyword token">set_option</span> trace.Compiler.result true <span class="keyword token">in</span>
+<span class="keyword token">def</span> Meters.add (a b : Meters) : Meters := ⟨a.val + b.val⟩
+
+<span class="keyword token">set_option</span> trace.Compiler.result true <span class="keyword token">in</span>
+<span class="keyword token">def</span> Color.next : Color → Color
+  | .red =&gt; .green
+  | .green =&gt; .blue
+  | .blue =&gt; .red</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">[Compiler.result] size: 1
+    def Meters.add a b : Float :=
+      let _x.1 := Float.add a b;
+      return _x.1
+…
+[Compiler.result] size: 7
+    def Color.next x.1 : UInt8 :=
+      cases x.1 : UInt8
+      | Color.red =&gt;
+        let _x.2 := 1;
+        return _x.2
+      …</span></span></pre>
+<p><code>Meters.add</code> is a function on raw <code>Float</code>s; <code>Color</code> is a byte.</p>
+<p>Beyond the general rules, these types are special-cased:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Type</th>
+<th>Logical definition</th>
+<th>At run time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Nat</code></td>
+<td><code>zero</code> and <code>succ</code></td>
+<td>A machine word when the value is below 2⁶³ (on a 64-bit platform), stored in place of the pointer; an arbitrary-precision integer otherwise</td>
+</tr>
+<tr>
+<td><code>Int</code></td>
+<td>Two constructors, each holding a <code>Nat</code></td>
+<td>The same scheme: small values unboxed, large ones as big integers</td>
+</tr>
+<tr>
+<td><code>UInt8</code>, <code>UInt16</code>, <code>UInt32</code>, <code>UInt64</code>, <code>USize</code></td>
+<td>A structure around a <code>BitVec</code> of that width</td>
+<td>Machine integers; <code>USize</code> is the platform’s <code>size_t</code></td>
+</tr>
+<tr>
+<td><code>Int8</code> … <code>Int64</code>, <code>ISize</code></td>
+<td>A structure around the unsigned type of the same width</td>
+<td>Machine integers</td>
+</tr>
+<tr>
+<td><code>Float</code></td>
+<td>A structure around <code>Float.Model</code>, a bit-level model of IEEE 754 doubles</td>
+<td>A machine double</td>
+</tr>
+<tr>
+<td><code>Char</code></td>
+<td>A <code>UInt32</code> with a proof that it is a Unicode scalar value</td>
+<td>A 32-bit integer</td>
+</tr>
+<tr>
+<td><code>Fin n</code></td>
+<td>A <code>Nat</code> with a proof</td>
+<td>The <code>Nat</code></td>
+</tr>
+<tr>
+<td><code>BitVec w</code></td>
+<td>A <code>Fin (2 ^ w)</code></td>
+<td>A <code>Nat</code>, so arbitrary precision</td>
+</tr>
+<tr>
+<td><code>String</code></td>
+<td>A structure holding a <code>ByteArray</code> and a proof that it is valid UTF-8</td>
+<td>A UTF-8 byte buffer with its length in code points cached</td>
+</tr>
+<tr>
+<td><code>Array α</code></td>
+<td>A structure holding a <code>List α</code></td>
+<td>A contiguous block of object pointers with size and capacity</td>
+</tr>
+</tbody>
+</table>
+<p>Some consequences for how you write code.</p>
+<p>Pattern matching on <code>Nat</code> with <code>0</code> and <code>n + 1</code> is compiled to a zero test and a decrement, and <code>+</code>, <code>*</code>, <code>/</code> and comparisons call arithmetic primitives, so there is no penalty for the unary definition. There is a penalty for defining your <em>own</em> unary numbers: a hand-rolled <code>inductive Pos</code> really is a chain of heap cells. Wrap a <code>Nat</code> in a subtype instead.</p>
+<p>A <code>Nat</code> never overflows, and for that it pays a tag check on each operation. When you want wrapping machine arithmetic, the <code>UInt</code> types give it. Scalars such as <code>UInt64</code> and <code>Float</code> are passed unboxed between functions and stored unboxed in structure fields, but an <code>Array Float</code> holds boxed elements, because arrays are uniform blocks of object pointers. <code>FloatArray</code> and <code>ByteArray</code> exist for the unboxed case.</p>
+<p>The fields and constructors of the special structures are for proofs. <code>Array.mk</code> applied to a list, or <code>arr.toList</code>, is a linear-time conversion between two different run-time representations, and <code>String.toByteArray</code> copies the bytes. In programs, stay with the operations (<code>push</code>, <code>arr[i]</code>, <code>foldl</code>, <code>String.append</code> and so on), many of which also update in place under the uniqueness rule of the previous section.</p>
+<h2 id="exercise">10.7.1. Exercise</h2>
+<ul>
+<li><a href="../../Type-Classes/"><em>Type Classes</em></a> defined <code>Pos</code> as an inductive type with <code>one</code> and <code>succ</code>. Redefine it as a <code>Subtype</code> (see <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a>), <code>def Pos := { n : Nat // n ≠ 0 }</code>, and give it <code>Add</code>, <code>Mul</code>, <code>ToString</code> and <code>OfNat</code> instances; the first two need small proofs that sums and products of nonzero numbers are nonzero (<code>omega</code> for one, <code>Nat.mul_ne_zero</code> for the other). Look at the compiler trace of your addition to see what is left of the subtype.</li>
+</ul>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-Proofs-and-Performance/Insertion-sort-and-in-place-mutation/" rel="prev" title="10.6. Insertion sort and in-place mutation"><span class="arrow">←</span><span class="where">10.6. Insertion sort and in-place mutation</span></a><a class="local-button active" href="../../Programs-Proofs-and-Performance/When-to-prove/" rel="next" title="10.8. When to prove"><span class="where">10.8. When to prove</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>One evaluator, many effects</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads" checked="checked"/></label><span class="number">6.</span> <span><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></span></div><table><tr class="numbered"><td class="num">6.1.</td><td><a href="../../Functors-Applicatives-and-Monads/The-pattern-in-Lean-s-notation/">The pattern, in Lean’s notation</a></td></tr><tr class="numbered"><td class="num">6.2.</td><td><a href="../../Functors-Applicatives-and-Monads/How-do-translates/">How <code>do</code> translates</a></td></tr><tr class="current numbered"><td class="num">6.3.</td><td><a href="../../Functors-Applicatives-and-Monads/One-evaluator-many-effects/">One evaluator, many effects</a></td></tr><tr class="numbered"><td class="num">6.4.</td><td><a href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/"><code>IO</code> is one of these</a></td></tr><tr class="numbered"><td class="num">6.5.</td><td><a href="../../Functors-Applicatives-and-Monads/Structures-that-extend-structures/">Structures that extend structures</a></td></tr><tr class="numbered"><td class="num">6.6.</td><td><a href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/">The hierarchy as it is</a></td></tr><tr class="numbered"><td class="num">6.7.</td><td><a href="../../Functors-Applicatives-and-Monads/An-applicative-that-is-not-a-monad/">An applicative that is not a monad</a></td></tr><tr class="numbered"><td class="num">6.8.</td><td><a href="../../Functors-Applicatives-and-Monads/Alternative-and/"><code>Alternative</code> and <code>&lt;|&gt;</code></a></td></tr><tr class="numbered"><td class="num">6.9.</td><td><a href="../../Functors-Applicatives-and-Monads/Universes/">Universes</a></td></tr><tr class="numbered"><td class="num">6.10.</td><td><a href="../../Functors-Applicatives-and-Monads/What-to-keep/">What to keep</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/How-do-translates/" rel="prev" title="6.2. How do translates"><span class="arrow">←</span><span class="where">6.2. How <code>do</code> translates</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/" rel="next" title="6.4. IO is one of these"><span class="where">6.4. <code>IO</code> is one of these</span><span class="arrow">→</span></a></nav><section><h1 id="one-evaluator-many-effects">6.3. One evaluator, many effects</h1>
+<p>The original book demonstrates the interface with an arithmetic evaluator that is generic twice over: in the monad, and in a set of extra operators whose meaning needs that monad.</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Expr (op : Type) <span class="keyword token">where</span>
+  | const : Int → Expr op
+  | prim : op → Expr op → Expr op → Expr op
+
+<span class="keyword token">inductive</span> Prim (special : Type) <span class="keyword token">where</span>
+  | plus | minus | times
+  | other : special → Prim special
+
+<span class="keyword token">def</span> applyPrim [Monad m] (applySpecial : special → Int → Int → m Int) :
+    Prim special → Int → Int → m Int
+  | .plus, x, y =&gt; pure (x + y)
+  | .minus, x, y =&gt; pure (x - y)
+  | .times, x, y =&gt; pure (x * y)
+  | .other op, x, y =&gt; applySpecial op x y
+
+<span class="keyword token">def</span> evaluateM [Monad m] (applySpecial : special → Int → Int → m Int) :
+    Expr (Prim special) → m Int
+  | .const n =&gt; pure n
+  | .prim p e₁ e₂ =&gt; <span class="keyword token">do</span>
+    <span class="keyword token">let</span> v₁ ← evaluateM applySpecial e₁
+    <span class="keyword token">let</span> v₂ ← evaluateM applySpecial e₂
+    applyPrim applySpecial p v₁ v₂</code>
+<p>Addition, subtraction and multiplication are total and need nothing from <code>m</code> but <code>pure</code>. Everything interesting arrives through <code>special</code> and its interpreter.</p>
+<p><strong>Division that can fail.</strong> One special operator, two interpreters, and the choice between <code>Option</code> and <code>Except</code> is made at the call site:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> CanFail <span class="keyword token">where</span>
+  | div
+
+<span class="keyword token">def</span> divOption : CanFail → Int → Int → Option Int
+  | .div, x, y =&gt; <span class="keyword token">if</span> y == <span class="literal number token">0</span> <span class="keyword token">then</span> none <span class="keyword token">else</span> pure (x / y)
+
+<span class="keyword token">def</span> divExcept : CanFail → Int → Int → Except String Int
+  | .div, x, y =&gt;
+    <span class="keyword token">if</span> y == <span class="literal number token">0</span> <span class="keyword token">then</span> throw <span class="literal string token">s!"Tried to divide {x} by zero"</span> <span class="keyword token">else</span> pure (x / y)
+
+<span class="keyword token">open</span> Expr Prim <span class="keyword token">in</span>
+<span class="keyword token">def</span> fourteenOverZero : Expr (Prim CanFail) :=
+  prim (other .div) (prim plus (const <span class="literal number token">6</span>) (const <span class="literal number token">8</span>)) (prim minus (const <span class="literal number token">5</span>) (const <span class="literal number token">5</span>))
+
+<span class="keyword token">#eval</span> evaluateM divOption fourteenOverZero
+<span class="keyword token">#eval</span> evaluateM divExcept fourteenOverZero</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">none
+Except.error "Tried to divide 14 by zero"</span></span></pre>
+<p><code>throw</code> is not <code>Except</code>-specific. It is a method of the class <code>MonadExcept</code>, which <a href="../../Monad-Transformers-and-Imperative-do/"><em>Monad Transformers and Imperative <code>do</code></em></a> treats in full; for <code>Except ε</code> it is <code>Except.error</code>.</p>
+<p><strong>No effects.</strong> If there are no special operators, <code>special</code> is the empty type <code>Empty</code>, the interpreter has no cases to handle, and the evaluator runs in <code>Id</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> applyEmpty [Monad m] (op : Empty) (_ : Int) (_ : Int) : m Int :=
+  <span class="keyword token">nomatch</span> op
+
+<span class="keyword token">open</span> Expr Prim <span class="keyword token">in</span>
+<span class="keyword token">#eval</span> evaluateM (m := Id) applyEmpty (prim plus (const <span class="literal number token">5</span>) (const (-<span class="literal number token">14</span>)))</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">-9</span></span></pre>
+<p><code>nomatch op</code> is a <code>match</code> with zero arms, accepted because <code>Empty</code> has zero constructors.</p>
+<p><strong>An environment.</strong> A reader monad is a function from some configuration. The special operators are names, looked up in a table supplied when the evaluator is run:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Reader (ρ : Type) (α : Type) : Type := ρ → α
+
+<span class="keyword token">def</span> Reader.ask : Reader ρ ρ := <span class="keyword token">fun</span> env =&gt; env
+
+<span class="keyword token">instance</span> : Monad (Reader ρ) <span class="keyword token">where</span>
+  pure a := <span class="keyword token">fun</span> _ =&gt; a
+  bind x f := <span class="keyword token">fun</span> env =&gt; f (x env) env
+
+<span class="keyword token">abbrev</span> Env : Type := List (String × (Int → Int → Int))
+
+<span class="keyword token">def</span> applyNamed (op : String) (x y : Int) : Reader Env Int := <span class="keyword token">do</span>
+  <span class="keyword token">match</span> (← Reader.ask).lookup op <span class="keyword token">with</span>
+  | none =&gt; pure <span class="literal number token">0</span>
+  | some f =&gt; pure (f x y)
+
+<span class="keyword token">open</span> Expr Prim <span class="keyword token">in</span>
+<span class="keyword token">#eval</span> evaluateM applyNamed
+  (prim (other <span class="literal string token">"max"</span>) (prim plus (const <span class="literal number token">5</span>) (const <span class="literal number token">4</span>)) (prim times (const <span class="literal number token">3</span>) (const <span class="literal number token">2</span>)))
+  [(<span class="literal string token">"max"</span>, max), (<span class="literal string token">"mod"</span>, (· % ·))]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">9</span></span></pre>
+<p>The evaluator’s result is a function awaiting the environment, and the last line of the <code>#eval</code> supplies it. In real code the library’s <code>ReaderT</code> and its <code>read</code> play these roles; both are in <a href="../../Monad-Transformers-and-Imperative-do/"><em>Monad Transformers and Imperative <code>do</code></em></a>.</p>
+<p><strong>Nondeterminism.</strong> With no <code>Monad List</code>, the original defines a lazy stream of results. Lean is strict, so laziness is spelled out as a function from <code>Unit</code>:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Many (α : Type) <span class="keyword token">where</span>
+  | none : Many α
+  | more : α → (Unit → Many α) → Many α
+
+<span class="keyword token">def</span> Many.one (x : α) : Many α := .more x <span class="keyword token">fun</span> () =&gt; .none
+
+<span class="keyword token">def</span> Many.union : Many α → Many α → Many α
+  | .none, ys =&gt; ys
+  | .more x xs, ys =&gt; .more x <span class="keyword token">fun</span> () =&gt; (xs ()).union ys
+
+<span class="keyword token">def</span> Many.fromList : List α → Many α
+  | [] =&gt; .none
+  | x :: xs =&gt; .more x <span class="keyword token">fun</span> () =&gt; fromList xs
+
+<span class="keyword token">def</span> Many.takeAll : Many α → List α
+  | .none =&gt; []
+  | .more x xs =&gt; x :: (xs ()).takeAll
+
+<span class="keyword token">def</span> Many.bind : Many α → (α → Many β) → Many β
+  | .none, _ =&gt; .none
+  | .more x xs, f =&gt; (f x).union ((xs ()).bind f)
+
+<span class="keyword token">instance</span> : Monad Many <span class="keyword token">where</span>
+  pure := Many.one
+  bind := Many.bind</code>
+<p>A <code>choose</code> operator returns either operand, and division by zero is a dead end instead of an error:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> NeedsSearch <span class="keyword token">where</span>
+  | div | choose
+
+<span class="keyword token">def</span> applySearch : NeedsSearch → Int → Int → Many Int
+  | .choose, x, y =&gt; Many.fromList [x, y]
+  | .div, x, y =&gt; <span class="keyword token">if</span> y == <span class="literal number token">0</span> <span class="keyword token">then</span> .none <span class="keyword token">else</span> pure (x / y)
+
+<span class="keyword token">open</span> Expr Prim <span class="keyword token">in</span>
+<span class="keyword token">#eval</span> (evaluateM applySearch
+  (prim (other .div) (const <span class="literal number token">90</span>)
+    (prim (other .choose) (const <span class="literal number token">0</span>) (prim (other .choose) (const <span class="literal number token">2</span>) (const <span class="literal number token">5</span>))))).takeAll</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">[45, 18]</span></span></pre>
+<p><strong>Tracing.</strong> A special operator can wrap an ordinary one and record its operands on the way through:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> ToTrace (α : Type) <span class="keyword token">where</span>
+  | trace : α → ToTrace α
+
+<span class="keyword token">def</span> applyTraced : ToTrace (Prim Empty) → Int → Int → WithLog (Int × Int) Int
+  | .trace p, x, y =&gt; <span class="keyword token">do</span>
+    save (x, y)
+    applyPrim applyEmpty p x y
+
+<span class="keyword token">open</span> Expr Prim ToTrace <span class="keyword token">in</span>
+<span class="keyword token">#eval</span> evaluateM applyTraced
+  (prim (other (trace times))
+    (prim (other (trace plus)) (const <span class="literal number token">1</span>) (const <span class="literal number token">2</span>))
+    (prim (other (trace minus)) (const <span class="literal number token">3</span>) (const <span class="literal number token">4</span>)))</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ log := [(1, 2), (3, 4), (3, -1)], val := -3 }</span></span></pre>
+<p>Five behaviors, and <code>evaluateM</code> was not edited once. The effect is a parameter, in two halves: a type constructor with its instance, and an interpreter for the operations that need it. Haskell and Scala readers will recognize a tagless-final interpreter with the dictionary passed by hand. Lean code in the wild uses that style heavily, with classes such as <code>MonadState</code> in place of the <code>applySpecial</code> argument.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/How-do-translates/" rel="prev" title="6.2. How do translates"><span class="arrow">←</span><span class="where">6.2. How <code>do</code> translates</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/" rel="next" title="6.4. IO is one of these"><span class="where">6.4. <code>IO</code> is one of these</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

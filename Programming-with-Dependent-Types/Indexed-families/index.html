@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Indexed families</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent" checked="checked"/></label><span class="number">8.</span> <span><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></span></div><table><tr class="numbered"><td class="num">8.1.</td><td><a href="../../Programming-with-Dependent-Types/Types-that-depend-on-values/">Types that depend on values</a></td></tr><tr class="current numbered"><td class="num">8.2.</td><td><a href="../../Programming-with-Dependent-Types/Indexed-families/">Indexed families</a></td></tr><tr class="numbered"><td class="num">8.3.</td><td><a href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/">Parameters, indices, and universe levels</a></td></tr><tr class="numbered"><td class="num">8.4.</td><td><a href="../../Programming-with-Dependent-Types/The-universe-design-pattern/">The universe design pattern</a></td></tr><tr class="numbered"><td class="num">8.5.</td><td><a href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/">Worked example: typed queries</a></td></tr><tr class="numbered"><td class="num">8.6.</td><td><a href="../../Programming-with-Dependent-Types/Pitfalls-what-the-type-checker-can-see/">Pitfalls: what the type checker can see</a></td></tr><tr class="numbered"><td class="num">8.7.</td><td><a href="../../Programming-with-Dependent-Types/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent-2" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent-2" checked="checked"/></label><span class="number">8.2.</span> <span class="current"><a href="../../Programming-with-Dependent-Types/Indexed-families/">Indexed families</a></span></div><table><tr class="numbered"><td class="num">8.2.1.</td><td><a href="#impossible-cases">Impossible cases</a></td></tr><tr class="numbered"><td class="num">8.2.2.</td><td><a href="#the-index-is-an-ordinary-argument">The index is an ordinary argument</a></td></tr><tr class="numbered"><td class="num">8.2.3.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/Types-that-depend-on-values/" rel="prev" title="8.1. Types that depend on values"><span class="arrow">←</span><span class="where">8.1. Types that depend on values</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/" rel="next" title="8.3. Parameters, indices, and universe levels"><span class="where">8.3. Parameters, indices, and universe levels</span><span class="arrow">→</span></a></nav><section><h1 id="indexed-families">8.2. Indexed families</h1>
+<p><code>List α</code> takes an argument, and every constructor builds a <code>List α</code> for the same <code>α</code>. An inductive type may also take arguments that differ from constructor to constructor. The standard first example is the list that knows its length:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Vect (α : Type u) : Nat → Type u <span class="keyword token">where</span>
+  | nil : Vect α <span class="literal number token">0</span>
+  | cons : α → Vect α n → Vect α (n + <span class="literal number token">1</span>)
+  <span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">example</span> : Vect String <span class="literal number token">2</span> := .cons <span class="literal string token">"one"</span> (.cons <span class="literal string token">"two"</span> .nil)</code>
+<p><code>α</code> is declared before the colon and is the same everywhere: it is a <em>parameter</em>. The <code>Nat</code> after the colon is an <em>index</em>: <code>nil</code> builds a vector at index <code>0</code>, and <code>cons</code> takes a vector at any <code>n</code> to one at <code>n + 1</code>. A type with indices is an <em>indexed family</em>, because it is better thought of as a collection of types, one per index value, each with its own set of usable constructors. <code>Vect String 0</code> has only <code>nil</code>. <code>Vect String 5</code> has only <code>cons</code>.</p>
+<p>This is what Haskell and OCaml call a GADT. The Haskell rendering needs a second, promoted copy of the naturals to index with:</p>
+<pre class="haskell"><code>data Vec (n :: Nat) a where
+  VNil  :: Vec 'Z a
+  VCons :: a -&gt; Vec n a -&gt; Vec ('S n) a</code></pre>
+<p>In Lean the index is the ordinary <code>Nat</code>, and <code>n + 1</code> is the ordinary addition.</p>
+<p>Getting the index wrong is a type error like any other, even though <code>0</code> and <code>3</code> are not types: <code>Vect.nil</code> is rejected where a <code>Vect String 3</code> is expected. More instructive is what happens when the index is a variable:</p>
+<code class="hl lean block"><span class="keyword token">example</span> : Vect String n := Vect.nil</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Type mismatch
+  Vect.nil
+has type
+  Vect ?m.2 0
+but is expected to have type
+  Vect String n</span></span></pre>
+<p>No constructor produces a <code>Vect String n</code> for an unknown <code>n</code>. To build one you must first learn something about <code>n</code>, and you learn it by matching:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.replicate (n : Nat) (x : α) : Vect α n :=
+  <span class="keyword token">match</span> n <span class="keyword token">with</span>
+  | <span class="literal number token">0</span> =&gt; .nil
+  | k + <span class="literal number token">1</span> =&gt; .cons x (replicate k x)
+
+<span class="keyword token">#eval</span> Vect.replicate <span class="literal number token">3</span> <span class="literal string token">"ho"</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Vect.cons "ho" (Vect.cons "ho" (Vect.cons "ho" (Vect.nil)))</span></span></pre>
+<p>In the first arm the expected type has become <code>Vect α 0</code>, in the second <code>Vect α (k + 1)</code>, and each now fits one constructor. If you replace the right-hand sides with <code>_</code>, Lean reports each refined goal:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">don't know how to synthesize placeholder
+context:
+α : Type u_1
+n : Nat
+x : α
+k : Nat
+⊢ Vect α (k + 1)</span></span></pre>
+<p>Working this way, with the type telling you what remains, is the normal mode of dependently typed programming. The type also rules out wrong programs that a <code>List</code> version would accept: a second <code>cons</code> in the recursive arm is an error, because a <code>Vect α (k + 1 + 1)</code> is not a <code>Vect α (k + 1)</code>.</p>
+<h2 id="impossible-cases">8.2.1. Impossible cases</h2>
+<p>The refinement runs in the other direction too: matching on a <code>Vect</code> teaches Lean about its index. Here is <code>zip</code> for vectors of equal length:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.zip : Vect α n → Vect β n → Vect (α × β) n
+  | .nil, .nil =&gt; .nil
+  | .cons x xs, .cons y ys =&gt; .cons (x, y) (zip xs ys)</code>
+<p>Two arms, and Lean accepts the definition as total. The same two arms for <code>List</code> are rejected:</p>
+<code class="hl lean block"><span class="keyword token">def</span> zipL : List α → List β → List (α × β)
+  | [], [] =&gt; []
+  | x :: xs, y :: ys =&gt; (x, y) :: zipL xs ys</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Missing cases:
+[], (List.cons _ _)
+(List.cons _ _), []</span></span></pre>
+<p>For <code>Vect</code> those cases cannot occur, and Lean works that out by unification. Each pattern’s constructor has a declared result type, and Lean unifies that type’s indices with the indices of the value being matched. The pattern <code>.nil</code> on the first argument forces <code>n</code> to be <code>0</code>. The second argument therefore has type <code>Vect β 0</code>, and trying <code>.cons</code> against it means unifying <code>0</code> with <code>m + 1</code>: two different constructors of <code>Nat</code>, which never unify. The case is impossible, so no arm is needed. If you write one anyway, it is a type error and not dead code:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.zip : Vect α n → Vect β n → Vect (α × β) n
+  | .nil, .nil =&gt; .nil
+  | .nil, .cons y ys =&gt; .nil
+  | .cons x xs, .cons y ys =&gt; .cons (x, y) (zip xs ys)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Type mismatch
+  cons y ys
+has type
+  Vect ?m.10 (?m.16 + 1)
+but is expected to have type
+  Vect β 0</span></span></pre>
+<p>Calling <code>zip</code> on vectors whose lengths are not known to agree fails at the call:</p>
+<code class="hl lean block"><span class="keyword token">def</span> zipAny (xs : Vect α n) (ys : Vect β k) := Vect.zip xs ys</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Application type mismatch: The argument
+  ys
+has type
+  Vect β k
+but is expected to have type
+  Vect (?m.14 xs ys) n
+in the application
+  xs.zip ys</span></span></pre>
+<p>The same reasoning removes <code>Option</code> from the functions that are partial on lists. A signature can demand a non-empty vector by its index, and then only <code>cons</code> can match:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.head : Vect α (n + <span class="literal number token">1</span>) → α
+  | .cons x _ =&gt; x
+
+<span class="keyword token">def</span> Vect.tail : Vect α (n + <span class="literal number token">1</span>) → Vect α n
+  | .cons _ xs =&gt; xs
+
+<span class="keyword token">def</span> Vect.map (f : α → β) : Vect α n → Vect β n
+  | .nil =&gt; .nil
+  | .cons x xs =&gt; .cons (f x) (map f xs)
+
+<span class="keyword token">def</span> Vect.nth : Vect α n → Fin n → α
+  | .cons x _, ⟨<span class="literal number token">0</span>, _⟩ =&gt; x
+  | .cons _ xs, ⟨i + <span class="literal number token">1</span>, h⟩ =&gt; xs.nth ⟨i, Nat.lt_of_succ_lt_succ h⟩</code>
+<p><code>Fin n</code> is the type of natural numbers below <code>n</code>: a <code>Nat</code> paired with a proof of the bound, treated in <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>. <code>Vect.nth</code> has no arm for <code>.nil</code> because a <code>Fin 0</code> would have to contain a number below zero, and Lean sees that as well. The type of <code>Vect.map</code> says something its <code>List</code> counterpart only documents: the output has as many elements as the input.</p>
+<h2 id="the-index-is-an-ordinary-argument">8.2.2. The index is an ordinary argument</h2>
+<p>In <code>Vect.zip</code>, <code>n</code> is an implicit argument. Implicit means the elaborator fills it in; it does not mean erased. The length is there to be used:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.length (_ : Vect α n) : Nat := n
+
+<span class="keyword token">#eval</span> (Vect.replicate <span class="literal number token">4</span> 'x').length</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">4</span></span></pre>
+<p><code>Vect.length</code> returns its implicit argument without looking at the vector. In Haskell the type-level <code>n</code> does not exist at run time, and recovering it takes a type class or a singleton; here it was a <code>Nat</code> all along. Lean’s compiler erases types and proofs and nothing else. An index of a data type such as <code>Nat</code> is passed like any other argument and stored like one: each <code>cons</code> cell of a <code>Vect</code> holds its <code>n</code> as a field.</p>
+<p>Lengths can also be computed from run-time data, which is where <code>Sigma</code> comes back. A list converts to a vector whose length is an expression mentioning the list, and a filter must return its length with its result, because no caller can know it in advance:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.ofList : (xs : List α) → Vect α xs.length
+  | [] =&gt; .nil
+  | x :: xs =&gt; .cons x (ofList xs)
+
+<span class="keyword token">def</span> Vect.filter (p : α → Bool) : Vect α n → (k : Nat) × Vect α k
+  | .nil =&gt; ⟨<span class="literal number token">0</span>, .nil⟩
+  | .cons x xs =&gt;
+    <span class="keyword token">let</span> ⟨k, ys⟩ := xs.filter p
+    <span class="keyword token">if</span> p x <span class="keyword token">then</span> ⟨k + <span class="literal number token">1</span>, .cons x ys⟩ <span class="keyword token">else</span> ⟨k, ys⟩
+
+<span class="keyword token">#check</span> Vect.ofList [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>]
+<span class="keyword token">#eval</span> (Vect.ofList [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>, <span class="literal number token">5</span>]).filter (· % <span class="literal number token">2</span> == <span class="literal number token">1</span>)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Vect.ofList [1, 2, 3] : Vect Nat [1, 2, 3].length
+⟨3, Vect.cons 1 (Vect.cons 3 (Vect.cons 5 (Vect.nil)))⟩</span></span></pre>
+<p><code>Vect.ofList</code> type-checks because <code>[].length</code> reduces to <code>0</code> and <code>(x :: xs).length</code> to <code>xs.length + 1</code>, which are the indices <code>nil</code> and <code>cons</code> produce. Keep that observation in mind: the definition was accepted because of how <code>List.length</code> happens to be written.</p>
+<h2 id="exercises">8.2.3. Exercises</h2>
+<ul>
+<li>Define <code>Vect.zipWith : (α → β → γ) → Vect α n → Vect β n → Vect γ n</code> and <code>Vect.unzip : Vect (α × β) n → Vect α n × Vect β n</code>. Add a deliberately wrong arm to each and read the error.</li>
+<li>Define <code>Vect.push : Vect α n → α → Vect α (n + 1)</code>, which adds an element at the end. Then try the result type <code>Vect α (1 + n)</code> and see which arm breaks.</li>
+<li>Define <code>Vect.drop : (n : Nat) → Vect α (k + n) → Vect α k</code> and <code>Vect.take : (n : Nat) → Vect α (k + n) → Vect α n</code>. Explain why the index is written <code>k + n</code> and not <code>n + k</code>. (The last section of this chapter gives the answer.)</li>
+<li>Write a function of type <code>(n : Nat) → List α → Option (Vect α n)</code>.</li>
+</ul>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/Types-that-depend-on-values/" rel="prev" title="8.1. Types that depend on values"><span class="arrow">←</span><span class="where">8.1. Types that depend on values</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/" rel="next" title="8.3. Parameters, indices, and universe levels"><span class="where">8.3. Parameters, indices, and universe levels</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

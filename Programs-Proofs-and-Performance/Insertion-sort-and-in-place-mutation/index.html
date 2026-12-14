@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Insertion sort and in-place mutation</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-10-performance" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-10-performance" checked="checked"/></label><span class="number">10.</span> <span><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></span></div><table><tr class="numbered"><td class="num">10.1.</td><td><a href="../../Programs-Proofs-and-Performance/Tail-recursion-in-Lean/">Tail recursion in Lean</a></td></tr><tr class="numbered"><td class="num">10.2.</td><td><a href="../../Programs-Proofs-and-Performance/Proving-the-fast-version-equal-to-the-clear-one/">Proving the fast version equal to the clear one</a></td></tr><tr class="numbered"><td class="num">10.3.</td><td><a href="../../Programs-Proofs-and-Performance/Arrays-and-termination/">Arrays and termination</a></td></tr><tr class="numbered"><td class="num">10.4.</td><td><a href="../../Programs-Proofs-and-Performance/Inequalities/">Inequalities</a></td></tr><tr class="numbered"><td class="num">10.5.</td><td><a href="../../Programs-Proofs-and-Performance/Bounded-numbers/">Bounded numbers</a></td></tr><tr class="current numbered"><td class="num">10.6.</td><td><a href="../../Programs-Proofs-and-Performance/Insertion-sort-and-in-place-mutation/">Insertion sort and in-place mutation</a></td></tr><tr class="numbered"><td class="num">10.7.</td><td><a href="../../Programs-Proofs-and-Performance/What-your-types-compile-to/">What your types compile to</a></td></tr><tr class="numbered"><td class="num">10.8.</td><td><a href="../../Programs-Proofs-and-Performance/When-to-prove/">When to prove</a></td></tr><tr class="numbered"><td class="num">10.9.</td><td><a href="../../Programs-Proofs-and-Performance/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-10-performance-6" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-10-performance-6" checked="checked"/></label><span class="number">10.6.</span> <span class="current"><a href="../../Programs-Proofs-and-Performance/Insertion-sort-and-in-place-mutation/">Insertion sort and in-place mutation</a></span></div><table><tr class="numbered"><td class="num">10.6.1.</td><td><a href="#reference-counting-and-uniqueness">Reference counting and uniqueness</a></td></tr><tr class="numbered"><td class="num">10.6.2.</td><td><a href="#the-inner-loop">The inner loop</a></td></tr><tr class="numbered"><td class="num">10.6.3.</td><td><a href="#the-outer-loop">The outer loop</a></td></tr><tr class="numbered"><td class="num">10.6.4.</td><td><a href="#observing-sharing">Observing sharing</a></td></tr><tr class="numbered"><td class="num">10.6.5.</td><td><a href="#how-to-lose-the-optimization">How to lose the optimization</a></td></tr><tr class="numbered"><td class="num">10.6.6.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-Proofs-and-Performance/Bounded-numbers/" rel="prev" title="10.5. Bounded numbers"><span class="arrow">←</span><span class="where">10.5. Bounded numbers</span></a><a class="local-button active" href="../../Programs-Proofs-and-Performance/What-your-types-compile-to/" rel="next" title="10.7. What your types compile to"><span class="where">10.7. What your types compile to</span><span class="arrow">→</span></a></nav><section><h1 id="insertion-sort-and-in-place-mutation">10.6. Insertion sort and in-place mutation</h1>
+<p>Bounds and termination proofs have counterparts in languages with refinement types. This section is about something that belongs to Lean’s runtime: a pure function that takes an array and returns an array can overwrite its argument.</p>
+<h2 id="reference-counting-and-uniqueness">10.6.1. Reference counting and uniqueness</h2>
+<p>Lean manages memory by reference counting. Each heap object carries a count of the references to it, and the compiled code increments and decrements those counts as values are passed and dropped. Strict, pure code has no way to build a cycle, so the usual weakness of reference counting does not arise in it.</p>
+<p>The count is also available as information. When <code>Array.set</code>, <code>Array.swap</code>, <code>Array.push</code> and similar primitives receive an array whose count is exactly one, the caller’s reference is the only one in existence, and the caller is handing it over. Nobody can observe the old value afterwards. The primitive therefore writes into the existing memory and returns the same pointer. When the count is higher, it copies first and updates the copy. The pure semantics hold either way; only the cost differs: constant time against linear.</p>
+<p>The same trick applies to constructors. When a pattern match takes apart a cell that turns out to be unique and the code then builds a cell of the same size, the compiled code reuses the memory, so a hand-written map over a list nobody else holds can rebuild it in the cells it already occupies.</p>
+<p>Where other languages stand, for calibration:</p>
+<ul>
+<li>Rust proves uniqueness statically. <code>&amp;mut</code> and ownership are checked by the compiler, and a violation is a compile error. Lean checks dynamically, and a violation is a silent copy.</li>
+<li>Koka takes the same dynamic approach and named it “functional but in-place”; its Perceus reference counting builds on the “Counting Immutable Beans” design of the Lean compiler. Swift’s copy-on-write arrays perform a similar uniqueness test.</li>
+<li>Clean tracks uniqueness in types, so the guarantee is static, like Rust’s, in a pure lazy language.</li>
+<li>Haskell confines mutation to <code>ST</code> or <code>IO</code> and to separate mutable array types, so an in-place algorithm is a different program from its pure specification. OCaml arrays are mutable outright.</li>
+<li>Clojure’s transients are an explicit, programmer-managed window of mutability on a persistent structure. Erlang’s <code>array</code> module is a persistent tree.</li>
+</ul>
+<p>The Lean bargain is that an in-place algorithm and a pure function are the same text. You write the functional specification, you prove things about it as a functional program, and it runs as the imperative algorithm, as long as you keep the array unique. The compiler will not tell you when you fail to.</p>
+<h2 id="the-inner-loop">10.6.2. The inner loop</h2>
+<p>Insertion sort keeps a sorted prefix and repeatedly inserts the next element into it by swapping it leftward until its left neighbor is not greater. The inner loop takes the array and the position of the element on the move, as a <code>Fin arr.size</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> insertSorted [Ord α] (arr : Array α) (i : Fin arr.size) : Array α :=
+  <span class="keyword token">match</span> i <span class="keyword token">with</span>
+  | ⟨<span class="literal number token">0</span>, _⟩ =&gt; arr
+  | ⟨i' + <span class="literal number token">1</span>, _⟩ =&gt;
+    <span class="keyword token">match</span> compare arr[i'] arr[i] <span class="keyword token">with</span>
+    | .lt | .eq =&gt; arr
+    | .gt =&gt; insertSorted (arr.swap i' i) ⟨i', <span class="keyword token">by</span> <span class="keyword token">simp</span>; <span class="keyword token">omega</span>⟩</code>
+<p>Pattern matching on the <code>Fin</code> splits it into its <code>Nat</code> and its proof, and matching the <code>Nat</code> against <code>i' + 1</code> gives the left neighbor’s position. Five places need evidence, and four are filled without help: <code>arr[i']</code>, <code>arr[i]</code>, and the two bounds that <code>Array.swap</code> takes as arguments with a default tactic, all from the pattern’s anonymous proof of <code>i' + 1 &lt; arr.size</code>.</p>
+<p>The fifth is the new <code>Fin</code>. The recursive call passes a <em>different</em> array, <code>arr.swap i' i</code>, so the index has to be in bounds for that one. Replace the proof by <code>by skip</code> and Lean shows the obligation:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">i' : Nat
+isLt✝ : i' + 1 &lt; arr.size
+⊢ i' &lt; (arr.swap i' ↑i ⋯ ⋯).size</span></span></pre>
+<p>The <code>⋯</code> are elided proofs and <code>↑i</code> is <code>i</code> coerced to <code>Nat</code>. <code>omega</code> alone fails here, since it sees two unrelated sizes. <code>simp</code> rewrites the goal with the library lemma <code>Array.size_swap</code> to <code>i' &lt; arr.size</code>, and then <code>omega</code> finishes from <code>isLt✝</code>. This is the <code>simp; omega</code> idiom at work; <code>by grind</code> also proves it in one step.</p>
+<p>Lean accepts the recursion with no termination clause. The <code>Fin</code> gets smaller at each call, and <code>termination_by?</code> reports the measure as <code>sizeOf i</code>.</p>
+<h2 id="the-outer-loop">10.6.3. The outer loop</h2>
+<p>The outer loop walks the boundary of the sorted prefix from left to right:</p>
+<code class="hl lean block"><span class="keyword token">def</span> insertionSortLoop [Ord α] (arr : Array α) (i : Nat) : Array α :=
+  <span class="keyword token">if</span> h : i &lt; arr.size <span class="keyword token">then</span>
+    insertionSortLoop (insertSorted arr ⟨i, h⟩) (i + <span class="literal number token">1</span>)
+  <span class="keyword token">else</span> arr
+<span class="keyword token">termination_by</span> arr.size - i</code>
+<p>This looks like <code>arrayMapHelper</code>, and Lean rejects it:</p>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: failed to prove termination, possible solutions:
+…
+arr : Array α
+i : Nat
+h : i &lt; arr.size
+⊢ (insertSorted arr ⟨i, h⟩).size - (i + 1) &lt; arr.size - i</span></span></pre>
+<p>In <code>arrayMapHelper</code> the bound <code>arr.size</code> was the same on both sides of the inequality. Here the array changes between iterations, so the bound is the size of <em>whatever <code>insertSorted</code> returns</em>, and as far as Lean knows that could be anything. You know it returns an array of the same size. That knowledge has to become a theorem.</p>
+<p>The function has four paths (index zero, two comparisons that stop, one that swaps and recurses), so functional induction gives four cases:</p>
+<code class="hl lean block">@[simp] <span class="keyword token">theorem</span> insertSorted_size [Ord α] (arr : Array α) (i : Fin arr.size) :
+    (insertSorted arr i).size = arr.size := <span class="keyword token">by</span>
+  <span class="keyword token">fun_induction</span> insertSorted &lt;;&gt; <span class="keyword token">simp_all</span></code>
+<p>The only case with content is the last. Its state, trimmed:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">case case4
+…
+x✝ : compare arr✝[i'✝] arr✝[⟨i'✝.succ, isLt✝⟩] = Ordering.gt
+ih1✝ : (insertSorted (arr✝.swap i'✝ ↑⟨i'✝.succ, isLt✝⟩ ⋯ ⋯) ⟨i'✝, ⋯⟩).size = (arr✝.swap i'✝ ↑⟨i'✝.succ, isLt✝⟩ ⋯ ⋯).size
+⊢ (match compare arr✝[i'✝] arr✝[⟨i'✝.succ, isLt✝⟩] with
+      | Ordering.lt =&gt; arr✝
+      | Ordering.eq =&gt; arr✝
+      | Ordering.gt =&gt; insertSorted (arr✝.swap i'✝ ↑⟨i'✝.succ, isLt✝⟩ ⋯ ⋯) ⟨i'✝, ⋯⟩).size =
+    arr✝.size</span></span></pre>
+<p>The hypothesis <code>x✝</code> records which arm this path took; the induction hypothesis says the recursive call preserves the size <em>of the swapped array</em>; <code>Array.size_swap</code> says the swapped array has the size of the original. <code>simp_all</code> simplifies the hypotheses and the goal against each other until nothing is left, which here means selecting the <code>.gt</code> arm with <code>x✝</code>, rewriting with the hypothesis, and applying the library lemma. Notice that the induction hypothesis is about a different array from the one in the goal. A proof by plain <code>induction</code> on the index would need <code>generalizing arr</code> to get that, for the same reason the accumulator did earlier; <code>fun_induction</code> supplies it because it follows the call.</p>
+<p>With the theorem tagged <code>@[simp]</code>, the default termination tactic can use it, and the loop is accepted. In Lean 4.36 it is accepted even without the <code>termination_by</code> line, since the measure <code>arr.size - i</code> is among the candidates Lean tries, but stating it documents the argument:</p>
+<code class="hl lean block"><span class="keyword token">def</span> insertionSortLoop [Ord α] (arr : Array α) (i : Nat) : Array α :=
+  <span class="keyword token">if</span> h : i &lt; arr.size <span class="keyword token">then</span>
+    insertionSortLoop (insertSorted arr ⟨i, h⟩) (i + <span class="literal number token">1</span>)
+  <span class="keyword token">else</span> arr
+<span class="keyword token">termination_by</span> arr.size - i
+
+<span class="keyword token">def</span> insertionSort [Ord α] (arr : Array α) : Array α :=
+  insertionSortLoop arr <span class="literal number token">0</span>
+
+<span class="keyword token">#eval</span> insertionSort #[<span class="literal number token">3</span>, <span class="literal number token">1</span>, <span class="literal number token">7</span>, <span class="literal number token">4</span>]
+<span class="keyword token">#eval</span> insertionSort #[<span class="literal string token">"quartz"</span>, <span class="literal string token">"marble"</span>, <span class="literal string token">"granite"</span>, <span class="literal string token">"hematite"</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">#[1, 3, 4, 7]
+#["granite", "hematite", "marble", "quartz"]</span></span></pre>
+<p>If you would rather not extend the <code>simp</code> set, leave the attribute off and write <code>decreasing_by simp [insertSorted_size]; omega</code>, or put <code>have := insertSorted_size arr ⟨i, h⟩</code> before the recursive call.</p>
+<p>A sensible order of work for a function like this: write it as <code>partial def</code> and test it, then remove <code>partial</code>, read the goal Lean could not prove, and decide whether it is arithmetic (give it to <code>omega</code>), a missing library rewrite (<code>simp</code> first), or a fact about one of your own functions (a lemma, as here). Proving that a wrong program terminates is a poor use of an afternoon.</p>
+<h2 id="observing-sharing">10.6.4. Observing sharing</h2>
+<p>Nothing in the logic distinguishes a swap that mutates from a swap that copies, so no theorem can tell you which one your program does. The tool for that is <code>dbgTraceIfShared</code>:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> @dbgTraceIfShared</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">@dbgTraceIfShared : {α : Type u_1} → String → α → α</span></span></pre>
+<p>It returns its second argument unchanged, and as a side effect prints the string to standard error if that argument’s reference count is greater than one. Wrap the value at the point where you expect an in-place update. The project in <code>examples/insertion-sort/</code> contains the sort from this section with the swap instrumented through a small helper:</p>
+<code class="hl lean block"><span class="keyword token">def</span> traced (trace : Bool) (arr : Array α) : Array α :=
+  <span class="keyword token">if</span> trace <span class="keyword token">then</span> dbgTraceIfShared <span class="literal string token">"array to swap"</span> arr <span class="keyword token">else</span> arr
+
+@[simp] <span class="keyword token">theorem</span> traced_eq (trace : Bool) (arr : Array α) : traced trace arr = arr := <span class="keyword token">by</span>
+  <span class="keyword token">unfold</span> traced dbgTraceIfShared
+  <span class="keyword token">split</span> &lt;;&gt; <span class="keyword token">rfl</span>
+
+<span class="keyword token">def</span> insertSorted [Ord α] (trace : Bool) (arr : Array α) (i : Fin arr.size) : Array α :=
+  <span class="keyword token">match</span> i <span class="keyword token">with</span>
+  | ⟨<span class="literal number token">0</span>, _⟩ =&gt; arr
+  | ⟨i' + <span class="literal number token">1</span>, _⟩ =&gt;
+    <span class="keyword token">match</span> compare arr[i'] arr[i] <span class="keyword token">with</span>
+    | .lt | .eq =&gt; arr
+    | .gt =&gt;
+      insertSorted trace ((traced trace arr).swap i' i (<span class="keyword token">by</span> <span class="keyword token">simp</span>; <span class="keyword token">omega</span>) (<span class="keyword token">by</span> <span class="keyword token">simp</span>))
+        ⟨i', <span class="keyword token">by</span> <span class="keyword token">simp</span>; <span class="keyword token">omega</span>⟩</code>
+<p>Logically <code>traced</code> is the identity, the <code>simp</code> lemma says so, and with it the size theorem and the termination argument go through as before. The bounds for <code>swap</code> are now passed explicitly because the automatic search does not look through <code>traced</code>.</p>
+<p>Two precautions apply when testing. The measurement must be made on a compiled executable: under <code>#eval</code>, the same sort printed one <code>shared RC</code> message in every experiment made for this chapter, including ones where the compiled program prints none. (A guess at the cause, not checked: the interpreter holds a reference of its own.) And the input must not be known at compile time, or the compiler may evaluate the whole call and leave a constant. The example reads lines from standard input, so neither problem arises. It has two entry points that differ in one respect: the second uses the unsorted array again after sorting it.</p>
+<code class="hl lean block"><span class="keyword token">def</span> mainUnique : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> lines ← getLines
+  <span class="keyword token">for</span> line <span class="keyword token">in</span> insertionSort true lines <span class="keyword token">do</span>
+    IO.println line
+
+<span class="keyword token">def</span> mainShared : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> lines ← getLines
+  IO.println <span class="literal string token">"--- Sorted lines: ---"</span>
+  <span class="keyword token">for</span> line <span class="keyword token">in</span> insertionSort true lines <span class="keyword token">do</span>
+    IO.println line
+  IO.println <span class="literal string token">"--- Original data: ---"</span>
+  <span class="keyword token">for</span> line <span class="keyword token">in</span> lines <span class="keyword token">do</span>
+    IO.println line</code>
+<p>With nine rock names in <code>test-data</code>, the first is silent on standard error:</p>
+<div class="shell-commands"><code class="command">$ lake build</code><code class="command">$ .lake/build/bin/sort --unique &lt; test-data</code></div>
+<pre class="text"><code>diorite
+feldspar
+flint
+…</code></pre>
+<p>The second prints one trace line on standard error, which arrives first when standard output is piped and therefore buffered:</p>
+<div class="shell-commands"><code class="command">$ .lake/build/bin/sort --shared &lt; test-data 2&gt;&amp;1 | cat</code></div>
+<pre class="text"><code>shared RC array to swap
+--- Sorted lines: ---
+diorite
+feldspar
+…
+--- Original data: ---
+schist
+feldspar
+…</code></pre>
+<p>In <code>mainShared</code> the variable <code>lines</code> is still needed after the sort, so the sort receives an array with two references. The first swap copies it. The copy belongs to the sort alone, and the remaining nineteen swaps happen in place: one message, one allocation. This is the behavior you would have coded by hand in an imperative language (clone if the caller still wants the original), except that nobody had to decide. Getting it wrong in the other direction, mutating an array the caller still holds, is not possible.</p>
+<h2 id="how-to-lose-the-optimization">10.6.5. How to lose the optimization</h2>
+<p>One copy per sort is harmless. One copy per <em>swap</em> turns a quadratic algorithm into a cubic one, and it takes very little to cause it. Suppose that, to avoid proving anything about sizes, you had let the program check at run time what <code>Array.size_swap</code> states:</p>
+<code class="hl lean block">    | .gt =&gt;
+      <span class="keyword token">let</span> swapped := (traced trace arr).swap i' i (<span class="keyword token">by</span> <span class="keyword token">simp</span>; <span class="keyword token">omega</span>) (<span class="keyword token">by</span> <span class="keyword token">simp</span>)
+      <span class="keyword token">if</span> h : swapped.size = arr.size <span class="keyword token">then</span>
+        insertSorted trace swapped ⟨i', <span class="keyword token">by</span> <span class="keyword token">omega</span>⟩
+      <span class="keyword token">else</span> arr</code>
+<p>The dependent <code>if</code> yields exactly the hypothesis that the new <code>Fin</code> needs, the function type checks, and it sorts correctly. But <code>arr</code> is mentioned <em>after</em> the swap. While <code>Array.swap</code> runs, the old array is still wanted, its count is two, and the swap must copy. This happens on every iteration. The example project has this version in a <code>Leaky</code> namespace:</p>
+<div class="shell-commands"><code class="command">$ .lake/build/bin/sort --leaky &lt; test-data 2&gt;&amp;1 | grep -c shared</code><code class="command">20</code></div>
+<p>The input has twenty inversions; twenty swaps, twenty copies. With tracing off and a reversed array of 2,000 numbers, one run on the machine that checked these listings:</p>
+<div class="shell-commands"><code class="command">$ .lake/build/bin/sort --bench 2000</code></div>
+<pre class="text"><code>2000 elements, 1999000 swaps
+in place : 4 ms (first 1, last 2000)
+copying  : 3170 ms (first 1, last 2000)</code></pre>
+<p>At 4,000 elements the same machine took 15 ms and 25 seconds. The two programs have the same type, the same specification and the same test results.</p>
+<p>The repair is to make the swap the last use of the old array. Either prove the fact instead of testing it, which removes the run-time mention altogether, or read what you need before the update: bind <code>let n := arr.size</code> above the swap, compare with <code>n</code>, and return <code>swapped</code> in the unreachable <code>else</code> arm, which also mentioned <code>arr</code>. The trace confirms that this restores in-place behavior.</p>
+<p>The rule to carry around: <strong>an update is in place only if the updated value is not used again afterwards.</strong> Uses inside proofs do not count, since proofs are erased; <code>have h : swapped.size = arr.size := by simp [swapped]</code> is free where the <code>if</code> was ruinous. The usual ways to break the rule are small and local, like this one: a debugging check that compares old and new, a “before” value kept for an error message, or the old array captured by a closure that outlives the update. Array literals and other constants are shared by construction, so the first update to one copies it, once. When a loop over an array is slower than it should be, wrap the array in <code>dbgTraceIfShared</code> at each update site, build, and run; one message per run is a caller keeping a reference, and one message per iteration is a leak inside the loop.</p>
+<h2 id="exercises">10.6.6. Exercises</h2>
+<ul>
+<li>Build the example project and reproduce the three outputs. Then fix <code>Leaky.insertSorted</code> in each of the two ways described and confirm with <code>--leaky</code> that the messages disappear.</li>
+<li>The outer loop in <code>Leaky</code> also tests a size at run time instead of using <code>insertSorted_size</code>. Does that one copy? How often? Predict, then check with <code>dbgTraceIfShared</code>.</li>
+<li>Write an in-place array reversal using <code>Array.swap</code> and two indices moving toward each other. Lean needs a measure; give it one. Test for uniqueness in a compiled program.</li>
+<li>Prove that <code>insertionSortLoop</code> preserves size, and conclude <code>(insertionSort arr).size = arr.size</code>.</li>
+<li>Harder: implement quicksort on arrays with an in-place partition, prove termination, and check with <code>dbgTraceIfShared</code> that it never copies.</li>
+</ul>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-Proofs-and-Performance/Bounded-numbers/" rel="prev" title="10.5. Bounded numbers"><span class="arrow">←</span><span class="where">10.5. Bounded numbers</span></a><a class="local-button active" href="../../Programs-Proofs-and-Performance/What-your-types-compile-to/" rel="next" title="10.7. What your types compile to"><span class="where">10.7. What your types compile to</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

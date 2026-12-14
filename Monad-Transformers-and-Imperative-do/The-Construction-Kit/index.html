@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Construction Kit</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-07-transformers" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-07-transformers" checked="checked"/></label><span class="number">7.</span> <span><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></span></div><table><tr class="numbered"><td class="num">7.1.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Transformers-in-One-Page/">Transformers in One Page</a></td></tr><tr class="numbered"><td class="num">7.2.</td><td><a href="../../Monad-Transformers-and-Imperative-do/doug-a-Configuration-Threaded-through-IO/"><code>doug</code>: a Configuration Threaded through <code>IO</code></a></td></tr><tr class="current numbered"><td class="num">7.3.</td><td><a href="../../Monad-Transformers-and-Imperative-do/The-Construction-Kit/">The Construction Kit</a></td></tr><tr class="numbered"><td class="num">7.4.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Order-Matters/">Order Matters</a></td></tr><tr class="numbered"><td class="num">7.5.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Imperative-do/">Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">7.6.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Real-Mutable-Cells/">Real Mutable Cells</a></td></tr><tr class="numbered"><td class="num">7.7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/What-to-Keep/">What to Keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-07-transformers-3" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-07-transformers-3" checked="checked"/></label><span class="number">7.3.</span> <span class="current"><a href="../../Monad-Transformers-and-Imperative-do/The-Construction-Kit/">The Construction Kit</a></span></div><table><tr class="numbered"><td class="num">7.3.1.</td><td><a href="#optiont"><code>OptionT</code></a></td></tr><tr class="numbered"><td class="num">7.3.2.</td><td><a href="#exceptt-and-statet"><code>ExceptT</code> and <code>StateT</code></a></td></tr><tr class="numbered"><td class="num">7.3.3.</td><td><a href="#classes-of-effects">Classes of Effects</a></td></tr><tr class="numbered"><td class="num">7.3.4.</td><td><a href="#the-of-classes">The <code>…Of</code> Classes</a></td></tr><tr class="numbered"><td class="num">7.3.5.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/doug-a-Configuration-Threaded-through-IO/" rel="prev" title="7.2. doug: a Configuration Threaded through IO"><span class="arrow">←</span><span class="where">7.2. <code>doug</code>: a Configuration Threaded through <code>IO</code></span></a><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/Order-Matters/" rel="next" title="7.4. Order Matters"><span class="where">7.4. Order Matters</span><span class="arrow">→</span></a></nav><section><h1 id="the-construction-kit">7.3. The Construction Kit</h1>
+<p>The other three transformers follow the pattern of <code>ReaderT</code>: a <code>def</code>, a <code>Monad</code> instance that assumes one for <code>m</code>, a <code>MonadLift</code> instance. Then come the classes that let a program name the effects it needs without naming the stack.</p>
+<h2 id="optiont">7.3.1. <code>OptionT</code></h2>
+<p><code>IO (Option α)</code> is an action that may come back empty-handed. Naming that shape gives the transformer:</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Kit
+
+<span class="keyword token">def</span> OptionT (m : Type u → Type v) (α : Type u) : Type v :=
+  m (Option α)</code>
+<p>The obvious instance is rejected:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> [Monad m] : Monad (OptionT m) <span class="keyword token">where</span>
+  pure x := pure (some x)
+  bind action next := <span class="keyword token">do</span>
+    <span class="keyword token">match</span> ← action <span class="keyword token">with</span>
+    | none =&gt; pure none
+    | some v =&gt; <span class="keyword token">next</span> v</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Application type mismatch: The argument
+  some x
+has type
+  Option α✝
+but is expected to have type
+  α✝
+in the application
+  pure (some x)
+error: failed to synthesize instance of type class
+  Pure (OptionT m)
+…</span></span></pre>
+<p>This is the price of transformers being plain definitions. The expected type of the right-hand side is <code>OptionT m α</code>, so Lean looks for <code>pure</code> in the monad <code>OptionT m</code>, the instance being defined, when the intent was <code>pure</code> in <code>m</code> at the type <code>Option α</code>. A Haskell newtype constructor would mark the boundary. In Lean you mark it with two identity functions whose types do the same job:</p>
+<code class="hl lean block"><span class="keyword token">def</span> OptionT.mk (x : m (Option α)) : OptionT m α := x
+<span class="keyword token">def</span> OptionT.run (x : OptionT m α) : m (Option α) := x
+
+<span class="keyword token">instance</span> [Monad m] : Monad (OptionT m) <span class="keyword token">where</span>
+  pure x := OptionT.mk (pure (some x))
+  bind action next := OptionT.mk <span class="keyword token">do</span>
+    <span class="keyword token">match</span> ← action <span class="keyword token">with</span>
+    | none =&gt; pure none
+    | some v =&gt; <span class="keyword token">next</span> v
+
+<span class="keyword token">instance</span> [Monad m] : MonadLift m (OptionT m) <span class="keyword token">where</span>
+  monadLift action := OptionT.mk <span class="keyword token">do</span> pure (some (← action))</code>
+<p>The argument of <code>OptionT.mk</code> has expected type <code>m (Option α)</code>, so everything inside it elaborates in <code>m</code>. The library defines its transformers this way, and <code>mk</code>/<code>run</code> are the idiom whenever you need to step between a transformed monad and its representation.</p>
+<p><code>OptionT m</code> also gets an <code>Alternative</code> instance, with <code>failure</code> and the <code>&lt;|&gt;</code> operator from <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a>. The second argument of <code>orElse</code> is a thunk, so the alternative runs only if the first action fails:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> [Monad m] : Alternative (OptionT m) <span class="keyword token">where</span>
+  failure := OptionT.mk (pure none)
+  orElse x y := OptionT.mk <span class="keyword token">do</span>
+    <span class="keyword token">match</span> ← x <span class="keyword token">with</span>
+    | some result =&gt; pure (some result)
+    | none =&gt; y ()</code>
+<h2 id="exceptt-and-statet">7.3.2. <code>ExceptT</code> and <code>StateT</code></h2>
+<p><code>ExceptT</code> is <code>OptionT</code> with an error value in place of <code>none</code>. It has two lifts: one from <code>m</code>, which wraps results in <code>ok</code>, and one from the pure monad <code>Except ε</code>, so that a function returning <code>Except ε α</code> can be called from any <code>ExceptT ε m</code> block.</p>
+<code class="hl lean block"><span class="keyword token">def</span> ExceptT (ε : Type u) (m : Type u → Type v) (α : Type u) : Type v :=
+  m (Except ε α)
+
+<span class="keyword token">def</span> ExceptT.mk {ε α : Type u} (x : m (Except ε α)) : ExceptT ε m α := x
+
+<span class="keyword token">instance</span> {ε : Type u} {m : Type u → Type v} [Monad m] : Monad (ExceptT ε m) <span class="keyword token">where</span>
+  pure x := ExceptT.mk (pure (.ok x))
+  bind result next := ExceptT.mk <span class="keyword token">do</span>
+    <span class="keyword token">match</span> ← result <span class="keyword token">with</span>
+    | .error e =&gt; pure (.error e)
+    | .ok x =&gt; <span class="keyword token">next</span> x
+
+<span class="keyword token">instance</span> [Monad m] : MonadLift m (ExceptT ε m) <span class="keyword token">where</span>
+  monadLift action := ExceptT.mk (.ok &lt;$&gt; action)
+
+<span class="keyword token">instance</span> [Monad m] : MonadLift (Except ε) (ExceptT ε m) <span class="keyword token">where</span>
+  monadLift action := ExceptT.mk (pure action)</code>
+<p>The explicit <code>{ε α : Type u}</code> on <code>ExceptT.mk</code> is needed. Left to itself, Lean gives <code>ε</code> and <code>α</code> separate universe variables, the definition of <code>ExceptT</code> wants one, and the <code>Monad</code> instance then fails with “stuck at solving universe constraint”. When you see that message, look for a universe that one definition shares and another does not.</p>
+<p><code>StateT</code> threads the state through <code>m</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> StateT (σ : Type u) (m : Type u → Type v) (α : Type u) : Type (max u v) :=
+  σ → m (α × σ)
+
+<span class="keyword token">instance</span> [Monad m] : Monad (StateT σ m) <span class="keyword token">where</span>
+  pure x := <span class="keyword token">fun</span> s =&gt; pure (x, s)
+  bind result next := <span class="keyword token">fun</span> s =&gt; <span class="keyword token">do</span>
+    <span class="keyword token">let</span> (v, s') ← result s
+    <span class="keyword token">next</span> v s'
+
+<span class="keyword token">instance</span> [Monad m] : MonadLift m (StateT σ m) <span class="keyword token">where</span>
+  monadLift action := <span class="keyword token">fun</span> s =&gt; <span class="keyword token">do</span> pure (← action, s)
+
+<span class="keyword token">end</span> Kit</code>
+<p>Back to the library versions. This <code>OptionT IO</code> program reads two environment variables, with a default for the first:</p>
+<code class="hl lean block"><span class="keyword token">def</span> envVar (name : String) : OptionT IO String :=
+  OptionT.mk (IO.getEnv name)
+
+<span class="keyword token">def</span> endpoint : OptionT IO String := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> host ← envVar <span class="literal string token">"FPIL_HOST"</span> &lt;|&gt; pure <span class="literal string token">"localhost"</span>
+  IO.println <span class="literal string token">s!"host is {host}"</span>
+  <span class="keyword token">let</span> port ← envVar <span class="literal string token">"FPIL_PORT"</span>
+  IO.println <span class="literal string token">s!"port is {port}"</span>
+  pure <span class="literal string token">s!"{host}:{port}"</span>
+
+<span class="keyword token">#eval</span> endpoint.run</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">host is localhost
+none</span></span></pre>
+<p><code>IO.getEnv name</code> already has the shape <code>IO (Option String)</code>, and <code>OptionT.mk</code> reinterprets it as an action that can fail. Had it been written bare inside the <code>do</code>, it would have been lifted, and <code>host</code> would have been an <code>Option String</code>. The second lookup fails, the rest of the block is skipped, and <code>.run</code> exposes the <code>IO (Option String)</code> underneath.</p>
+<h2 id="classes-of-effects">7.3.3. Classes of Effects</h2>
+<p><code>throw</code>, <code>get</code>, and <code>read</code> are not functions of particular transformers. Each is a method of a class indexed by the monad, and the transformers are instances:</p>
+<code class="hl lean block"><span class="keyword token">class</span> MonadExcept (ε : outParam (Type u)) (m : Type v → Type w) <span class="keyword token">where</span>
+  throw : ε → m α
+  tryCatch : m α → (ε → m α) → m α
+
+<span class="keyword token">class</span> MonadState (σ : outParam (Type u)) (m : Type u → Type v) <span class="keyword token">where</span>
+  get : m σ
+  set : σ → m PUnit
+  modifyGet : (σ → α × σ) → m α</code>
+<p>(<code>PUnit</code> is <code>Unit</code> made universe-polymorphic.) These are mtl’s <code>MonadError</code> and <code>MonadState</code>, with out-params in place of functional dependencies. A function can then demand effects and leave the monad open:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> DivError <span class="keyword token">where</span>
+  | divByZero
+  | notANumber : String → DivError
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> asNumber [Monad m] [MonadExcept DivError m] (s : String) : m Int :=
+  <span class="keyword token">match</span> s.toInt? <span class="keyword token">with</span>
+  | none =&gt; throw (.notANumber s)
+  | some i =&gt; pure i
+
+<span class="keyword token">def</span> divide [Monad m] [MonadExcept DivError m] (n k : String) : m Int := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> d ← asNumber k
+  <span class="keyword token">if</span> d == <span class="literal number token">0</span> <span class="keyword token">then</span> throw .divByZero
+  pure ((← asNumber n) / d)
+
+<span class="keyword token">def</span> divFrontend [Monad m] [MonadExcept DivError m] (n k : String) : m String :=
+  <span class="keyword token">try</span>
+    pure (toString (← divide n k))
+  <span class="keyword token">catch</span>
+    | .divByZero =&gt; pure <span class="literal string token">"Division by zero!"</span>
+    | .notANumber s =&gt; pure <span class="literal string token">s!"Not a number: \"{s}\""</span></code>
+<p><code>try … catch</code>, which <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a> used in <code>IO</code>, is syntax for <code>tryCatch</code> and so works in every monad with a <code>MonadExcept</code> instance. Because <code>ε</code> is an out-param, <code>.divByZero</code> and the patterns after <code>catch</code> resolve against <code>DivError</code> without annotation. The same three functions run in a pure monad, over <code>IO</code>, or under a state layer that has nothing to do with them:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> (divide <span class="literal string token">"8"</span> <span class="literal string token">"0"</span> : Except DivError Int)
+<span class="keyword token">#eval</span> (divFrontend <span class="literal string token">"8"</span> <span class="literal string token">"0"</span> : Except DivError String)
+<span class="keyword token">#eval</span> (divFrontend <span class="literal string token">"8"</span> <span class="literal string token">"two"</span> : ExceptT DivError IO String).run
+<span class="keyword token">#eval</span> (divFrontend <span class="literal string token">"8"</span> <span class="literal string token">"2"</span> : StateT Nat (Except DivError) String).run' <span class="literal number token">0</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Except.error (DivError.divByZero)
+Except.ok "Division by zero!"
+Except.ok "Not a number: \"two\""
+Except.ok "4"</span></span></pre>
+<p>The last line works because the effect classes lift through the other transformers. <code>StateT Nat (Except DivError)</code> is not itself an exception monad, but the library has an instance saying that <code>StateT σ m</code> supports exceptions whenever <code>m</code> does, and similar instances for each pair of effect and transformer. <code>IO</code> is an instance too, with <code>ε := IO.Error</code>, and so is <code>Option</code>, with <code>ε := Unit</code>.</p>
+<p>For state, <code>get</code> and <code>set</code> are joined by <code>modify</code>, which applies a function to the state, and <code>modifyGet</code>, which also returns a result. Prefer <code>modify</code> to a <code>get</code> followed by a <code>set</code>: there is no second variable to confuse with the first, and the state is not held by two references at once, which matters for in-place update (see <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>).</p>
+<code class="hl lean block"><span class="keyword token">def</span> count [Monad m] [MonadState Nat m] (p : α → m Bool) : List α → m Unit
+  | [] =&gt; pure ()
+  | x :: xs =&gt; <span class="keyword token">do</span>
+    <span class="keyword token">if</span> ← p x <span class="keyword token">then</span> modify (· + <span class="literal number token">1</span>)
+    count p xs
+
+<span class="keyword token">def</span> noisy (n : Nat) : StateT Nat IO Bool := <span class="keyword token">do</span>
+  IO.println <span class="literal string token">s!"checking {n}"</span>
+  pure (n &gt; <span class="literal number token">2</span>)
+
+<span class="keyword token">#eval</span> (count (<span class="keyword token">fun</span> n =&gt; pure (n % <span class="literal number token">2</span> == <span class="literal number token">0</span>)) [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>] : StateM Nat Unit).run <span class="literal number token">0</span>
+<span class="keyword token">#eval</span> (count noisy [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>]).run <span class="literal number token">0</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">((), 2)
+checking 1
+checking 2
+checking 3
+checking 4
+((), 2)</span></span></pre>
+<p><code>count</code> knows nothing about <code>IO</code>. Its predicate runs in whatever <code>m</code> the caller picks, and in the second call that <code>m</code> prints. (The <code>if</code> without an <code>else</code> is the statement form from <a href="../../Programs-IO-and-Lake/"><em>Programs, IO, and Lake</em></a>; the missing arm is <code>pure ()</code>.)</p>
+<h2 id="the-of-classes">7.3.4. The <code>…Of</code> Classes</h2>
+<p>Out-params make <code>get</code> convenient and also limit it: one monad, one state type. Stack two <code>StateT</code> layers and <code>get</code> can only mean one of them.</p>
+<p>Each effect class therefore comes in two versions. <code>MonadStateOf σ m</code> has the same methods as <code>MonadState σ m</code>, but <code>σ</code> is a <code>semiOutParam</code>: if the type is known when the search starts, it is used to pick the instance, and if it is unknown, the search fills it in. Transformers implement the <code>Of</code> class, and a single library instance derives <code>MonadState</code> from it. Functions with <code>The</code> in the name take the type as an explicit argument:</p>
+<code class="hl lean block"><span class="keyword token">abbrev</span> Two := StateT Nat (StateT String Id)
+
+<span class="keyword token">def</span> useTwo : Two Unit := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> n ← get                          <span class="comment token">-- the outer state: Nat</span>
+  modifyThe String (· ++ toString n)
+  <span class="keyword token">let</span> s ← getThe String
+  set (s ++ <span class="literal string token">"!"</span>)                       <span class="comment token">-- chosen by the argument's type</span>
+  set (n + <span class="literal number token">1</span>)
+
+<span class="keyword token">#eval</span> useTwo.run <span class="literal number token">5</span> |&gt;.run <span class="literal string token">"s"</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">(((), 6), "s5!")</span></span></pre>
+<p>(<code>|&gt;.run</code> is the pipeline with method lookup from <a href="../../The-Core-Language/"><em>The Core Language</em></a>; it saves the parentheses around <code>useTwo.run 5</code>.) Plain <code>get</code> commits to the outermost state, so <code>let s : String ← get</code> fails here with “failed to synthesize instance of type class <code>MonadState String Two</code>”. <code>getThe String</code> asks the <code>Of</code> class directly, and the instance that lifts state through a <code>StateT</code> layer finds the inner one. The same pairing exists for the other effects: <code>MonadExceptOf</code> with <code>throwThe</code> and <code>tryCatchThe</code>, <code>MonadReaderOf</code> with <code>readThe</code>. Write programs against the plain classes, and reach for the <code>Of</code> forms when a stack has two layers of one kind.</p>
+<h2 id="exercises">7.3.5. Exercises</h2>
+<ol type="1">
+<li>Define <code>WriterT</code>-style logging in the <code>Kit</code> namespace: <code>def LogT (ω : Type) (m : Type → Type) (α : Type) := m (α × List ω)</code>, with <code>Monad</code> and <code>MonadLift</code> instances and a <code>tell</code> operation. Use <code>LogT.mk</code> to get the instance past the elaborator.</li>
+<li>Add a <code>StateT</code> layer to <code>doug</code> that counts files and directories, and print <code>Viewed 3 files in 7 directories.</code> at the end. How many existing lines had to change, and why so few?</li>
+<li>Give <code>Kit.StateT</code> an instance of the library’s <code>MonadStateOf</code>. Check that <code>get</code> and <code>modify</code> then work in a <code>Kit.StateT Nat IO</code> block.</li>
+</ol>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/doug-a-Configuration-Threaded-through-IO/" rel="prev" title="7.2. doug: a Configuration Threaded through IO"><span class="arrow">←</span><span class="where">7.2. <code>doug</code>: a Configuration Threaded through <code>IO</code></span></a><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/Order-Matters/" rel="next" title="7.4. Order Matters"><span class="where">7.4. Order Matters</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

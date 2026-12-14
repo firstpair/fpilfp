@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>doug: a Configuration Threaded through IO</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-07-transformers" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-07-transformers" checked="checked"/></label><span class="number">7.</span> <span><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></span></div><table><tr class="numbered"><td class="num">7.1.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Transformers-in-One-Page/">Transformers in One Page</a></td></tr><tr class="current numbered"><td class="num">7.2.</td><td><a href="../../Monad-Transformers-and-Imperative-do/doug-a-Configuration-Threaded-through-IO/"><code>doug</code>: a Configuration Threaded through <code>IO</code></a></td></tr><tr class="numbered"><td class="num">7.3.</td><td><a href="../../Monad-Transformers-and-Imperative-do/The-Construction-Kit/">The Construction Kit</a></td></tr><tr class="numbered"><td class="num">7.4.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Order-Matters/">Order Matters</a></td></tr><tr class="numbered"><td class="num">7.5.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Imperative-do/">Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">7.6.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Real-Mutable-Cells/">Real Mutable Cells</a></td></tr><tr class="numbered"><td class="num">7.7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/What-to-Keep/">What to Keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-07-transformers-2" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-07-transformers-2" checked="checked"/></label><span class="number">7.2.</span> <span class="current"><a href="../../Monad-Transformers-and-Imperative-do/doug-a-Configuration-Threaded-through-IO/"><code>doug</code>: a Configuration Threaded through <code>IO</code></a></span></div><table><tr class="numbered"><td class="num">7.2.1.</td><td><a href="#passing-the-configuration-by-hand">Passing the Configuration by Hand</a></td></tr><tr class="numbered"><td class="num">7.2.2.</td><td><a href="#readert-defined"><code>ReaderT</code>, Defined</a></td></tr><tr class="numbered"><td class="num">7.2.3.</td><td><a href="#lifting-is-automatic">Lifting Is Automatic</a></td></tr><tr class="numbered"><td class="num">7.2.4.</td><td><a href="#read-withreader-and-the-final-program"><code>read</code>, <code>withReader</code>, and the Final Program</a></td></tr><tr class="numbered"><td class="num">7.2.5.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/Transformers-in-One-Page/" rel="prev" title="7.1. Transformers in One Page"><span class="arrow">←</span><span class="where">7.1. Transformers in One Page</span></a><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/The-Construction-Kit/" rel="next" title="7.3. The Construction Kit"><span class="where">7.3. The Construction Kit</span><span class="arrow">→</span></a></nav><section><h1 id="doug-a-configuration-threaded-through-io">7.2. <code>doug</code>: a Configuration Threaded through <code>IO</code></h1>
+<p>The original book’s example is <code>doug</code>, a small clone of the Unix <code>tree</code> utility named for the Douglas fir. It prints the directory tree under the current directory, with Unicode box-drawing characters or, given <code>--ascii</code>, plain ASCII ones. The complete program is a Lake package in <code>examples/doug/</code>.</p>
+<p>Two pieces of information travel down the recursion: the choice of character set, and the prefix to print before each line, which grows as the traversal descends.</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Config <span class="keyword token">where</span>
+  useASCII : Bool := false
+  currentPrefix : String := <span class="literal string token">""</span>
+
+<span class="keyword token">def</span> Config.preFile (cfg : Config) : String :=
+  <span class="keyword token">if</span> cfg.useASCII <span class="keyword token">then</span> <span class="literal string token">"|--"</span> <span class="keyword token">else</span> <span class="literal string token">"├──"</span>
+
+<span class="keyword token">def</span> Config.preDir (cfg : Config) : String :=
+  <span class="keyword token">if</span> cfg.useASCII <span class="keyword token">then</span> <span class="literal string token">"|  "</span> <span class="keyword token">else</span> <span class="literal string token">"│  "</span>
+
+<span class="keyword token">def</span> Config.fileName (cfg : Config) (file : String) : String :=
+  <span class="literal string token">s!"{cfg.currentPrefix}{cfg.preFile} {file}"</span>
+
+<span class="keyword token">def</span> Config.dirName (cfg : Config) (dir : String) : String :=
+  <span class="literal string token">s!"{cfg.currentPrefix}{cfg.preFile} {dir}/"</span>
+
+<span class="keyword token">def</span> Config.inDirectory (cfg : Config) : Config :=
+  { cfg <span class="keyword token">with</span> currentPrefix := cfg.preDir ++ <span class="literal string token">" "</span> ++ cfg.currentPrefix }</code>
+<p>A path is shown as a file, shown as a directory, or skipped (the navigation entries <code>.</code> and <code>..</code>). Classifying it needs the file system, so it lives in <code>IO</code>:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Entry <span class="keyword token">where</span>
+  | file : String → Entry
+  | dir : String → Entry
+
+<span class="keyword token">def</span> toEntry (path : System.FilePath) : IO (Option Entry) := <span class="keyword token">do</span>
+  <span class="keyword token">match</span> path.components.getLast? <span class="keyword token">with</span>
+  | none =&gt; pure (some (.dir <span class="literal string token">""</span>))
+  | some <span class="literal string token">"."</span> | some <span class="literal string token">".."</span> =&gt; pure none
+  | some name =&gt;
+    pure (some (<span class="keyword token">if</span> (← path.isDir) <span class="keyword token">then</span> .dir name <span class="keyword token">else</span> .file name))
+
+<span class="keyword token">def</span> dirLT (e1 e2 : IO.FS.DirEntry) : Bool :=
+  e1.fileName &lt; e2.fileName</code>
+<h2 id="passing-the-configuration-by-hand">7.2.1. Passing the Configuration by Hand</h2>
+<p>The first version does what you would do in any language without a reader: every function takes a <code>Config</code>.</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Explicit
+
+<span class="keyword token">def</span> showFileName (cfg : Config) (file : String) : IO Unit :=
+  IO.println (cfg.fileName file)
+
+<span class="keyword token">def</span> showDirName (cfg : Config) (dir : String) : IO Unit :=
+  IO.println (cfg.dirName dir)
+
+<span class="keyword token">partial</span> <span class="keyword token">def</span> dirTree (cfg : Config) (path : System.FilePath) : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">match</span> ← toEntry path <span class="keyword token">with</span>
+  | none =&gt; pure ()
+  | some (.file name) =&gt; showFileName cfg name
+  | some (.dir name) =&gt;
+    showDirName cfg name
+    <span class="keyword token">let</span> contents ← path.readDir
+    <span class="keyword token">let</span> newConfig := cfg.inDirectory
+    (contents.qsort dirLT).forM <span class="keyword token">fun</span> d =&gt; dirTree newConfig d.path
+
+<span class="keyword token">end</span> Explicit</code>
+<p><code>dirTree</code> is <code>partial</code> because nothing tells Lean that a directory tree is finite, and with symbolic links it need not be. The entries are sorted so the output is deterministic.</p>
+<p>The code works, and it has the usual weakness of explicit plumbing. Two configurations are in scope in the directory arm, <code>cfg</code> and <code>newConfig</code>, both of type <code>Config</code>, and passing the wrong one to the recursive call type-checks.</p>
+<h2 id="readert-defined">7.2.2. <code>ReaderT</code>, Defined</h2>
+<p>The <code>Reader ρ</code> monad of <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a> was the function type <code>ρ → α</code>. To combine it with <code>IO</code>, let the function return an <code>IO</code> action, or an action in any monad at all:</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Kit
+
+<span class="keyword token">def</span> ReaderT (ρ : Type u) (m : Type u → Type v) (α : Type u) : Type (max u v) :=
+  ρ → m α
+
+<span class="keyword token">instance</span> [Monad m] : Monad (ReaderT ρ m) <span class="keyword token">where</span>
+  pure x := <span class="keyword token">fun</span> _ =&gt; pure x
+  bind result next := <span class="keyword token">fun</span> env =&gt; <span class="keyword token">do</span>
+    <span class="keyword token">let</span> v ← result env
+    <span class="keyword token">next</span> v env
+
+<span class="keyword token">def</span> ReaderT.read [Monad m] : ReaderT ρ m ρ :=
+  <span class="keyword token">fun</span> env =&gt; pure env</code>
+<p>This is the library’s definition, reproduced in a namespace. Inside the instance, the <code>pure</code> on the right and the <code>do</code> in <code>bind</code> belong to the inner monad <code>m</code>: <code>bind</code> hands the same environment to both halves and lets <code>m</code> sequence them. Since <code>ReaderT ρ m α</code> is a function type, running an action is function application. The library provides <code>ReaderT.run</code> for readability, but it is the identity. Haskell readers should notice what is missing: no <code>newtype</code>, no <code>ReaderT</code> constructor to wrap and <code>runReaderT</code> to unwrap. Lean’s instance search works on the name <code>ReaderT</code> without unfolding it, so a <code>def</code> is enough to keep instances apart.</p>
+<p>The universe annotations say that <code>ρ</code> and <code>α</code> live in the same universe, because <code>read</code> returns the environment as a result, of type <code>m ρ</code>.</p>
+<h2 id="lifting-is-automatic">7.2.3. Lifting Is Automatic</h2>
+<p><code>IO.println "…"</code> has type <code>IO Unit</code>. In a <code>do</code>-block of type <code>ReaderT Config IO Unit</code> it is the wrong type, and in Haskell you would write <code>lift (putStrLn …)</code> or <code>liftIO (putStrLn …)</code>. Lean has the same notion as a class:</p>
+<code class="hl lean block"><span class="keyword token">class</span> MonadLift (m : semiOutParam (Type u → Type v)) (n : Type u → Type w) <span class="keyword token">where</span>
+  monadLift : {α : Type u} → m α → n α</code>
+<p>An instance <code>MonadLift m n</code> says that any <code>m</code> action can be run as an <code>n</code> action. For our <code>ReaderT</code>, lifting ignores the environment:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> : MonadLift m (ReaderT ρ m) <span class="keyword token">where</span>
+  monadLift action := <span class="keyword token">fun</span> _ =&gt; action
+
+<span class="keyword token">def</span> greet : ReaderT String IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> name ← ReaderT.read
+  IO.println <span class="literal string token">s!"Hello, {name}!"</span>
+
+<span class="keyword token">#eval</span> greet <span class="literal string token">"Lean"</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Hello, Lean!</span></span></pre>
+<p>Nothing in <code>greet</code> says “lift”, yet an <code>IO</code> action sits in a <code>ReaderT String IO</code> block. When the elaborator expects an action in monad <code>n</code> and finds one in a different monad <code>m</code>, it searches for a lift from <code>m</code> to <code>n</code> and inserts it, the same way it inserts coercions. Printing the elaborated definition shows the inserted call (<code>liftM</code> is a synonym for <code>monadLift</code>):</p>
+<code class="hl lean block"><span class="keyword token">#print</span> greet
+
+<span class="keyword token">end</span> Kit</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">def Kit.greet : ReaderT String IO Unit :=
+do
+  let name ← ReaderT.read
+  liftM (IO.println (toString "Hello, " ++ toString name ++ toString "!"))</span></span></pre>
+<p>The search does not use <code>MonadLift</code> directly. It uses <code>MonadLiftT</code>, the reflexive-transitive closure of <code>MonadLift</code>, defined by two instances: every monad lifts to itself, and if <code>m</code> lifts to <code>n</code> through any number of steps and <code>n</code> lifts to <code>o</code> in one step, then <code>m</code> lifts to <code>o</code>. So an <code>IO</code> action can be used unchanged at any depth of a stack:</p>
+<code class="hl lean block"><span class="keyword token">#synth</span> MonadLiftT IO (StateT Nat (ReaderT Config IO))</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">instMonadLiftTOfMonadLift IO (ReaderT Config IO) (StateT Nat (ReaderT Config IO))</span></span></pre>
+<p>You write <code>MonadLift</code> instances, one per transformer, each for a single layer. You never write <code>MonadLiftT</code> instances, and you rarely write <code>monadLift</code> in a program. There is no <code>MonadIO</code> class and no <code>liftIO</code>, because <code>MonadLiftT IO m</code> already says it. The lift is also not specific to <code>do</code>: <code>def hi : ReaderT Nat IO Unit := IO.println "hi"</code> elaborates, with the lift inserted around the right-hand side.</p>
+<p>A lift should be a monad morphism: lifting <code>pure x</code> gives <code>pure x</code>, and lifting commutes with <code>bind</code>. Lean does not check this. The class <code>LawfulMonadLift</code> states the two laws, for instances whose proofs someone has written.</p>
+<h2 id="read-withreader-and-the-final-program">7.2.4. <code>read</code>, <code>withReader</code>, and the Final Program</h2>
+<p>From here on the chapter uses the library’s <code>ReaderT</code>. The program’s monad gets a name:</p>
+<code class="hl lean block"><span class="keyword token">abbrev</span> ConfigIO := ReaderT Config IO</code>
+<p>It is an <code>abbrev</code>, not a <code>def</code>, so that instance search sees through <code>ConfigIO</code> to <code>ReaderT Config IO</code> and finds all the library instances. A <code>def</code> would hide them and you would have to restate each one.</p>
+<p>The library’s <code>read</code> is not tied to <code>ReaderT</code>. It is the method of a class, so that any monad with a readable environment can offer it:</p>
+<code class="hl lean block"><span class="keyword token">class</span> MonadReader (ρ : outParam (Type u)) (m : Type u → Type v) <span class="keyword token">where</span>
+  read : m ρ</code>
+<p>The environment type is an out-param (see <a href="../../Type-Classes/"><em>Type Classes</em></a>): the monad determines it. That is why <code>(← read).fileName file</code> below needs no annotation. The monad is <code>ConfigIO</code>, instance search answers <code>ρ := Config</code>, and the field access resolves. Haskell’s <code>ask</code> is <code>read</code>; there is no <code>asks</code>, since <code>(← read).field</code> does the job.</p>
+<code class="hl lean block"><span class="keyword token">def</span> showFileName (file : String) : ConfigIO Unit := <span class="keyword token">do</span>
+  IO.println ((← read).fileName file)
+
+<span class="keyword token">def</span> showDirName (dir : String) : ConfigIO Unit := <span class="keyword token">do</span>
+  IO.println ((← read).dirName dir)</code>
+<p>Descending into a directory runs the recursive calls under a modified configuration. The operation is <code>withReader</code>, which is <code>local</code> in Haskell and cats. It comes from a second class, <code>MonadWithReader ρ m</code>, with the single method <code>withReader : (ρ → ρ) → m α → m α</code>; for <code>ReaderT</code> it is <code>fun change action =&gt; fun env =&gt; action (change env)</code>.</p>
+<code class="hl lean block"><span class="keyword token">partial</span> <span class="keyword token">def</span> dirTree (path : System.FilePath) : ConfigIO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">match</span> ← toEntry path <span class="keyword token">with</span>
+  | none =&gt; pure ()
+  | some (.file name) =&gt; showFileName name
+  | some (.dir name) =&gt;
+    showDirName name
+    <span class="keyword token">let</span> contents ← path.readDir
+    withReader (·.inDirectory) <span class="keyword token">do</span>
+      (contents.qsort dirLT).forM <span class="keyword token">fun</span> d =&gt; dirTree d.path</code>
+<p><code>toEntry path</code> and <code>path.readDir</code> are <code>IO</code> actions, lifted without comment. The two-configurations hazard is gone: inside the <code>withReader</code> block the extended configuration is the only one there is, and outside it the old one is back.</p>
+<p><code>main</code> parses the arguments and supplies the initial environment with <code>.run</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> usage : String :=
+  <span class="literal string token">"Usage: doug [--ascii]
+Options:
+\t--ascii\tUse ASCII characters to display the directory structure"</span>
+
+<span class="keyword token">def</span> configFromArgs : List String → Option Config
+  | [] =&gt; some {}
+  | [<span class="literal string token">"--ascii"</span>] =&gt; some { useASCII := true }
+  | _ =&gt; none
+
+<span class="keyword token">def</span> main (args : List String) : IO UInt32 := <span class="keyword token">do</span>
+  <span class="keyword token">match</span> configFromArgs args <span class="keyword token">with</span>
+  | some config =&gt;
+    (dirTree (← IO.currentDir)).run config
+    pure <span class="literal number token">0</span>
+  | none =&gt;
+    IO.eprintln <span class="literal string token">s!"Didn't understand argument(s) {"</span> <span class="literal string token">".intercalate args}\n"</span>
+    IO.eprintln usage
+    pure <span class="literal number token">1</span></code>
+<p>The project has the usual three files (see <a href="../../Programs-IO-and-Lake/"><em>Programs, IO, and Lake</em></a>): <code>Main.lean</code> with the definitions above, a <code>lean-toolchain</code>, and this <code>lakefile.toml</code>:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">name = "doug"
+version = "0.1.0"
+defaultTargets = ["doug"]
+
+[[lean_exe]]
+name = "doug"
+root = "Main"</span></span></pre>
+<p>Build it, make a small directory tree, and run it there:</p>
+<div class="shell-commands"><code class="command">$ cd examples/doug &amp;&amp; lake build</code><code class="command">$ mkdir -p /tmp/doug-demo &amp;&amp; cd /tmp/doug-demo</code><code class="command">$ mkdir -p a/b/c a/d a/e/f</code><code class="command">$ touch a/b/hello a/d/another-file a/e/still-another-file-again</code><code class="command">$ /path/to/examples/doug/.lake/build/bin/doug</code></div>
+<pre class="text"><code>├── doug-demo/
+│   ├── a/
+│   │   ├── b/
+│   │   │   ├── c/
+│   │   │   ├── hello
+│   │   ├── d/
+│   │   │   ├── another-file
+│   │   ├── e/
+│   │   │   ├── f/
+│   │   │   ├── still-another-file-again</code></pre>
+<p>With <code>--ascii</code>:</p>
+<pre class="text"><code>|-- doug-demo/
+|   |-- a/
+|   |   |-- b/
+|   |   |   |-- c/
+|   |   |   |-- hello
+|   |   |-- d/
+|   |   |   |-- another-file
+|   |   |-- e/
+|   |   |   |-- f/
+|   |   |   |-- still-another-file-again</code></pre>
+<h2 id="exercises">7.2.5. Exercises</h2>
+<ol type="1">
+<li>Add a <code>-a</code> option to <code>doug</code>. Without it, entries whose names begin with a dot are hidden. Which function has to change, and does its type?</li>
+<li>Let <code>doug</code> take a starting directory as an optional argument.</li>
+<li>Write <code>def hi : StateT Nat (ReaderT Config IO) Unit := IO.println "hi"</code> and <code>#print</code> it. Then replace the right-hand side with an explicit term built from <code>MonadLift.monadLift</code> only, one call per layer.</li>
+</ol>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/Transformers-in-One-Page/" rel="prev" title="7.1. Transformers in One Page"><span class="arrow">←</span><span class="where">7.1. Transformers in One Page</span></a><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/The-Construction-Kit/" rel="next" title="7.3. The Construction Kit"><span class="where">7.3. The Construction Kit</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

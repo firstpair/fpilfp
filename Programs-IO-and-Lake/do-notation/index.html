@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>do-notation</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-03-programs" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-03-programs" checked="checked"/></label><span class="number">3.</span> <span><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></span></div><table><tr class="numbered"><td class="num">3.1.</td><td><a href="../../Programs-IO-and-Lake/Actions-are-values/">Actions are values</a></td></tr><tr class="current numbered"><td class="num">3.2.</td><td><a href="../../Programs-IO-and-Lake/do-notation/"><code>do</code>-notation</a></td></tr><tr class="numbered"><td class="num">3.3.</td><td><a href="../../Programs-IO-and-Lake/Lake/">Lake</a></td></tr><tr class="numbered"><td class="num">3.4.</td><td><a href="../../Programs-IO-and-Lake/Worked-example-feline/">Worked example: <code>feline</code></a></td></tr><tr class="numbered"><td class="num">3.5.</td><td><a href="../../Programs-IO-and-Lake/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-03-programs-2" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-03-programs-2" checked="checked"/></label><span class="number">3.2.</span> <span class="current"><a href="../../Programs-IO-and-Lake/do-notation/"><code>do</code>-notation</a></span></div><table><tr class="numbered"><td class="num">3.2.1.</td><td><a href="#actions-as-arguments-and-results">Actions as arguments and results</a></td></tr><tr class="numbered"><td class="num">3.2.2.</td><td><a href="#eval-executes-actions"><code>#eval</code> executes actions</a></td></tr><tr class="numbered"><td class="num">3.2.3.</td><td><a href="#nested-actions">Nested actions</a></td></tr><tr class="numbered"><td class="num">3.2.4.</td><td><a href="#layout-and-if-and-match-as-statements">Layout, and <code>if</code> and <code>match</code> as statements</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-IO-and-Lake/Actions-are-values/" rel="prev" title="3.1. Actions are values"><span class="arrow">←</span><span class="where">3.1. Actions are values</span></a><a class="local-button active" href="../../Programs-IO-and-Lake/Lake/" rel="next" title="3.3. Lake"><span class="where">3.3. Lake</span><span class="arrow">→</span></a></nav><section><h1 id="do-notation">3.2. <code>do</code>-notation</h1>
+<p><code>IO</code> is a monad, and its actions are sequenced with <code>do</code>-notation, which differs from Haskell’s in several details. This section covers the core as it applies to <code>IO</code>. The translation into <code>&gt;&gt;=</code> is in <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a>, and the imperative extensions (<code>let mut</code>, <code>for</code>, early <code>return</code>) wait for <a href="../../Monad-Transformers-and-Imperative-do/"><em>Monad Transformers and Imperative <code>do</code></em></a>.</p>
+<p>Here is a program that asks a question, saved as <code>Hello2.lean</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> main : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> stdin ← IO.getStdin
+  <span class="keyword token">let</span> stdout ← IO.getStdout
+  stdout.putStrLn <span class="literal string token">"How would you like to be addressed?"</span>
+  <span class="keyword token">let</span> input ← stdin.getLine
+  <span class="keyword token">let</span> name := input.trimAscii
+  stdout.putStrLn <span class="literal string token">s!"Hello, {name}!"</span></code>
+<div class="shell-commands"><code class="command">echo "David" | lean --run Hello2.lean</code></div>
+<pre class="text"><code>How would you like to be addressed?
+Hello, David!</code></pre>
+<p>A <code>do</code> block is a sequence of statements, one per line, at the same indentation. There are three kinds here.</p>
+<p><code>let x ← act</code> executes the action <code>act</code> and binds its result to <code>x</code>. The arrow is typed <code>\l</code> or <code>\&lt;-</code>, and the ASCII form <code>&lt;-</code> is accepted. This is Haskell’s <code>x &lt;- act</code> with a <code>let</code> in front. If <code>act : IO α</code>, then <code>x : α</code>.</p>
+<p><code>let x := e</code> binds the value of a pure expression, with no effects. This is Haskell’s <code>let x = e</code> inside <code>do</code>. Mixing the two up is usually a type error on the spot, but not always: <code>let out := IO.getStdout</code> is legal and binds an <em>action</em> to <code>out</code> where a stream was wanted, and the error turns up later, at the first use of <code>out</code>.</p>
+<p>A bare expression of type <code>IO α</code> is executed for its effects. When it is not the last statement, its type must be <code>IO Unit</code>; Lean rejects a discarded non-<code>Unit</code> result, and you write <code>let _ ← act</code> or <code>discard act</code> to throw one away on purpose.</p>
+<p>The last statement of the block is an action whose result is the result of the whole block. To end with a pure value, wrap it: <code>pure x</code>. Lean’s <code>return</code> exists, but it is an early exit from the entire <code>do</code> block rather than a synonym for <code>pure</code>, so this book uses <code>pure</code> until <a href="../../Monad-Transformers-and-Imperative-do/"><em>Monad Transformers and Imperative <code>do</code></em></a> needs the other.</p>
+<p>A few details of the example are Lean-specific. <code>IO.getStdin</code> is an action, not a constant, because the standard streams can be redirected while a program runs. Its type is <code>BaseIO IO.FS.Stream</code>, where <code>BaseIO</code> is <code>IO</code> without exceptions; Lean lifts <code>BaseIO</code> actions into <code>IO</code> automatically, by the <code>MonadLift</code> mechanism of <a href="../../Monad-Transformers-and-Imperative-do/"><em>Monad Transformers and Imperative <code>do</code></em></a>. <code>getLine</code> keeps the trailing newline and returns <code>""</code> at end of input. <code>trimAscii</code> returns a <code>String.Slice</code>, a view into the original string, which the <code>s!</code> interpolation accepts directly; call <code>.copy</code> on it when a <code>String</code> is required.</p>
+<p><code>s!"…{e}…"</code> is string interpolation: each braced expression is converted with <code>toString</code> and spliced in. It builds a <code>String</code>, as Rust’s <code>format!</code> does, and performs no output. Output goes through <code>IO.print</code>, <code>IO.println</code>, <code>IO.eprint</code>, and <code>IO.eprintln</code>, which accept any value whose type has a <code>ToString</code> instance, or through the methods of a stream, as above.</p>
+<h2 id="actions-as-arguments-and-results">3.2.1. Actions as arguments and results</h2>
+<p>Because actions are values, control structures are ordinary functions. A function that repeats an action takes it as an argument:</p>
+<code class="hl lean block"><span class="keyword token">def</span> nTimes (action : IO Unit) : Nat → IO Unit
+  | <span class="literal number token">0</span> =&gt; pure ()
+  | n + <span class="literal number token">1</span> =&gt; <span class="keyword token">do</span>
+    action
+    nTimes action n
+
+<span class="keyword token">#eval</span> nTimes (IO.println <span class="literal string token">"Hello"</span>) <span class="literal number token">3</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Hello
+Hello
+Hello</span></span></pre>
+<p>In a strict language with unrestricted effects, <code>nTimes (print "Hello") 3</code> would print once, while evaluating the argument, and then repeat nothing three times; you would have to pass a thunk. In Lean the argument is evaluated once, to an action, and that action is executed three times. <code>IO α</code> is the thunk, and the type records it.</p>
+<p>Actions can equally be built first and executed later, or never:</p>
+<code class="hl lean block"><span class="keyword token">def</span> countdown : Nat → List (IO Unit)
+  | <span class="literal number token">0</span> =&gt; [IO.println <span class="literal string token">"Blast off!"</span>]
+  | n + <span class="literal number token">1</span> =&gt; IO.println <span class="literal string token">s!"{n + 1}"</span> :: countdown n
+
+<span class="keyword token">def</span> runActions : List (IO Unit) → IO Unit
+  | [] =&gt; pure ()
+  | act :: actions =&gt; <span class="keyword token">do</span>
+    act
+    runActions actions
+
+<span class="keyword token">#eval</span> (countdown <span class="literal number token">3</span>).length</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">4</span></span></pre>
+<p>Computing the length evaluates <code>countdown 3</code> to a list of four actions and executes none of them. Passing the list to <code>runActions</code> yields one action that executes each in turn:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> runActions (countdown <span class="literal number token">3</span>)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">3
+2
+1
+Blast off!</span></span></pre>
+<h2 id="eval-executes-actions">3.2.2. <code>#eval</code> executes actions</h2>
+<p>The two listings above relied on a special case. When the expression given to <code>#eval</code> has type <code>IO α</code>, Lean evaluates it and then executes the resulting action, showing whatever it writes to standard output, followed by the result if <code>α</code> is not <code>Unit</code>. This makes <code>#eval</code> a serviceable test bench for <code>IO</code> code, with two caveats. Standard input is empty, so <code>getLine</code> returns <code>""</code> immediately. And the editor re-runs <code>#eval</code> whenever it re-elaborates that part of the file, which happens at times you do not choose; an <code>#eval</code> that deletes files will delete them repeatedly.</p>
+<h2 id="nested-actions">3.2.3. Nested actions</h2>
+<p>A name that is bound on one line and used once on the next is noise. Lean lets you write the action in place, wrapped in parentheses with a leading arrow:</p>
+<code class="hl lean block"><span class="keyword token">def</span> getNumA : IO Nat := <span class="keyword token">do</span>
+  IO.println <span class="literal string token">"A"</span>
+  pure <span class="literal number token">5</span>
+
+<span class="keyword token">def</span> getNumB : IO Nat := <span class="keyword token">do</span>
+  IO.println <span class="literal string token">"B"</span>
+  pure <span class="literal number token">7</span>
+
+<span class="keyword token">def</span> sum : IO Unit := <span class="keyword token">do</span>
+  IO.println <span class="literal string token">s!"{(← getNumA) + (← getNumB)}"</span>
+
+<span class="keyword token">#eval</span> sum</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">A
+B
+12</span></span></pre>
+<p><code>(← act)</code> is a <em>nested action</em>. The elaborator lifts each one out to a fresh <code>let x ← act</code> placed immediately before the statement that contains it, in left-to-right order, and puts <code>x</code> in its place. The body of <code>sum</code> is exactly</p>
+<code class="hl lean block">  <span class="keyword token">let</span> a ← getNumA
+  <span class="keyword token">let</span> b ← getNumB
+  IO.println <span class="literal string token">s!"{a + b}"</span></code>
+<p>Haskell has no counterpart. Idris’s <code>!act</code> is the same idea, and Rust’s postfix <code>.await</code> and <code>?</code> have a similar feel.</p>
+<p>The rule to memorize is where the action is lifted to: the nearest enclosing <code>do</code> <em>statement</em>, not the nearest enclosing expression. Everything nested in a statement executes before that statement does, unconditionally, which matters as soon as the statement contains a conditional expression. Suppose you want <code>getNumB</code> to run only when <code>getNumA</code> does not return 5:</p>
+<code class="hl lean block"><span class="keyword token">def</span> test : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> a : Nat := <span class="keyword token">if</span> (← getNumA) == <span class="literal number token">5</span> <span class="keyword token">then</span> <span class="literal number token">0</span> <span class="keyword token">else</span> (← getNumB)
+  IO.println <span class="literal string token">s!"The answer is {a}"</span></code>
+<p>Read as a lifting, this would execute both actions before the <code>if</code> is evaluated, which is not what the code appears to say. Lean refuses it:</p>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Nested action `← getNumB` must be nested inside a `do` expression.</span></span></pre>
+<p>The condition <code>(← getNumA)</code> is fine, since it must run regardless. The offender is the nested action inside an arm of an <code>if</code> that is an ordinary term. The same goes for the body of a <code>fun</code> or the arm of a term-level <code>match</code>, where Lean reports that it cannot lift a nested action over a binder.</p>
+<p>The repair is to make the conditional an action, so that each arm is its own monadic code:</p>
+<code class="hl lean block"><span class="keyword token">def</span> test : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> a ← <span class="keyword token">if</span> (← getNumA) == <span class="literal number token">5</span> <span class="keyword token">then</span> pure <span class="literal number token">0</span> <span class="keyword token">else</span> getNumB
+  IO.println <span class="literal string token">s!"The answer is {a}"</span>
+
+<span class="keyword token">#eval</span> test</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">A
+The answer is 0</span></span></pre>
+<p><code>B</code> is not printed. The <code>if</code> now has type <code>IO Nat</code>, its arms are actions, and only the chosen one is executed by the <code>let a ←</code>.</p>
+<p>An <code>if</code> that is itself a statement of the <code>do</code> block needs no such care. Its arms are implicitly <code>do</code> blocks, so nested actions inside them lift only as far as the arm:</p>
+<code class="hl lean block"><span class="keyword token">def</span> test' : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">if</span> (← getNumA) == <span class="literal number token">5</span> <span class="keyword token">then</span>
+    IO.println <span class="literal string token">"five"</span>
+  <span class="keyword token">else</span>
+    IO.println <span class="literal string token">s!"{(← getNumB)}"</span>
+
+<span class="keyword token">#eval</span> test'</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">A
+five</span></span></pre>
+<h2 id="layout-and-if-and-match-as-statements">3.2.4. Layout, and <code>if</code> and <code>match</code> as statements</h2>
+<p><code>do</code> blocks are indentation-sensitive in the way Haskell’s are. Braces and semicolons are available (<code>do { a; b }</code>) and almost never used.</p>
+<p>Inside a <code>do</code> block, <code>if</code> and <code>match</code> are statements with their own rules. Their arms are sequences of statements without a further <code>do</code>, as in <code>test'</code> above, so the rightward drift of nested <code>do</code>s that you may know from Haskell does not occur. And an <code>if</code> statement may omit its <code>else</code> when the <code>then</code> arm has type <code>IO Unit</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> report (k : Nat) : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">if</span> k &gt; <span class="literal number token">3</span> <span class="keyword token">then</span>
+    IO.println <span class="literal string token">"big"</span>
+  <span class="keyword token">unless</span> k % <span class="literal number token">2</span> == <span class="literal number token">0</span> <span class="keyword token">do</span>
+    IO.println <span class="literal string token">"odd"</span>
+  IO.println <span class="literal string token">s!"{k}"</span>
+
+<span class="keyword token">#eval</span> report <span class="literal number token">5</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">big
+odd
+5</span></span></pre>
+<p><code>unless c do …</code> is the negated form. Both are Haskell’s <code>when</code> and <code>unless</code>, promoted to syntax.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-IO-and-Lake/Actions-are-values/" rel="prev" title="3.1. Actions are values"><span class="arrow">←</span><span class="where">3.1. Actions are values</span></a><a class="local-button active" href="../../Programs-IO-and-Lake/Lake/" rel="next" title="3.3. Lake"><span class="where">3.3. Lake</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

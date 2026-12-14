@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>How Instance Search Works</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-05-classes" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-05-classes" checked="checked"/></label><span class="number">5.</span> <span><a href="../../Type-Classes/">Type Classes</a></span></div><table><tr class="numbered"><td class="num">5.1.</td><td><a href="../../Type-Classes/Classes-Are-Structures-Instances-Are-Values/">Classes Are Structures, Instances Are Values</a></td></tr><tr class="numbered"><td class="num">5.2.</td><td><a href="../../Type-Classes/A-Running-Example-Positive-Numbers/">A Running Example: Positive Numbers</a></td></tr><tr class="numbered"><td class="num">5.3.</td><td><a href="../../Type-Classes/Literals-Are-Overloaded-by-Value/">Literals Are Overloaded by Value</a></td></tr><tr class="numbered"><td class="num">5.4.</td><td><a href="../../Type-Classes/Instance-Implicit-Arguments/">Instance-Implicit Arguments</a></td></tr><tr class="numbered"><td class="num">5.5.</td><td><a href="../../Type-Classes/Heterogeneous-Operators-and-Output-Parameters/">Heterogeneous Operators and Output Parameters</a></td></tr><tr class="current numbered"><td class="num">5.6.</td><td><a href="../../Type-Classes/How-Instance-Search-Works/">How Instance Search Works</a></td></tr><tr class="numbered"><td class="num">5.7.</td><td><a href="../../Type-Classes/Indexing-Is-a-Class/">Indexing Is a Class</a></td></tr><tr class="numbered"><td class="num">5.8.</td><td><a href="../../Type-Classes/The-Standard-Classes/">The Standard Classes</a></td></tr><tr class="numbered"><td class="num">5.9.</td><td><a href="../../Type-Classes/Coercions/">Coercions</a></td></tr><tr class="numbered"><td class="num">5.10.</td><td><a href="../../Type-Classes/A-Structure-or-a-Class/">A Structure or a Class?</a></td></tr><tr class="numbered"><td class="num">5.11.</td><td><a href="../../Type-Classes/What-to-Keep/">What to Keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-05-classes-6" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-05-classes-6" checked="checked"/></label><span class="number">5.6.</span> <span class="current"><a href="../../Type-Classes/How-Instance-Search-Works/">How Instance Search Works</a></span></div><table><tr class="numbered"><td class="num">5.6.1.</td><td><a href="#choosing-among-instances">Choosing Among Instances</a></td></tr><tr class="numbered"><td class="num">5.6.2.</td><td><a href="#reading-search-failures">Reading Search Failures</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/Heterogeneous-Operators-and-Output-Parameters/" rel="prev" title="5.5. Heterogeneous Operators and Output Parameters"><span class="arrow">←</span><span class="where">5.5. Heterogeneous Operators and Output Parameters</span></a><a class="local-button active" href="../../Type-Classes/Indexing-Is-a-Class/" rel="next" title="5.7. Indexing Is a Class"><span class="where">5.7. Indexing Is a Class</span><span class="arrow">→</span></a></nav><section><h1 id="how-instance-search-works">5.6. How Instance Search Works</h1>
+<p>When the elaborator needs a value of type <code>C a b</code>, where <code>C</code> is a class, it runs a backward-chaining search:</p>
+<ol type="1">
+<li>Wait until every parameter of <code>C</code> that is not an out-param is free of metavariables. If that never happens, report a stuck problem or fall back on default instances.</li>
+<li>Collect the instances whose conclusion could match <code>C a b</code>: local ones from the context first, then global ones, by priority and then most recently declared first.</li>
+<li>Try each candidate by unifying its conclusion with the goal. On success, the candidate’s own instance-implicit arguments become new goals, solved the same way.</li>
+<li>If a subgoal fails, backtrack to the next candidate. The first complete solution wins.</li>
+</ol>
+<p>Haskell commits to an instance by looking at the instance head alone and never backtracks. Lean’s search does backtrack, and it tables solved subgoals so that diamond-shaped class hierarchies do not cause exponential work. Where two candidates both succeed, Lean takes the first and reports no ambiguity.</p>
+<p><code>#synth</code> runs the search for a given class application and prints the result. Turning on the trace option shows the steps:</p>
+<code class="hl lean block"><span class="keyword token">#synth</span> Add (PPoint (PPoint Pos))
+
+<span class="keyword token">set_option</span> trace.Meta.synthInstance true <span class="keyword token">in</span>
+<span class="keyword token">#synth</span> Add (PPoint Pos)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">instAddPPoint
+instAddPPoint
+[Meta.synthInstance] ✅️ Add (PPoint Pos)
+  [Meta.synthInstance] ✅️ new goal Add (PPoint Pos)
+    [Meta.synthInstance.instances] #[@Lean.Grind.AddCommMonoid.toAdd, @Lean.Grind.Semiring.toAdd, @instAddPPoint]
+  [Meta.synthInstance.apply] ✅️ apply @instAddPPoint to Add (PPoint Pos)
+    [Meta.synthInstance.tryResolve] ✅️ Add (PPoint Pos) ≟ Add (PPoint Pos)
+    [Meta.synthInstance] ✅️ new goal Add Pos
+      [Meta.synthInstance.instances] #[@Lean.Grind.AddCommMonoid.toAdd, @Lean.Grind.Semiring.toAdd, instAddPos]
+  [Meta.synthInstance.apply] ✅️ apply instAddPos to Add Pos
+    …
+  [Meta.synthInstance] result instAddPPoint</span></span></pre>
+<p>Both commands answer <code>instAddPPoint</code>, and the trace of the second follows. Each <code>instances</code> line lists the candidates for a goal, to be tried from the right. The two <code>Lean.Grind</code> entries are library instances that derive <code>Add</code> from richer algebraic classes; they come last here and are never reached. <code>apply @instAddPPoint</code> succeeds and leaves the subgoal <code>Add Pos</code>, which <code>instAddPos</code> closes.</p>
+<p>In a term, <code>inferInstance</code> is the function that asks for an instance of whatever type is expected. Its definition is the identity on an instance-implicit argument:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> @inferInstance
+
+<span class="keyword token">example</span> : Add (PPoint Pos) := inferInstance</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">@inferInstance : {α : Sort u_1} → [i : α] → α</span></span></pre>
+<h2 id="choosing-among-instances">5.6.1. Choosing Among Instances</h2>
+<p>Because instances are definitions, the tools that control definitions control instances. A <code>local instance</code> disappears at the end of the enclosing section or namespace. A <code>scoped instance</code> is active only while its namespace is open. <code>instance (priority := low)</code> and <code>(priority := high)</code> reorder candidates. And any instance-implicit argument can be supplied by hand, by name or with <code>@</code>:</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Tropical
+<span class="keyword token">scoped</span> <span class="keyword token">instance</span> : Add Nat <span class="keyword token">where</span>
+  add := Nat.max
+<span class="keyword token">end</span> Tropical
+
+<span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">7</span>, <span class="literal number token">3</span>].sumOfContents
+
+<span class="keyword token">open</span> Tropical <span class="keyword token">in</span>
+<span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">7</span>, <span class="literal number token">3</span>].sumOfContents
+
+<span class="keyword token">def</span> List.sumWith [inst : Add α] [OfNat α <span class="literal number token">0</span>] : List α → α
+  | [] =&gt; <span class="literal number token">0</span>
+  | x :: xs =&gt; x + xs.sumWith
+
+<span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">7</span>, <span class="literal number token">3</span>].sumWith (inst := ⟨Nat.max⟩)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">11
+7
+7</span></span></pre>
+<p>The same list at the same type has two sums, depending on which instance of <code>Add Nat</code> the call site sees. This is the incoherence that Haskell and Rust rule out, and in exchange you never need a newtype wrapper to get a second instance. The risk is the one Scala programmers know: a data structure built with one instance and consumed with another. Lean’s libraries deal with it by restraint (one global instance per class and type, alternatives scoped or passed explicitly) and, where it matters, by stating lemmas about a specific instance.</p>
+<h2 id="reading-search-failures">5.6.2. Reading Search Failures</h2>
+<p>Nearly every instance problem takes one of three forms.</p>
+<p><code>failed to synthesize instance of type class</code>, followed by a class application with no metavariables in its inputs, means the search ran and found nothing. Read the displayed goal literally: it tells you which type, after all elaboration, the instance was wanted at, and that type is often not the one you had in mind.</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> eight - <span class="literal number token">1</span></code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HSub Pos Nat ?m.1
+…</span></span></pre>
+<p>The <code>1</code> became a <code>Nat</code> by default, because no <code>Sub Pos</code> instance was there to suggest otherwise, and the trailing <code>?m.1</code> is the out-param nobody got to assign. When the goal has a compound type such as <code>ToString (Nat × (Nat → Nat))</code>, the failure is usually in a subgoal, and the trace shows which.</p>
+<p><code>typeclass instance problem is stuck</code> means the search never ran, because an input parameter was unknown. The fix is a type annotation, not an instance:</p>
+<code class="hl lean block"><span class="keyword token">def</span> describe := <span class="keyword token">fun</span> x =&gt; toString x</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: typeclass instance problem is stuck
+  ToString ?m.6
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `ToString` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+…</span></span></pre>
+<p>For the function binding <code>describe x = show x</code>, Haskell infers <code>Show a =&gt; a -&gt; String</code>. Lean never infers a class constraint for you. Either <code>x</code> gets a type, or you write the <code>[ToString α]</code> binder yourself.</p>
+<p>The third problem produces no message: the program compiles and uses an instance you did not expect. <code>#synth</code>, or hovering over the operator in your editor, shows which one was chosen.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/Heterogeneous-Operators-and-Output-Parameters/" rel="prev" title="5.5. Heterogeneous Operators and Output Parameters"><span class="arrow">←</span><span class="where">5.5. Heterogeneous Operators and Output Parameters</span></a><a class="local-button active" href="../../Type-Classes/Indexing-Is-a-Class/" rel="next" title="5.7. Indexing Is a Class"><span class="where">5.7. Indexing Is a Class</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

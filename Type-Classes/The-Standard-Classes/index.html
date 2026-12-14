@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Standard Classes</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-05-classes" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-05-classes" checked="checked"/></label><span class="number">5.</span> <span><a href="../../Type-Classes/">Type Classes</a></span></div><table><tr class="numbered"><td class="num">5.1.</td><td><a href="../../Type-Classes/Classes-Are-Structures-Instances-Are-Values/">Classes Are Structures, Instances Are Values</a></td></tr><tr class="numbered"><td class="num">5.2.</td><td><a href="../../Type-Classes/A-Running-Example-Positive-Numbers/">A Running Example: Positive Numbers</a></td></tr><tr class="numbered"><td class="num">5.3.</td><td><a href="../../Type-Classes/Literals-Are-Overloaded-by-Value/">Literals Are Overloaded by Value</a></td></tr><tr class="numbered"><td class="num">5.4.</td><td><a href="../../Type-Classes/Instance-Implicit-Arguments/">Instance-Implicit Arguments</a></td></tr><tr class="numbered"><td class="num">5.5.</td><td><a href="../../Type-Classes/Heterogeneous-Operators-and-Output-Parameters/">Heterogeneous Operators and Output Parameters</a></td></tr><tr class="numbered"><td class="num">5.6.</td><td><a href="../../Type-Classes/How-Instance-Search-Works/">How Instance Search Works</a></td></tr><tr class="numbered"><td class="num">5.7.</td><td><a href="../../Type-Classes/Indexing-Is-a-Class/">Indexing Is a Class</a></td></tr><tr class="current numbered"><td class="num">5.8.</td><td><a href="../../Type-Classes/The-Standard-Classes/">The Standard Classes</a></td></tr><tr class="numbered"><td class="num">5.9.</td><td><a href="../../Type-Classes/Coercions/">Coercions</a></td></tr><tr class="numbered"><td class="num">5.10.</td><td><a href="../../Type-Classes/A-Structure-or-a-Class/">A Structure or a Class?</a></td></tr><tr class="numbered"><td class="num">5.11.</td><td><a href="../../Type-Classes/What-to-Keep/">What to Keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-05-classes-8" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-05-classes-8" checked="checked"/></label><span class="number">5.8.</span> <span class="current"><a href="../../Type-Classes/The-Standard-Classes/">The Standard Classes</a></span></div><table><tr class="numbered"><td class="num">5.8.1.</td><td><a href="#two-equalities">Two Equalities</a></td></tr><tr class="numbered"><td class="num">5.8.2.</td><td><a href="#ordering">Ordering</a></td></tr><tr class="numbered"><td class="num">5.8.3.</td><td><a href="#deriving">Deriving</a></td></tr><tr class="numbered"><td class="num">5.8.4.</td><td><a href="#display">Display</a></td></tr><tr class="numbered"><td class="num">5.8.5.</td><td><a href="#appending">Appending</a></td></tr><tr class="numbered"><td class="num">5.8.6.</td><td><a href="#functors">Functors</a></td></tr><tr class="numbered"><td class="num">5.8.7.</td><td><a href="#inhabited"><code>Inhabited</code></a></td></tr><tr class="numbered"><td class="num">5.8.8.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/Indexing-Is-a-Class/" rel="prev" title="5.7. Indexing Is a Class"><span class="arrow">←</span><span class="where">5.7. Indexing Is a Class</span></a><a class="local-button active" href="../../Type-Classes/Coercions/" rel="next" title="5.9. Coercions"><span class="where">5.9. Coercions</span><span class="arrow">→</span></a></nav><section><h1 id="the-standard-classes">5.8. The Standard Classes</h1>
+<p>The classes you expect exist under predictable names. The table lists the ones this book uses, and the notes after it cover what is particular to Lean.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Class</th>
+<th>Methods and notation</th>
+<th>Remarks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Add</code>, <code>Sub</code>, <code>Mul</code>, <code>Div</code>, <code>Mod</code>, <code>Pow</code>, <code>Neg</code></td>
+<td><code>+ - * / % ^</code>, prefix <code>-</code></td>
+<td>each binary one has an <code>H</code>-prefixed heterogeneous form with an out-param</td>
+</tr>
+<tr>
+<td><code>OfNat α n</code></td>
+<td>numeric literals</td>
+<td>indexed by the literal</td>
+</tr>
+<tr>
+<td><code>BEq</code></td>
+<td><code>==</code>, <code>!=</code></td>
+<td>returns <code>Bool</code></td>
+</tr>
+<tr>
+<td><code>DecidableEq</code></td>
+<td><code>=</code> in <code>if</code>, <code>decide</code></td>
+<td>a decision procedure for the proposition <code>a = b</code></td>
+</tr>
+<tr>
+<td><code>Ord</code></td>
+<td><code>compare : α → α → Ordering</code></td>
+<td><code>Ordering</code> is <code>lt</code>, <code>eq</code>, <code>gt</code></td>
+</tr>
+<tr>
+<td><code>LT</code>, <code>LE</code></td>
+<td><code>&lt;</code>, <code>≤</code> (and <code>&gt;</code>, <code>≥</code>)</td>
+<td>return <code>Prop</code></td>
+</tr>
+<tr>
+<td><code>Hashable</code></td>
+<td><code>hash : α → UInt64</code></td>
+<td>combine with <code>mixHash</code></td>
+</tr>
+<tr>
+<td><code>ToString</code></td>
+<td><code>toString</code>, <code>s!"…"</code></td>
+<td>for people</td>
+</tr>
+<tr>
+<td><code>Repr</code></td>
+<td><code>repr</code>, <code>#eval</code> output</td>
+<td>for programmers; aims at valid Lean syntax</td>
+</tr>
+<tr>
+<td><code>Append</code>, <code>HAppend</code></td>
+<td><code>++</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Inhabited</code></td>
+<td><code>default</code></td>
+<td>a designated element</td>
+</tr>
+<tr>
+<td><code>GetElem</code></td>
+<td><code>xs[i]</code></td>
+<td>previous section</td>
+</tr>
+<tr>
+<td><code>Functor</code></td>
+<td><code>&lt;$&gt;</code>, <code>Functor.map</code></td>
+<td><a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a> continues from here</td>
+</tr>
+</tbody>
+</table>
+<p>The bitwise operators <code>&amp;&amp;&amp;</code>, <code>|||</code>, <code>^^^</code>, <code>&lt;&lt;&lt;</code>, <code>&gt;&gt;&gt;</code> and prefix <code>~~~</code> follow the arithmetic pattern, with instances for the fixed-width integer types. Their homogeneous classes are <code>AndOp</code>, <code>OrOp</code>, <code>XorOp</code>, <code>ShiftLeft</code>, <code>ShiftRight</code> and <code>Complement</code>; <code>And</code> and <code>Or</code> were already taken by the logical connectives.</p>
+<h2 id="two-equalities">5.8.1. Two Equalities</h2>
+<p><code>x == y</code> is <code>BEq.beq x y</code>, a function returning <code>Bool</code> that someone wrote or derived. <code>x = y</code> is a proposition, a type in <code>Prop</code> as in <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a>, and it can be stated at every type whether or not anything can compute it.</p>
+<code class="hl lean block"><span class="keyword token">#check</span> <span class="literal number token">2</span> == <span class="literal number token">3</span>
+<span class="keyword token">#check</span> <span class="literal number token">2</span> = <span class="literal number token">3</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">2 == 3 : Bool
+2 = 3 : Prop</span></span></pre>
+<p><code>if</code> takes a proposition, and it compiles only when instance search finds a <code>Decidable</code> instance for that proposition, as <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a> described. <code>Decidable</code> is a class indexed by a proposition, and <code>DecidableEq α</code> abbreviates “<code>Decidable (a = b)</code> for all <code>a b : α</code>”. For types with decidable equality, <code>if x = y then … else …</code> works and is idiomatic. For functions it cannot:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> <span class="keyword token">if</span> (<span class="keyword token">fun</span> (x : Nat) =&gt; <span class="literal number token">1</span> + x) = Nat.succ <span class="keyword token">then</span> <span class="literal string token">"yes"</span> <span class="keyword token">else</span> <span class="literal string token">"no"</span></code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable ((fun x =&gt; 1 + x) = Nat.succ)
+…</span></span></pre>
+<p>The proposition is well-formed, and it happens to be provable. What is missing is an algorithm, and the error says so in the language of instances.</p>
+<p><code>BEq</code> carries no laws. A <code>BEq</code> instance may be any function to <code>Bool</code>, and separate classes (<code>ReflBEq</code>, <code>LawfulBEq</code>) state that it is reflexive or that it agrees with <code>=</code>. <code>DecidableEq</code> agrees with <code>=</code> by construction, and a library instance turns it into a lawful <code>==</code>, so prefer it when you have the choice.</p>
+<h2 id="ordering">5.8.2. Ordering</h2>
+<p><code>&lt;</code> and <code>≤</code> work the same way as <code>=</code>: <code>LT.lt</code> and <code>LE.le</code> return propositions, and <code>x &lt; y</code> is usable in an <code>if</code> because an instance such as <code>Nat.decLt</code> decides it. <code>&gt;</code> and <code>≥</code> are notations that flip their arguments. The <code>≤</code> is typed <code>\le</code>, or spelled <code>&lt;=</code>.</p>
+<p><code>Ord</code> is the computational class: <code>compare</code> returns an <code>Ordering</code> in one traversal, and it is what ordered maps such as <code>Std.TreeMap</code> take. An <code>Ord</code> instance does not by itself give you <code>&lt;</code>. If you want the operators, say so:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Version <span class="keyword token">where</span>
+  major : Nat
+  minor : Nat
+<span class="keyword token">deriving</span> BEq, Hashable, Ord, Repr
+
+<span class="keyword token">instance</span> : LT Version := ltOfOrd
+
+<span class="keyword token">#eval</span> compare { major := <span class="literal number token">4</span>, minor := <span class="literal number token">36</span> : Version } { major := <span class="literal number token">4</span>, minor := <span class="literal number token">9</span> }
+<span class="keyword token">#eval</span> ({ major := <span class="literal number token">4</span>, minor := <span class="literal number token">36</span> } : Version) &lt; { major := <span class="literal number token">4</span>, minor := <span class="literal number token">9</span> }</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Ordering.gt
+false</span></span></pre>
+<p><code>ltOfOrd</code> defines <code>a &lt; b</code> as <code>compare a b = .lt</code>, an equation between computed values, and the library has a <code>Decidable</code> instance for it.</p>
+<p>When you define <code>&lt;</code> yourself, decidability does not come along, even if the definition is an obviously decidable proposition:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> : LT Pos <span class="keyword token">where</span>
+  lt x y := x.toNat &lt; y.toNat
+
+<span class="keyword token">instance</span> {x y : Pos} : Decidable (x &lt; y) :=
+  inferInstanceAs (Decidable (x.toNat &lt; y.toNat))
+
+<span class="keyword token">#eval</span> (<span class="literal number token">3</span> : Pos) &lt; <span class="literal number token">5</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">true</span></span></pre>
+<p>Without the second instance the <code>#eval</code> fails for want of <code>Decidable (3 &lt; 5)</code>. Instance search does not unfold <code>x &lt; y</code> to its definition while it looks for a <code>Decidable</code> instance, so it never sees the <code>Nat</code> comparison underneath. <code>inferInstanceAs</code> runs the search at the type you name and lets the elaborator, which does unfold, check that the two types agree.</p>
+<h2 id="deriving">5.8.3. Deriving</h2>
+<p>The <code>deriving</code> clause after a declaration asks the compiler to write instances. The derivable classes you will use most are <code>BEq</code>, <code>DecidableEq</code>, <code>Hashable</code>, <code>Ord</code>, <code>Repr</code> and <code>Inhabited</code>. For a type that already exists, including one from another library (Lean has no orphan rule to object), there is a standalone command:</p>
+<code class="hl lean block"><span class="keyword token">deriving</span> <span class="keyword token">instance</span> BEq, Hashable <span class="keyword token">for</span> Pos
+<span class="keyword token">deriving</span> <span class="keyword token">instance</span> BEq, Hashable <span class="keyword token">for</span> NonEmptyList
+
+<span class="keyword token">#eval</span> (<span class="literal number token">3</span> : Pos) == <span class="literal number token">3</span>
+<span class="keyword token">#eval</span> hash idahoSpiders == hash idahoSpiders</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">true
+true</span></span></pre>
+<p>Derived structural instances are for types whose representation is canonical. If two different values of your type should count as equal, write <code>BEq</code> and <code>Hashable</code> by hand and keep them consistent.</p>
+<p>Asking for a class that has no handler, such as <code>ToString</code> or <code>Functor</code>, is an error: <code>No deriving handlers have been implemented for class</code>. Derive handlers are compiler plugins written in Lean, so libraries can add their own.</p>
+<h2 id="display">5.8.4. Display</h2>
+<p><code>ToString</code> produces text for users. <code>Repr</code> produces a <code>Format</code> (a pretty-printer document) meant to read as Lean source, takes a precedence argument so that nested values get parentheses where needed, and is what <code>#eval</code> looks for first. Derive <code>Repr</code> and write <code>ToString</code> by hand when you need it. <code>Pos</code> has only a <code>ToString</code> so far, which is why its values have been printing as numerals; a derived <code>Repr</code> would have shown <code>Pos.succ (Pos.succ (Pos.one))</code>.</p>
+<h2 id="appending">5.8.5. Appending</h2>
+<p><code>++</code> is <code>HAppend.hAppend</code>, with <code>Append</code> as the homogeneous default, the same arrangement as arithmetic. The heterogeneous form lets a non-empty list absorb an ordinary one and stay non-empty:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> : Append (NonEmptyList α) <span class="keyword token">where</span>
+  append xs ys := { head := xs.head, tail := xs.tail ++ ys.head :: ys.tail }
+
+<span class="keyword token">instance</span> : HAppend (NonEmptyList α) (List α) (NonEmptyList α) <span class="keyword token">where</span>
+  hAppend xs ys := { head := xs.head, tail := xs.tail ++ ys }
+
+<span class="keyword token">#eval</span> (idahoSpiders ++ [<span class="literal string token">"Trapdoor Spider"</span>]).tail.length</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">5</span></span></pre>
+<h2 id="functors">5.8.6. Functors</h2>
+<p><code>Functor</code> is a class over a type constructor, <code>f : Type → Type</code> up to universe levels. The instance is therefore for <code>NonEmptyList</code> and not for <code>NonEmptyList α</code>:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> @Functor.map
+
+<span class="keyword token">instance</span> : Functor NonEmptyList <span class="keyword token">where</span>
+  map f xs := { head := f xs.head, tail := f &lt;$&gt; xs.tail }
+
+<span class="keyword token">#eval</span> (· + <span class="literal number token">1</span>) &lt;$&gt; ({ head := <span class="literal number token">1</span>, tail := [<span class="literal number token">2</span>, <span class="literal number token">3</span>] } : NonEmptyList Nat)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">@Functor.map : {f : Type u_1 → Type u_2} → [self : Functor f] → {α β : Type u_1} → (α → β) → f α → f β
+{ head := 2, tail := [3, 4] }</span></span></pre>
+<p>Two details differ from Haskell, and <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a> treats both, along with the two universe levels in the type above. The class has a second method, <code>mapConst</code> (Haskell’s <code>&lt;$</code>), with a default definition in terms of <code>map</code>; class fields may have defaults, written <code>field : T := value</code>. And the functor laws are a second class, <code>LawfulFunctor f</code>, whose fields are proofs. <code>Functor</code> itself demands none, so an unlawful instance compiles.</p>
+<h2 id="inhabited">5.8.7. <code>Inhabited</code></h2>
+<p><code>Inhabited α</code> supplies one element, <code>default</code>, and no promise about which. It is how Lean keeps partial-looking operations total: <code>xs[i]!</code> and <code>partial def</code> both require the result type to be inhabited, so that there is a value for the logic to assign when the run-time behavior is a panic or a loop. The method takes no arguments, so the instance is selected by the expected type alone, a dispatch on result type that Clojure and Elixir protocols cannot perform.</p>
+<h2 id="exercises">5.8.8. Exercises</h2>
+<ol type="1">
+<li>Given <code>inductive BinTree (α : Type) | leaf | branch (l : BinTree α) (x : α) (r : BinTree α)</code>, write its <code>Functor</code> instance. Then state the identity law for it as an <code>example</code> with a concrete tree and prove it by <code>rfl</code>.</li>
+<li>Write an instance <code>HAppend (List α) (NonEmptyList α) (NonEmptyList α)</code>. The match on the left list decides where the head comes from. Confirm with <code>#check</code> that <code>["x"] ++ idahoSpiders</code> is a <code>NonEmptyList String</code>. Then <code>#check [] ++ idahoSpiders</code>, explain the metavariable in the result, and find the smallest annotation that removes it.</li>
+<li>Derive <code>Ord</code> for <code>Pos</code> and compare the result of <code>compare (2 : Pos) 10</code> with what <code>compare</code> on <code>toNat</code> gives. Is the derived order the numeric one? Why?</li>
+</ol>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/Indexing-Is-a-Class/" rel="prev" title="5.7. Indexing Is a Class"><span class="arrow">←</span><span class="where">5.7. Indexing Is a Class</span></a><a class="local-button active" href="../../Type-Classes/Coercions/" rel="next" title="5.9. Coercions"><span class="where">5.9. Coercions</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

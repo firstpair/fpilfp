@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Structures that extend structures</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads" checked="checked"/></label><span class="number">6.</span> <span><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></span></div><table><tr class="numbered"><td class="num">6.1.</td><td><a href="../../Functors-Applicatives-and-Monads/The-pattern-in-Lean-s-notation/">The pattern, in Lean’s notation</a></td></tr><tr class="numbered"><td class="num">6.2.</td><td><a href="../../Functors-Applicatives-and-Monads/How-do-translates/">How <code>do</code> translates</a></td></tr><tr class="numbered"><td class="num">6.3.</td><td><a href="../../Functors-Applicatives-and-Monads/One-evaluator-many-effects/">One evaluator, many effects</a></td></tr><tr class="numbered"><td class="num">6.4.</td><td><a href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/"><code>IO</code> is one of these</a></td></tr><tr class="current numbered"><td class="num">6.5.</td><td><a href="../../Functors-Applicatives-and-Monads/Structures-that-extend-structures/">Structures that extend structures</a></td></tr><tr class="numbered"><td class="num">6.6.</td><td><a href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/">The hierarchy as it is</a></td></tr><tr class="numbered"><td class="num">6.7.</td><td><a href="../../Functors-Applicatives-and-Monads/An-applicative-that-is-not-a-monad/">An applicative that is not a monad</a></td></tr><tr class="numbered"><td class="num">6.8.</td><td><a href="../../Functors-Applicatives-and-Monads/Alternative-and/"><code>Alternative</code> and <code>&lt;|&gt;</code></a></td></tr><tr class="numbered"><td class="num">6.9.</td><td><a href="../../Functors-Applicatives-and-Monads/Universes/">Universes</a></td></tr><tr class="numbered"><td class="num">6.10.</td><td><a href="../../Functors-Applicatives-and-Monads/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads-5" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads-5" checked="checked"/></label><span class="number">6.5.</span> <span class="current"><a href="../../Functors-Applicatives-and-Monads/Structures-that-extend-structures/">Structures that extend structures</a></span></div><table><tr class="numbered"><td class="num">6.5.1.</td><td><a href="#diamonds">Diamonds</a></td></tr><tr class="numbered"><td class="num">6.5.2.</td><td><a href="#defaults-that-refer-to-other-fields">Defaults that refer to other fields</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/" rel="prev" title="6.4. IO is one of these"><span class="arrow">←</span><span class="where">6.4. <code>IO</code> is one of these</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/" rel="next" title="6.6. The hierarchy as it is"><span class="where">6.6. The hierarchy as it is</span><span class="arrow">→</span></a></nav><section><h1 id="structures-that-extend-structures">6.5. Structures that extend structures</h1>
+<p>The simplified <code>Monad</code> class above hid the fact that Lean’s <code>Monad</code> is assembled from smaller classes by inheritance. A class is a structure (see <a href="../../Type-Classes/"><em>Type Classes</em></a>), so class inheritance is structure inheritance, and plain data shows it best.</p>
+<code class="hl lean block"><span class="keyword token">structure</span> MythicalCreature <span class="keyword token">where</span>
+  large : Bool
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">structure</span> Monster <span class="keyword token">extends</span> MythicalCreature <span class="keyword token">where</span>
+  vulnerability : String
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> troll : Monster <span class="keyword token">where</span>
+  large := true
+  vulnerability := <span class="literal string token">"sunlight"</span></code>
+<p>A <code>Monster</code> has the fields of a <code>MythicalCreature</code> and one more. Structure instance syntax, with <code>where</code> or with braces, lets you write them flat. The constructor shows how it is done:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> Monster.mk
+<span class="keyword token">#check</span> @Monster.toMythicalCreature
+<span class="keyword token">#eval</span> troll.toMythicalCreature</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Monster.mk (toMythicalCreature : MythicalCreature) (vulnerability : String) : Monster
+Monster.toMythicalCreature : Monster → MythicalCreature
+{ large := true }</span></span></pre>
+<p>Inheritance is composition. A <code>Monster</code> contains a <code>MythicalCreature</code> in a field named <code>toMythicalCreature</code>, and the projection of that field is the “upcast”. It is not a cast in the object-oriented sense. Nothing remembers that the creature came from a monster; the other fields are gone, and there is no downcast. Scala readers: this is a case class holding another case class, with sugar, and not <code>extends</code> on a trait.</p>
+<p>Three pieces of sugar make the nesting invisible most of the time, and two places expose it:</p>
+<ul>
+<li>Field access sees through parents. <code>troll.large</code> works, and elaborates to <code>troll.toMythicalCreature.large</code>.</li>
+<li>So does dot notation for functions in the parent’s namespace. Given <code>def MythicalCreature.small (c : MythicalCreature) : Bool := !c.large</code>, the call <code>troll.small</code> inserts the projection.</li>
+<li>Structure instance notation accepts inherited fields by name.</li>
+<li>The anonymous constructor does not flatten: <code>⟨true, "sunlight"⟩</code> is a type error, and <code>⟨⟨true⟩, "sunlight"⟩</code> is what <code>Monster.mk</code> wants. So is ordinary application: <code>MythicalCreature.large troll</code> fails with a mismatch between <code>Monster</code> and <code>MythicalCreature</code>, because no coercion is registered. Only the dot inserts the projection.</li>
+</ul>
+<h2 id="diamonds">6.5.1. Diamonds</h2>
+<p>A structure can extend several parents, and the parents can share an ancestor.</p>
+<code class="hl lean block"><span class="keyword token">def</span> MythicalCreature.small (c : MythicalCreature) : Bool := !c.large
+
+<span class="keyword token">structure</span> Helper <span class="keyword token">extends</span> MythicalCreature <span class="keyword token">where</span>
+  assistance : String
+  payment : String
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">structure</span> MonstrousAssistant <span class="keyword token">extends</span> Monster, Helper <span class="keyword token">where</span>
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> domesticatedTroll : MonstrousAssistant <span class="keyword token">where</span>
+  large := true
+  assistance := <span class="literal string token">"heavy labor"</span>
+  payment := <span class="literal string token">"toy goats"</span>
+  vulnerability := <span class="literal string token">"sunlight"</span>
+
+<span class="keyword token">#check</span> MonstrousAssistant.mk
+<span class="keyword token">#print</span> MonstrousAssistant.toHelper</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">MonstrousAssistant.mk (toMonster : Monster) (assistance payment : String) : MonstrousAssistant
+@[reducible] def MonstrousAssistant.toHelper : MonstrousAssistant → Helper :=
+fun self =&gt; { toMythicalCreature := self.toMythicalCreature, assistance := self.assistance, payment := self.payment }</span></span></pre>
+<p>There is one <code>large</code> field, not two. The first parent, <code>Monster</code>, is embedded whole. The second parent would bring a second copy of <code>MythicalCreature</code>, so instead Lean copies only the fields of <code>Helper</code> that are not already present, and <code>toHelper</code> is a function that rebuilds a <code>Helper</code> from the pieces. No choice between two paths to <code>large</code> ever arises, because there is one stored value and both projections read it. Fields with the same name coming from different parents must have the same type, and are merged.</p>
+<h2 id="defaults-that-refer-to-other-fields">6.5.2. Defaults that refer to other fields</h2>
+<p>A field can have a default value, and a child structure can supply a default for a field it inherits, computed from its own fields:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Size <span class="keyword token">where</span>
+  | small | medium | large
+<span class="keyword token">deriving</span> BEq
+
+<span class="keyword token">structure</span> SizedCreature <span class="keyword token">extends</span> MythicalCreature <span class="keyword token">where</span>
+  size : Size
+  large := size == Size.large
+
+<span class="keyword token">def</span> huldre : SizedCreature <span class="keyword token">where</span>
+  size := .medium
+
+<span class="keyword token">#eval</span> huldre.large</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">false</span></span></pre>
+<p>A default is only a default. <code>{ size := .large, large := false }</code> is accepted, and the two fields then disagree. Nothing ties them together unless you add a field whose type is the proposition that they agree (the technique of the <code>Lawful</code> classes below), or avoid storing the redundant field. This matters for reading the class hierarchy: the default method bodies in <code>Monad</code> are conveniences an instance may override with anything of the right type.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/" rel="prev" title="6.4. IO is one of these"><span class="arrow">←</span><span class="where">6.4. <code>IO</code> is one of these</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/" rel="next" title="6.6. The hierarchy as it is"><span class="where">6.6. The hierarchy as it is</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

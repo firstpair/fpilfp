@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Four ways to index</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-04-evidence" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-04-evidence" checked="checked"/></label><span class="number">4.</span> <span><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></span></div><table><tr class="numbered"><td class="num">4.1.</td><td><a href="../../Propositions-Proofs-and-Indexing/The-index-problem/">The index problem</a></td></tr><tr class="numbered"><td class="num">4.2.</td><td><a href="../../Propositions-Proofs-and-Indexing/Propositions-are-types/">Propositions are types</a></td></tr><tr class="numbered"><td class="num">4.3.</td><td><a href="../../Propositions-Proofs-and-Indexing/rfl-and-definitional-equality/"><code>rfl</code> and definitional equality</a></td></tr><tr class="numbered"><td class="num">4.4.</td><td><a href="../../Propositions-Proofs-and-Indexing/Tactics-programs-that-write-proofs/">Tactics: programs that write proofs</a></td></tr><tr class="numbered"><td class="num">4.5.</td><td><a href="../../Propositions-Proofs-and-Indexing/Bool-and-Prop/"><code>Bool</code> and <code>Prop</code></a></td></tr><tr class="numbered"><td class="num">4.6.</td><td><a href="../../Propositions-Proofs-and-Indexing/Connectives-are-data-types/">Connectives are data types</a></td></tr><tr class="numbered"><td class="num">4.7.</td><td><a href="../../Propositions-Proofs-and-Indexing/Evidence-as-arguments/">Evidence as arguments</a></td></tr><tr class="current numbered"><td class="num">4.8.</td><td><a href="../../Propositions-Proofs-and-Indexing/Four-ways-to-index/">Four ways to index</a></td></tr><tr class="numbered"><td class="num">4.9.</td><td><a href="../../Propositions-Proofs-and-Indexing/How-other-languages-get-here/">How other languages get here</a></td></tr><tr class="numbered"><td class="num">4.10.</td><td><a href="../../Propositions-Proofs-and-Indexing/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-04-evidence-8" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-04-evidence-8" checked="checked"/></label><span class="number">4.8.</span> <span class="current"><a href="../../Propositions-Proofs-and-Indexing/Four-ways-to-index/">Four ways to index</a></span></div><table><tr class="numbered"><td class="num">4.8.1.</td><td><a href="#mind-the-space">Mind the space</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Propositions-Proofs-and-Indexing/Evidence-as-arguments/" rel="prev" title="4.7. Evidence as arguments"><span class="arrow">←</span><span class="where">4.7. Evidence as arguments</span></a><a class="local-button active" href="../../Propositions-Proofs-and-Indexing/How-other-languages-get-here/" rel="next" title="4.9. How other languages get here"><span class="where">4.9. How other languages get here</span><span class="arrow">→</span></a></nav><section><h1 id="four-ways-to-index">4.8. Four ways to index</h1>
+<p>Lists, arrays, hash maps and the other indexable collections share the same four notations, through a class that <a href="../../Type-Classes/"><em>Type Classes</em></a> opens up.</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Result type</th>
+<th>Out of bounds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xs[i]</code></td>
+<td><code>α</code></td>
+<td>does not compile: Lean must find the proof</td>
+</tr>
+<tr>
+<td><code>xs[i]'h</code></td>
+<td><code>α</code></td>
+<td>does not compile: <code>h</code> is the proof</td>
+</tr>
+<tr>
+<td><code>xs[i]?</code></td>
+<td><code>Option α</code></td>
+<td><code>none</code></td>
+</tr>
+<tr>
+<td><code>xs[i]!</code></td>
+<td><code>α</code></td>
+<td>panics at runtime</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>xs[i]</code></strong> asks <code>get_elem_tactic</code> for a proof that the index is valid. The tactic first tries the hypotheses in scope as they stand. Failing that, it tries evaluation (which settles closed goals), the simplifier with arithmetic, and <code>omega</code>. It succeeds when the fact is already at hand or follows by arithmetic, as in <code>sumPair</code> and <code>getOr</code> above. It does not go looking for lemmas about your functions, so a hypothesis that implies the bound only indirectly is not enough:</p>
+<code class="hl lean block"><span class="keyword token">example</span> (xs : List Nat) (h : xs ≠ []) : Nat := xs[<span class="literal number token">0</span>]</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: failed to prove index is valid, possible solutions:
+  …
+xs : List Nat
+h : xs ≠ []
+⊢ 0 &lt; xs.length</span></span></pre>
+<p>When you see this message, read the context and the goal as a question: do the lines above the turnstile imply the line below it by arithmetic? If they do not, either the code is wrong or a fact is missing, and the first bullet of the message tells you how to add one: prove it in a <code>have</code> so that it joins the context. <code>have</code> is part of the vocabulary in <a href="../../Tactics-Induction-and-Proofs/"><em>Tactics, Induction, and Proofs</em></a>.</p>
+<p><strong><code>xs[i]'h</code></strong> supplies the proof explicitly, for when you already hold one and would rather not depend on what the automation can rediscover:</p>
+<code class="hl lean block"><span class="keyword token">def</span> third' (xs : List α) (ok : xs.length &gt; <span class="literal number token">2</span>) : α := xs[<span class="literal number token">2</span>]'ok</code>
+<p><strong><code>xs[i]?</code></strong> is the <code>Option</code> version, with no obligations:</p>
+<code class="hl lean block"><span class="keyword token">def</span> thirdOption (xs : List α) : Option α := xs[<span class="literal number token">2</span>]?
+
+<span class="keyword token">#eval</span> thirdOption woodlandCritters
+<span class="keyword token">#eval</span> thirdOption [<span class="literal string token">"only"</span>, <span class="literal string token">"two"</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">some "snail"
+none</span></span></pre>
+<p><strong><code>xs[i]!</code></strong> checks at runtime and panics on failure, like indexing in Rust or <code>!!</code> in Haskell:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> woodlandCritters[<span class="literal number token">1</span>]!</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">"deer"</span></span></pre>
+<p>A panic in Lean is not an exception. The runtime prints a message to standard error and, by default, <em>continues</em> with a placeholder value of the result type. Evaluating <code>woodlandCritters[7]!</code> prints</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">PANIC at List.get!Internal Init.GetElem:333:18: invalid index
+…</span></span></pre>
+<p>(the elided lines are a backtrace) and then yields <code>""</code>, the default <code>String</code>. Setting the environment variable <code>LEAN_ABORT_ON_PANIC</code> makes the process abort instead. That design has a visible consequence for polymorphic code:</p>
+<code class="hl lean block"><span class="keyword token">def</span> unsafeThird (xs : List α) : α := xs[<span class="literal number token">2</span>]!</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: failed to synthesize instance of type class
+  Inhabited α
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.</span></span></pre>
+<p><code>Inhabited α</code> is the type class of types with a designated default value. <code>xs[i]!</code> needs one, both to have something to return after a panic and for a deeper reason: Lean is a logic, and in a logic a function that claims to return an <code>α</code> for every <code>α</code> would also return a proof of <code>False</code> when <code>α</code> is instantiated to <code>False</code>. Requiring <code>Inhabited α</code> keeps <code>!</code> from manufacturing values of empty types. The fix is to add <code>[Inhabited α]</code> to the signature, an instance-implicit argument of the kind <a href="../../Type-Classes/"><em>Type Classes</em></a> explains.</p>
+<h2 id="mind-the-space">4.8.1. Mind the space</h2>
+<p><code>xs[i]</code> is indexing only when the bracket touches the collection. With a space, Lean parses a function application whose argument is a one-element list literal:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> woodlandCritters [<span class="literal number token">1</span>]</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Function expected at
+  woodlandCritters
+but this term has type
+  List String
+
+Note: Expected a function because this term is being applied to the argument
+  [1]</span></span></pre>
+<p>The converse matters when calling functions: <code>f xs[i]</code> passes one argument, the element; <code>f xs [i]</code> passes two.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Propositions-Proofs-and-Indexing/Evidence-as-arguments/" rel="prev" title="4.7. Evidence as arguments"><span class="arrow">←</span><span class="where">4.7. Evidence as arguments</span></a><a class="local-button active" href="../../Propositions-Proofs-and-Indexing/How-other-languages-get-here/" rel="next" title="4.9. How other languages get here"><span class="where">4.9. How other languages get here</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

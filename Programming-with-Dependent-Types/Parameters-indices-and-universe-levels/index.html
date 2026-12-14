@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Parameters, indices, and universe levels</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent" checked="checked"/></label><span class="number">8.</span> <span><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></span></div><table><tr class="numbered"><td class="num">8.1.</td><td><a href="../../Programming-with-Dependent-Types/Types-that-depend-on-values/">Types that depend on values</a></td></tr><tr class="numbered"><td class="num">8.2.</td><td><a href="../../Programming-with-Dependent-Types/Indexed-families/">Indexed families</a></td></tr><tr class="current numbered"><td class="num">8.3.</td><td><a href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/">Parameters, indices, and universe levels</a></td></tr><tr class="numbered"><td class="num">8.4.</td><td><a href="../../Programming-with-Dependent-Types/The-universe-design-pattern/">The universe design pattern</a></td></tr><tr class="numbered"><td class="num">8.5.</td><td><a href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/">Worked example: typed queries</a></td></tr><tr class="numbered"><td class="num">8.6.</td><td><a href="../../Programming-with-Dependent-Types/Pitfalls-what-the-type-checker-can-see/">Pitfalls: what the type checker can see</a></td></tr><tr class="numbered"><td class="num">8.7.</td><td><a href="../../Programming-with-Dependent-Types/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent-3" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent-3" checked="checked"/></label><span class="number">8.3.</span> <span class="current"><a href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/">Parameters, indices, and universe levels</a></span></div><table><tr class="numbered"><td class="num">8.3.1.</td><td><a href="#universe-levels">Universe levels</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/Indexed-families/" rel="prev" title="8.2. Indexed families"><span class="arrow">←</span><span class="where">8.2. Indexed families</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/The-universe-design-pattern/" rel="next" title="8.4. The universe design pattern"><span class="where">8.4. The universe design pattern</span><span class="arrow">→</span></a></nav><section><h1 id="parameters-indices-and-universe-levels">8.3. Parameters, indices, and universe levels</h1>
+<p>The difference between a parameter and an index is a property of the declaration, with consequences for pattern matching and for which universe the type lives in.</p>
+<p>A <em>parameter</em> is an argument that is identical in the result type of every constructor. An <em>index</em> is an argument that may differ. All parameters come before all indices. Arguments named before the colon are parameters, and Lean holds you to it:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Named (α : Type u) : Type u <span class="keyword token">where</span>
+  | one : α → Named α
+  | two : β → Named β</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Mismatched inductive type parameter in
+  Named β
+The provided argument
+  β
+is not definitionally equal to the expected parameter
+  α
+…</span></span></pre>
+<p>Arguments after the colon are candidates for indices, but Lean promotes a leading run of them to parameters when every constructor uses them uniformly. <code>#print</code> reports the outcome:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> AfterColon : Type u → Type u <span class="keyword token">where</span>
+  | one : α → AfterColon α
+  | two : β → β → AfterColon β
+
+<span class="keyword token">#print</span> Vect</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">inductive Vect.{u} : Type u → Nat → Type u
+number of parameters: 1
+constructors:
+Vect.nil : {α : Type u} → Vect α 0
+Vect.cons : {α : Type u} → {n : Nat} → α → Vect α n → Vect α (n + 1)</span></span></pre>
+<p>The “number of parameters” line is the fact to check when in doubt; <code>#print AfterColon</code> also says 1. <code>Eq</code>, the type behind <code>=</code>, reports two parameters, which leaves one index: in <code>a = b</code> the type and <code>a</code> are fixed, and <code>b</code> is an index that the single constructor <code>Eq.refl a : a = a</code> pins to <code>a</code>. Equality is an indexed family, and rewriting with an equation is pattern matching on it.</p>
+<p>Two things follow from the distinction. The first concerns matching. A parameter is known and fixed before any match; an index is discovered by matching, through the unification described above. When you design a family, an argument that the constructors do not constrain should be a parameter, and you get that by putting it first.</p>
+<p>The second concerns universes, and it makes “put it first” more than a matter of taste.</p>
+<h2 id="universe-levels">8.3.1. Universe levels</h2>
+<p><a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a> introduced universes: <code>Type : Type 1</code>, level variables such as the <code>u</code> in <code>Vect (α : Type u)</code>, and the uniform spelling <code>Sort</code>, in which <code>Prop</code> is <code>Sort 0</code> and <code>Type u</code> is <code>Sort (u + 1)</code>. It also gave the rule behind nearly every universe error in day-to-day programming: <strong>an inductive type must live in a universe at least as large as that of every constructor argument’s type</strong>. (An inductive type declared in <code>Prop</code> is not held to this.) What remains is how the rule treats parameters and indices. Parameters are exempt, because a constructor does not store them: they are fixed by the type being built. A structure that stores a <code>Nat</code> is in <code>Type</code>. A structure that stores a type is not:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> AnyVal : Type <span class="keyword token">where</span>
+  | mk : (type : Type) → type → AnyVal</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Invalid universe level in constructor `AnyVal.mk`: Parameter `type` has type
+  Type
+at universe level
+  2
+which is not less than or equal to the inductive type's resulting universe level
+  1</span></span></pre>
+<p>As before, the message counts in <code>Sort</code> levels, one higher than <code>Type</code> levels: the field’s type <code>Type</code> lives in <code>Sort 2</code>, and the declared result <code>Type</code> is <code>Sort 1</code>. (Its “parameter” is this chapter’s constructor argument.) Declaring the result as <code>Type 1</code> fixes it, and so does leaving the annotation off a structure, since Lean then infers the smallest level that works:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> AnyVal <span class="keyword token">where</span>
+  type : Type
+  val : type
+
+<span class="keyword token">structure</span> AnyValU <span class="keyword token">where</span>
+  type : Type u
+  val : type
+
+<span class="keyword token">#check</span> AnyVal
+<span class="keyword token">#check</span> AnyValU
+<span class="keyword token">#check</span> [(⟨Nat, <span class="literal number token">3</span>⟩ : AnyVal), ⟨String, <span class="literal string token">"three"</span>⟩]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">AnyVal : Type 1
+AnyValU.{u} : Type (u + 1)
+[{ type := Nat, val := 3 }, { type := String, val := "three" }] : List AnyVal</span></span></pre>
+<p>Living in <code>Type 1</code> has practical consequences, because much of the library is written for <code>Type</code> alone. <code>IO : Type → Type</code>, so <code>IO AnyVal</code> is rejected for the reason <code>IO Type</code> was: <code>AnyVal</code> has type <code>Type 1</code> where <code>Type</code> is expected. Code that stores types in data tends to stay pure, or to store codes for types instead, which is the subject of the next section.</p>
+<p>Now the connection to indices. An index value has to come from somewhere, and where it comes from is a constructor argument, usually an implicit one. <code>Vect.cons</code> takes <code>{n : Nat}</code>; <code>Nat : Type</code>, so there is no pressure on <code>Vect</code>’s level. An index that is itself a type is different:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Vect2 : Nat → Type u → Type u <span class="keyword token">where</span>
+  | nil : Vect2 <span class="literal number token">0</span> α
+  | cons : α → Vect2 n α → Vect2 (n + <span class="literal number token">1</span>) α</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Invalid universe level in constructor `Vect2.nil`: Parameter `α` has type
+  Type u
+at universe level
+  u + 2
+which is not less than or equal to the inductive type's resulting universe level
+  u + 1</span></span></pre>
+<p><code>α</code> is used uniformly, but it comes after the varying <code>Nat</code>, so it cannot be a parameter. As an index it becomes an implicit argument <code>{α : Type u}</code> of each constructor, and a constructor argument of type <code>Type u</code> pushes the family up to <code>Type (u + 1)</code>. With the arguments in the other order, <code>α</code> is a parameter and <code>Vect α n</code> sits in the same universe as <code>α</code>. A family that really is indexed by types, such as a heterogeneous list <code>HList : List Type → Type 1</code>, pays the extra level because it must.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/Indexed-families/" rel="prev" title="8.2. Indexed families"><span class="arrow">←</span><span class="where">8.2. Indexed families</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/The-universe-design-pattern/" rel="next" title="8.4. The universe design pattern"><span class="where">8.4. The universe design pattern</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

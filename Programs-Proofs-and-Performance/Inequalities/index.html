@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Inequalities</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-10-performance" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-10-performance" checked="checked"/></label><span class="number">10.</span> <span><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></span></div><table><tr class="numbered"><td class="num">10.1.</td><td><a href="../../Programs-Proofs-and-Performance/Tail-recursion-in-Lean/">Tail recursion in Lean</a></td></tr><tr class="numbered"><td class="num">10.2.</td><td><a href="../../Programs-Proofs-and-Performance/Proving-the-fast-version-equal-to-the-clear-one/">Proving the fast version equal to the clear one</a></td></tr><tr class="numbered"><td class="num">10.3.</td><td><a href="../../Programs-Proofs-and-Performance/Arrays-and-termination/">Arrays and termination</a></td></tr><tr class="current numbered"><td class="num">10.4.</td><td><a href="../../Programs-Proofs-and-Performance/Inequalities/">Inequalities</a></td></tr><tr class="numbered"><td class="num">10.5.</td><td><a href="../../Programs-Proofs-and-Performance/Bounded-numbers/">Bounded numbers</a></td></tr><tr class="numbered"><td class="num">10.6.</td><td><a href="../../Programs-Proofs-and-Performance/Insertion-sort-and-in-place-mutation/">Insertion sort and in-place mutation</a></td></tr><tr class="numbered"><td class="num">10.7.</td><td><a href="../../Programs-Proofs-and-Performance/What-your-types-compile-to/">What your types compile to</a></td></tr><tr class="numbered"><td class="num">10.8.</td><td><a href="../../Programs-Proofs-and-Performance/When-to-prove/">When to prove</a></td></tr><tr class="numbered"><td class="num">10.9.</td><td><a href="../../Programs-Proofs-and-Performance/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-10-performance-4" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-10-performance-4" checked="checked"/></label><span class="number">10.4.</span> <span class="current"><a href="../../Programs-Proofs-and-Performance/Inequalities/">Inequalities</a></span></div><table><tr class="numbered"><td class="num">10.4.1.</td><td><a href="#is-an-inductive-proposition"><code>≤</code> is an inductive proposition</a></td></tr><tr class="numbered"><td class="num">10.4.2.</td><td><a href="#in-practice-omega">In practice: <code>omega</code></a></td></tr><tr class="numbered"><td class="num">10.4.3.</td><td><a href="#merge-sort">Merge sort</a></td></tr><tr class="numbered"><td class="num">10.4.4.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-Proofs-and-Performance/Arrays-and-termination/" rel="prev" title="10.3. Arrays and termination"><span class="arrow">←</span><span class="where">10.3. Arrays and termination</span></a><a class="local-button active" href="../../Programs-Proofs-and-Performance/Bounded-numbers/" rel="next" title="10.5. Bounded numbers"><span class="where">10.5. Bounded numbers</span><span class="arrow">→</span></a></nav><section><h1 id="inequalities">10.4. Inequalities</h1>
+<p>Bounds and termination measures are statements about <code>&lt;</code> and <code>≤</code> on <code>Nat</code>. It helps to see once what those statements are made of, and then to know which tool makes them go away.</p>
+<h2 id="is-an-inductive-proposition">10.4.1. <code>≤</code> is an inductive proposition</h2>
+<p>The comparison operators belong to two type classes, <code>LE</code> and <code>LT</code>, whose methods return <code>Prop</code>, not <code>Bool</code>. For <code>Nat</code>, the instance of <code>LE</code> points at an inductive type:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Nat.le (n : Nat) : Nat → Prop
+  | refl : Nat.le n n
+  | step : Nat.le n m → Nat.le n (m + <span class="literal number token">1</span>)</code>
+<p>This is an indexed family, like those in <a href="../../Programming-with-Dependent-Types/"><em>Programming with Dependent Types</em></a>, living in <code>Prop</code>. The parameter <code>n</code> is the smaller number and the index is the larger. There are two ways to build evidence: <code>refl</code> proves <code>n ≤ n</code>, and <code>step</code> turns evidence of <code>n ≤ m</code> into evidence of <code>n ≤ m + 1</code>. A proof of <code>4 ≤ 7</code> is therefore a <code>refl</code> under three <code>step</code>s, a unary encoding of the gap between the two numbers:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> four_le_seven : <span class="literal number token">4</span> ≤ <span class="literal number token">7</span> :=
+  Nat.le.step (Nat.le.step (Nat.le.step Nat.le.refl))</code>
+<p>Strict inequality is not a separate type. <code>n &lt; m</code> is defined as <code>n + 1 ≤ m</code>, so evidence of <code>4 &lt; 7</code> is evidence of <code>5 ≤ 7</code>:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> four_lt_seven : <span class="literal number token">4</span> &lt; <span class="literal number token">7</span> :=
+  Nat.le.step (Nat.le.step Nat.le.refl)</code>
+<p>Because evidence of <code>n ≤ m</code> is data of an inductive type, you can do induction on it. Here is a library fact proved by hand: weakening the right-hand side by one.</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> le_succ_of_le' {n m : Nat} (h : n ≤ m) : n ≤ m + <span class="literal number token">1</span> := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> h <span class="keyword token">with</span>
+  | refl =&gt; <span class="keyword token">exact</span> Nat.le.step Nat.le.refl
+  | step _ ih =&gt; <span class="keyword token">exact</span> Nat.le.step ih</code>
+<p>The induction is on the proof <code>h</code>, not on a number. In the <code>refl</code> case <code>m</code> has become <code>n</code> and the goal is <code>n ≤ n + 1</code>. In the <code>step</code> case the goal is <code>n ≤ m✝.succ + 1</code> for some anonymous <code>m✝</code>, and <code>ih : n ≤ m✝ + 1</code> is one <code>step</code> short of it. Nobody proves arithmetic this way for a living, but the picture explains two things you will run into: <code>cases h</code> on an inequality hypothesis produces a <code>refl</code> goal and a <code>step</code> goal, and a <code>&lt;</code> hypothesis sometimes prints as <code>n + 1 ≤ m</code> after unfolding.</p>
+<p>Proof terms of this kind never exist at run time. A <code>Nat.le</code> proof for two numbers a million apart would be a million constructors if it were data, but propositions are erased by the compiler, and the kernel only ever checks the short tactic-generated term that justifies the fact.</p>
+<h2 id="in-practice-omega">10.4.2. In practice: <code>omega</code></h2>
+<p>For the inequalities that programs generate, the working tool is <code>omega</code>, the decision procedure for linear arithmetic over <code>Nat</code> and <code>Int</code> from <a href="../../Tactics-Induction-and-Proofs/"><em>Tactics, Induction, and Proofs</em></a>. It handles <code>Nat</code> subtraction with its truncation, and it collects the relevant hypotheses from the context by itself.</p>
+<code class="hl lean block"><span class="keyword token">example</span> (n m k : Nat) (h₁ : n &lt; m) (h₂ : m ≤ k) : <span class="literal number token">2</span> * n + <span class="literal number token">1</span> &lt; <span class="literal number token">2</span> * k := <span class="keyword token">by</span> <span class="keyword token">omega</span>
+
+<span class="keyword token">example</span> (arr : Array α) (i : Nat) (h : i + <span class="literal number token">1</span> &lt; arr.size) : i &lt; arr.size := <span class="keyword token">by</span> <span class="keyword token">omega</span></code>
+<p>In the second example <code>omega</code> knows nothing about arrays. It treats <code>arr.size</code> as an unknown natural number, which is all a bounds argument needs. The same holds for <code>xs.length</code> or any other term it does not understand.</p>
+<p>The boundary is linearity. A product of two variables is outside the fragment, and the failure message says so in its own way, by listing the products as separate unknowns:</p>
+<code class="hl lean block"><span class="keyword token">example</span> (n m : Nat) (h : n &lt; m) : n * n &lt; m * m := <span class="keyword token">by</span> <span class="keyword token">omega</span></code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑m
+ b := ↑n
+ c := ↑n * ↑n
+ d := ↑m * ↑m</span></span></pre>
+<p>The other boundary is that <code>omega</code> only does arithmetic. If the goal mentions <code>(arr.swap i j).size</code> and the hypothesis mentions <code>arr.size</code>, those are two unrelated unknowns until something rewrites one into the other. That is <code>simp</code>’s job, with library lemmas such as <code>Array.size_swap</code> and <code>Array.size_push</code>, and the idiom <code>simp; omega</code> (normalize, then decide) covers a large share of bounds proofs. <code>grind</code> does both jobs in one call and can be handed extra lemmas, at the cost of a failure report that is harder to read. For closed facts such as <code>4 ≤ 7</code>, <code>by decide</code> evaluates the <code>Decidable</code> instance.</p>
+<h2 id="merge-sort">10.4.3. Merge sort</h2>
+<p>Merge sort on lists is the standard example of a function whose termination Lean cannot work out unaided, and it shows the whole workflow at a realistic size. Merging comes first:</p>
+<code class="hl lean block"><span class="keyword token">def</span> merge [Ord α] (xs ys : List α) : List α :=
+  <span class="keyword token">match</span> xs, ys <span class="keyword token">with</span>
+  | [], _ =&gt; ys
+  | _, [] =&gt; xs
+  | x :: xs', y :: ys' =&gt;
+    <span class="keyword token">match</span> compare x y <span class="keyword token">with</span>
+    | .lt | .eq =&gt; x :: merge xs' (y :: ys')
+    | .gt =&gt; y :: merge (x :: xs') ys'</code>
+<p>Neither argument shrinks on every call, so this is not structural recursion on <code>xs</code> or on <code>ys</code>. Lean accepts it anyway. The measure it finds, as <code>termination_by?</code> reports, is the pair <code>(xs, ys)</code> ordered lexicographically: either the first component gets smaller, or it stays the same and the second does.</p>
+<p>Splitting deals the elements alternately into two piles, and is structurally recursive:</p>
+<code class="hl lean block"><span class="keyword token">def</span> splitList (lst : List α) : List α × List α :=
+  <span class="keyword token">match</span> lst <span class="keyword token">with</span>
+  | [] =&gt; ([], [])
+  | x :: xs =&gt;
+    <span class="keyword token">let</span> (a, b) := splitList xs
+    (x :: b, a)</code>
+<p>The sort itself is where the automation gives up:</p>
+<code class="hl lean block"><span class="keyword token">def</span> mergeSort [Ord α] (xs : List α) : List α :=
+  <span class="keyword token">if</span> h : xs.length &lt; <span class="literal number token">2</span> <span class="keyword token">then</span>
+    <span class="keyword token">match</span> xs <span class="keyword token">with</span>
+    | [] =&gt; []
+    | [x] =&gt; [x]
+  <span class="keyword token">else</span>
+    <span class="keyword token">let</span> halves := splitList xs
+    merge (mergeSort halves.fst) (mergeSort halves.snd)
+<span class="keyword token">termination_by</span> xs.length</code>
+<p>Notice first what did <em>not</em> go wrong. The <code>match</code> has no arm for lists of two or more elements, and Lean does not complain about missing cases, because <code>h : xs.length &lt; 2</code> is in scope and rules them out. The error is about the recursion:</p>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: failed to prove termination, possible solutions:
+  - Use `have`-expressions to prove the remaining goals
+  - Use `termination_by` to specify a different well-founded relation
+  - Use `decreasing_by` to specify your own tactic for discharging this kind of goal
+…
+xs : List α
+h : ¬xs.length &lt; 2
+halves : List α × List α := splitList xs
+⊢ (splitList xs).fst.length &lt; xs.length</span></span></pre>
+<p>The message is a precise to-do item. Lean accepts the measure and needs to know that the first half of a split is shorter than the whole; a second goal, not shown, asks the same about <code>.snd</code>. No arithmetic can supply that. It is a fact about <code>splitList</code>, and it has to be proved as a theorem.</p>
+<p>It is also false as stated. <code>splitList [x]</code> is <code>([x], [])</code>, and <code>[x]</code> is not shorter than itself. The halves are strictly shorter only when the input has at least two elements, which is what <code>h</code> provides. The comfortable route is to prove the non-strict version for all lists by induction, then derive the strict one for long lists:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> splitList_le (lst : List α) :
+    (splitList lst).fst.length ≤ lst.length ∧
+    (splitList lst).snd.length ≤ lst.length := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> lst <span class="keyword token">with</span>
+  | nil =&gt; <span class="keyword token">simp</span> [splitList]
+  | cons x xs ih =&gt;
+    <span class="keyword token">simp</span> [splitList]
+    <span class="keyword token">omega</span></code>
+<p>Proving both halves in one conjunction matters, because <code>splitList</code> swaps the piles at each step: the bound on the new first pile comes from the hypothesis about the old second one. After <code>simp [splitList]</code> in the <code>cons</code> case, that swap is visible in the goal:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">ih : (splitList xs).fst.length ≤ xs.length ∧ (splitList xs).snd.length ≤ xs.length
+⊢ (splitList xs).snd.length ≤ xs.length ∧ (splitList xs).fst.length ≤ xs.length + 1</span></span></pre>
+<p><code>omega</code> takes conjunctions apart on both sides and finishes. For the strict version, pattern matching on a list with two leading elements exposes two steps of <code>splitList</code>, each pile gains one element while the list gains two, and the non-strict lemma covers the rest:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> splitList_lt (lst : List α) (h : lst.length ≥ <span class="literal number token">2</span>) :
+    (splitList lst).fst.length &lt; lst.length ∧
+    (splitList lst).snd.length &lt; lst.length := <span class="keyword token">by</span>
+  <span class="keyword token">match</span> lst <span class="keyword token">with</span>
+  | x :: y :: xs =&gt;
+    <span class="keyword token">have</span> := splitList_le xs
+    <span class="keyword token">simp</span> [splitList]
+    <span class="keyword token">omega</span></code>
+<p>The <code>match</code> inside a tactic block needs only the one arm; the shorter lists contradict <code>h</code> and Lean discharges them itself. The anonymous <code>have</code> puts the lemma, instantiated at <code>xs</code>, into the context under the name <code>this</code>, where <code>omega</code> picks it up.</p>
+<p>Now the definition goes through. The same anonymous <code>have</code> works inside the program, placed before the recursive calls so that the fact is in scope when the termination goals are generated:</p>
+<code class="hl lean block"><span class="keyword token">def</span> mergeSort [Ord α] (xs : List α) : List α :=
+  <span class="keyword token">if</span> h : xs.length &lt; <span class="literal number token">2</span> <span class="keyword token">then</span>
+    <span class="keyword token">match</span> xs <span class="keyword token">with</span>
+    | [] =&gt; []
+    | [x] =&gt; [x]
+  <span class="keyword token">else</span>
+    <span class="keyword token">let</span> halves := splitList xs
+    <span class="keyword token">have</span> := splitList_lt xs (<span class="keyword token">by</span> <span class="keyword token">omega</span>)
+    merge (mergeSort halves.fst) (mergeSort halves.snd)
+<span class="keyword token">termination_by</span> xs.length
+
+<span class="keyword token">#eval</span> mergeSort [<span class="literal string token">"soapstone"</span>, <span class="literal string token">"geode"</span>, <span class="literal string token">"mica"</span>, <span class="literal string token">"limestone"</span>]
+<span class="keyword token">#eval</span> mergeSort [<span class="literal number token">5</span>, <span class="literal number token">3</span>, <span class="literal number token">22</span>, <span class="literal number token">15</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">["geode", "limestone", "mica", "soapstone"]
+[3, 5, 15, 22]</span></span></pre>
+<p>The argument <code>(by omega)</code> turns <code>h : ¬xs.length &lt; 2</code> into the <code>xs.length ≥ 2</code> that the lemma wants. A <code>have</code> in a program costs nothing at run time: it binds a proof, and proofs are erased. If you prefer to keep the body free of proof steps, the alternative is a <code>decreasing_by</code> block after <code>termination_by</code> that brings in the lemma and calls <code>omega</code> for each of the two goals.</p>
+<p>The total came to two short lemmas, one <code>have</code>, and a measure. Along the way Lean caught a false belief (that splitting always shortens), which is the kind of off-by-one that a termination argument made in your head lets through.</p>
+<p>One more example shows the checker earning its keep. Division by repeated subtraction, written naively, is rejected:</p>
+<code class="hl lean block"><span class="keyword token">def</span> div (n k : Nat) : Nat :=
+  <span class="keyword token">if</span> n &lt; k <span class="keyword token">then</span> <span class="literal number token">0</span> <span class="keyword token">else</span> <span class="literal number token">1</span> + div (n - k) k</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">…
+k n : Nat
+h✝ : ¬n &lt; k
+⊢ n - k &lt; n</span></span></pre>
+<p>The goal is unprovable, and rightly so, since with <code>k = 0</code> the function loops. Adding the missing precondition as an argument is enough for the default automation, with no clause at all:</p>
+<code class="hl lean block"><span class="keyword token">def</span> div (n k : Nat) (ok : k ≠ <span class="literal number token">0</span>) : Nat :=
+  <span class="keyword token">if</span> n &lt; k <span class="keyword token">then</span> <span class="literal number token">0</span> <span class="keyword token">else</span> <span class="literal number token">1</span> + div (n - k) k ok</code>
+<h2 id="exercises">10.4.4. Exercises</h2>
+<ul>
+<li>Without <code>omega</code>, <code>simp</code>, <code>grind</code> or <code>decide</code>, prove <code>0 &lt; n + 1</code> and <code>0 ≤ n</code> for all <code>n</code>, using the constructors of <code>Nat.le</code> and induction.</li>
+<li>Prove <code>n + 1 &lt; k → n &lt; k</code>, first with <code>omega</code>, then by induction on the evidence.</li>
+<li>Find the smallest change to this statement that makes it true, and prove it: <code>∀ (n k : Nat), n - k + k = n</code>.</li>
+<li>Replace the <code>have</code> in <code>mergeSort</code> by a <code>decreasing_by</code> block.</li>
+<li>Write <code>splitAt2</code>, which splits a list into its first <code>xs.length / 2</code> elements and the rest, using <code>List.take</code> and <code>List.drop</code>. Use it in a second merge sort. The library has <code>List.length_take</code> and <code>List.length_drop</code> as <code>simp</code> lemmas; how much of the termination proof is left for you?</li>
+</ul>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-Proofs-and-Performance/Arrays-and-termination/" rel="prev" title="10.3. Arrays and termination"><span class="arrow">←</span><span class="where">10.3. Arrays and termination</span></a><a class="local-button active" href="../../Programs-Proofs-and-Performance/Bounded-numbers/" rel="next" title="10.5. Bounded numbers"><span class="where">10.5. Bounded numbers</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

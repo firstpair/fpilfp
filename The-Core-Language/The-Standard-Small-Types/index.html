@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Standard Small Types</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core" checked="checked"/></label><span class="number">2.</span> <span><a href="../../The-Core-Language/">The Core Language</a></span></div><table><tr class="numbered"><td class="num">2.1.</td><td><a href="../../The-Core-Language/Asking-Lean-Questions/">Asking Lean Questions</a></td></tr><tr class="numbered"><td class="num">2.2.</td><td><a href="../../The-Core-Language/Numbers/">Numbers</a></td></tr><tr class="numbered"><td class="num">2.3.</td><td><a href="../../The-Core-Language/Definitions/">Definitions</a></td></tr><tr class="numbered"><td class="num">2.4.</td><td><a href="../../The-Core-Language/Structures/">Structures</a></td></tr><tr class="numbered"><td class="num">2.5.</td><td><a href="../../The-Core-Language/Inductive-Types-and-Pattern-Matching/">Inductive Types and Pattern Matching</a></td></tr><tr class="numbered"><td class="num">2.6.</td><td><a href="../../The-Core-Language/Recursion-Must-Terminate/">Recursion Must Terminate</a></td></tr><tr class="numbered"><td class="num">2.7.</td><td><a href="../../The-Core-Language/Polymorphism/">Polymorphism</a></td></tr><tr class="current numbered"><td class="num">2.8.</td><td><a href="../../The-Core-Language/The-Standard-Small-Types/">The Standard Small Types</a></td></tr><tr class="numbered"><td class="num">2.9.</td><td><a href="../../The-Core-Language/Strings-and-Characters/">Strings and Characters</a></td></tr><tr class="numbered"><td class="num">2.10.</td><td><a href="../../The-Core-Language/Conveniences/">Conveniences</a></td></tr><tr class="numbered"><td class="num">2.11.</td><td><a href="../../The-Core-Language/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core-8" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core-8" checked="checked"/></label><span class="number">2.8.</span> <span class="current"><a href="../../The-Core-Language/The-Standard-Small-Types/">The Standard Small Types</a></span></div><table><tr class="numbered"><td class="num">2.8.1.</td><td><a href="#option"><code>Option</code></a></td></tr><tr class="numbered"><td class="num">2.8.2.</td><td><a href="#prod-sum-unit-empty"><code>Prod</code>, <code>Sum</code>, <code>Unit</code>, <code>Empty</code></a></td></tr><tr class="numbered"><td class="num">2.8.3.</td><td><a href="#inductive-types-lean-rejects">Inductive Types Lean Rejects</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Polymorphism/" rel="prev" title="2.7. Polymorphism"><span class="arrow">←</span><span class="where">2.7. Polymorphism</span></a><a class="local-button active" href="../../The-Core-Language/Strings-and-Characters/" rel="next" title="2.9. Strings and Characters"><span class="where">2.9. Strings and Characters</span><span class="arrow">→</span></a></nav><section><h1 id="the-standard-small-types">2.8. The Standard Small Types</h1>
+<p>The library’s basic building blocks carry over from any typed functional language. The table gives the names; the paragraphs after it give the Lean-specific behavior.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Type</th>
+<th>Notation</th>
+<th>Constructors</th>
+<th>Elsewhere</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Option α</code></td>
+<td></td>
+<td><code>none</code>, <code>some x</code></td>
+<td><code>Maybe</code>, <code>option</code>, Rust’s <code>Option</code></td>
+</tr>
+<tr>
+<td><code>Prod α β</code></td>
+<td><code>α × β</code></td>
+<td><code>(a, b)</code>, i.e. <code>Prod.mk a b</code></td>
+<td>tuples</td>
+</tr>
+<tr>
+<td><code>Sum α β</code></td>
+<td><code>α ⊕ β</code></td>
+<td><code>Sum.inl a</code>, <code>Sum.inr b</code></td>
+<td><code>Either</code>, <code>Result</code> without the bias</td>
+</tr>
+<tr>
+<td><code>Unit</code></td>
+<td></td>
+<td><code>()</code>, i.e. <code>Unit.unit</code></td>
+<td><code>()</code>, <code>unit</code></td>
+</tr>
+<tr>
+<td><code>Empty</code></td>
+<td></td>
+<td>none</td>
+<td><code>Void</code>, Rust’s <code>!</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="option">2.8.1. <code>Option</code></h2>
+<p><code>Option</code> replaces null. <code>none</code> and <code>some</code> are exported to the top level, so they need no <code>Option.</code> prefix. The library’s naming convention marks functions that return an <code>Option</code> with a trailing <code>?</code>, functions that crash on bad input with <code>!</code>, and leaves the plain name for a version that demands evidence the input is good:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>].head?
+<span class="keyword token">#eval</span> ([] : List Int).head?
+<span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>][<span class="literal number token">0</span>]?</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">some 1
+none
+some 1</span></span></pre>
+<p>The question mark is part of the name and has no syntactic meaning. (The third line is indexing with a <code>?</code>, one of four indexing forms covered in <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a>.)</p>
+<p>The annotation on the empty list in the second line is required. Without it:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> [].head?</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: don't know how to synthesize implicit argument `α`
+  @List.head? ?m.3 []
+context:
+⊢ Type ?u.3
+error: don't know how to synthesize implicit argument `α`
+  @List.nil ?m.3
+context:
+⊢ Type ?u.3</span></span></pre>
+<p>Read each one from the middle. <code>@List.nil ?m.3</code> is the term Lean built, with the implicit argument made explicit and a metavariable where the element type should be; the same unknown is reported once for the list and once for the call. “Don’t know how to synthesize” means that unification finished and the hole was still open. A Hindley-Milner language would generalize here and print a polymorphic <code>none</code>; Lean has to run compiled code at one concrete type and print it with that type’s <code>Repr</code> instance, and it has no type to use. <code>#eval none</code> fails the same way. Either the ascription above or <code>[].head? (α := Int)</code> settles it.</p>
+<p><code>Option (Option α)</code> distinguishes <code>none</code> from <code>some none</code>. Nullable types in other languages cannot.</p>
+<h2 id="prod-sum-unit-empty">2.8.2. <code>Prod</code>, <code>Sum</code>, <code>Unit</code>, <code>Empty</code></h2>
+<p><code>Prod</code> is a structure with fields <code>fst</code> and <code>snd</code>. The type is written with <code>×</code> (<code>\x</code> or <code>\times</code>) and values with parentheses and commas. Both nest to the right, so a triple is a pair whose second component is a pair:</p>
+<code class="hl lean block"><span class="keyword token">def</span> sevens : String × Int × Nat := (<span class="literal string token">"VII"</span>, <span class="literal number token">7</span>, <span class="literal number token">4</span> + <span class="literal number token">3</span>)
+
+<span class="keyword token">#eval</span> sevens.<span class="literal number token">2.1</span>
+<span class="keyword token">#eval</span> sevens.snd.fst</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">7
+7</span></span></pre>
+<p>Positional projections <code>.1</code> and <code>.2</code> work on any structure and mean “first field”, “second field”. There is no separate family of tuple types of each width, hence no <code>.3</code> on a triple. For anything you would name, define a structure.</p>
+<p><code>Sum</code> is the unbiased choice between two types, written <code>⊕</code> (<code>\oplus</code>), with constructors <code>inl</code> and <code>inr</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> PetName : Type := String ⊕ String
+
+<span class="keyword token">def</span> animals : List PetName :=
+  [.inl <span class="literal string token">"Spot"</span>, .inr <span class="literal string token">"Tiger"</span>, .inl <span class="literal string token">"Fifi"</span>, .inl <span class="literal string token">"Rex"</span>, .inr <span class="literal string token">"Floof"</span>]
+
+<span class="keyword token">def</span> howManyDogs (pets : List PetName) : Nat :=
+  <span class="keyword token">match</span> pets <span class="keyword token">with</span>
+  | [] =&gt; <span class="literal number token">0</span>
+  | .inl _ :: morePets =&gt; howManyDogs morePets + <span class="literal number token">1</span>
+  | .inr _ :: morePets =&gt; howManyDogs morePets
+
+<span class="keyword token">#eval</span> howManyDogs animals</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">3</span></span></pre>
+<p>Dog names go on the left and cat names on the right, a convention the types do nothing to enforce, which is the argument for declaring your own two-constructor inductive type instead. For error handling Lean uses a separate type, <code>Except ε α</code>, with constructors <code>error</code> and <code>ok</code>; it appears in <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a>.</p>
+<p><code>Unit</code> has the single value <code>()</code>. It is the result type of actions run for their effect and the argument type of thunks. <code>Empty</code> has no constructors. A total function into <code>Empty</code> can never be called, since it would have to return a value that does not exist, and a value of type <code>Empty ⊕ α</code> is certainly an <code>inr</code>. Because a <code>match</code> must cover all constructors and <code>Empty</code> has none, a match on it needs no arms; <code>nomatch</code> is the syntax for that:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Empty.absurd (e : Empty) : α := <span class="keyword token">nomatch</span> e</code>
+<h2 id="inductive-types-lean-rejects">2.8.3. Inductive Types Lean Rejects</h2>
+<p>Two declarations that Haskell or OCaml would accept are errors in Lean. The first stores a type in a constructor, in the style of an existential:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Packed : Type <span class="keyword token">where</span>
+  | pack : (α : Type) → α → Packed</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Invalid universe level in constructor `Packed.pack`: Parameter `α` has type
+  Type
+at universe level
+  2
+which is not less than or equal to the inductive type's resulting universe level
+  1</span></span></pre>
+<p>A value of <code>Packed</code> contains a <code>Type</code>, so <code>Packed</code> is too big to be a <code>Type</code> itself; it would have to live in <code>Type 1</code>. This is the universe hierarchy doing its job. The usual fix is to make <code>α</code> a parameter of the type, <code>inductive Packed (α : Type)</code>, and the usual cause is having meant to do that all along. <a href="../../Programming-with-Dependent-Types/"><em>Programming with Dependent Types</em></a> returns to universes of inductive types.</p>
+<p>The second puts the type being defined to the left of an arrow in its own constructor:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> MyType : Type <span class="keyword token">where</span>
+  | ctor : (MyType → Int) → MyType</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: (kernel) arg #1 of 'MyType.ctor' has a non positive occurrence of the datatypes being declared</span></span></pre>
+<p>The requirement is <em>strict positivity</em>: a recursive occurrence may be the result of a function stored in a constructor, never its argument. Without the restriction you can write a loop with no recursive definition at all. Given <code>ctor : (Bad → Bad) → Bad</code>, the non-recursive function <code>fun b =&gt; match b with | ctor f =&gt; f b</code>, wrapped in <code>ctor</code> and applied to itself, reduces to itself forever. This is the standard encoding of the untyped lambda calculus in Haskell, and it would defeat the termination checker of the previous section. The message comes from the kernel, the small trusted core that rechecks every definition, which is why it is terser than the others.</p>
+<p>One more message in this family is common and harmless. Forgetting a type argument produces:</p>
+<code class="hl lean block"><span class="keyword token">def</span> firstOrZero (xs : List) : Nat := <span class="literal number token">0</span></code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: type expected, got
+  (List : Type ?u.2 → Type ?u.2)</span></span></pre>
+<p><code>List</code> is a function from types to types and a parameter’s annotation has to be a type. Haskell would call this a kind error. Lean has no kinds, only types of types, and says so.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Polymorphism/" rel="prev" title="2.7. Polymorphism"><span class="arrow">←</span><span class="where">2.7. Polymorphism</span></a><a class="local-button active" href="../../The-Core-Language/Strings-and-Characters/" rel="next" title="2.9. Strings and Characters"><span class="where">2.9. Strings and Characters</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

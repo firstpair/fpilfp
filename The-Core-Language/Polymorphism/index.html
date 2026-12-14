@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Polymorphism</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core" checked="checked"/></label><span class="number">2.</span> <span><a href="../../The-Core-Language/">The Core Language</a></span></div><table><tr class="numbered"><td class="num">2.1.</td><td><a href="../../The-Core-Language/Asking-Lean-Questions/">Asking Lean Questions</a></td></tr><tr class="numbered"><td class="num">2.2.</td><td><a href="../../The-Core-Language/Numbers/">Numbers</a></td></tr><tr class="numbered"><td class="num">2.3.</td><td><a href="../../The-Core-Language/Definitions/">Definitions</a></td></tr><tr class="numbered"><td class="num">2.4.</td><td><a href="../../The-Core-Language/Structures/">Structures</a></td></tr><tr class="numbered"><td class="num">2.5.</td><td><a href="../../The-Core-Language/Inductive-Types-and-Pattern-Matching/">Inductive Types and Pattern Matching</a></td></tr><tr class="numbered"><td class="num">2.6.</td><td><a href="../../The-Core-Language/Recursion-Must-Terminate/">Recursion Must Terminate</a></td></tr><tr class="current numbered"><td class="num">2.7.</td><td><a href="../../The-Core-Language/Polymorphism/">Polymorphism</a></td></tr><tr class="numbered"><td class="num">2.8.</td><td><a href="../../The-Core-Language/The-Standard-Small-Types/">The Standard Small Types</a></td></tr><tr class="numbered"><td class="num">2.9.</td><td><a href="../../The-Core-Language/Strings-and-Characters/">Strings and Characters</a></td></tr><tr class="numbered"><td class="num">2.10.</td><td><a href="../../The-Core-Language/Conveniences/">Conveniences</a></td></tr><tr class="numbered"><td class="num">2.11.</td><td><a href="../../The-Core-Language/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core-7" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core-7" checked="checked"/></label><span class="number">2.7.</span> <span class="current"><a href="../../The-Core-Language/Polymorphism/">Polymorphism</a></span></div><table><tr class="numbered"><td class="num">2.7.1.</td><td><a href="#lists">Lists</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Recursion-Must-Terminate/" rel="prev" title="2.6. Recursion Must Terminate"><span class="arrow">←</span><span class="where">2.6. Recursion Must Terminate</span></a><a class="local-button active" href="../../The-Core-Language/The-Standard-Small-Types/" rel="next" title="2.8. The Standard Small Types"><span class="where">2.8. The Standard Small Types</span><span class="arrow">→</span></a></nav><section><h1 id="polymorphism">2.7. Polymorphism</h1>
+<p>A polymorphic type takes its type parameters as arguments:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> PPoint (α : Type) <span class="keyword token">where</span>
+  x : α
+  y : α
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> natOrigin : PPoint Nat := { x := <span class="literal number token">0</span>, y := <span class="literal number token">0</span> }
+
+<span class="keyword token">#check</span> PPoint</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">PPoint (α : Type) : Type</span></span></pre>
+<p>Type variables are conventionally Greek, typed <code>\a</code>, <code>\b</code>, <code>\g</code>; any identifier works. <code>PPoint</code> on its own is a function from types to types, and <code>PPoint Nat</code> is an application of it, with the same syntax as any other application.</p>
+<p>A polymorphic function also takes its type parameters as arguments. There is no separate quantifier and no separate type-application syntax, because there is no separate language of types:</p>
+<code class="hl lean block"><span class="keyword token">def</span> replaceX (α : Type) (p : PPoint α) (newX : α) : PPoint α :=
+  { p <span class="keyword token">with</span> x := newX }
+
+<span class="keyword token">#check</span> (replaceX)
+<span class="keyword token">#check</span> replaceX Nat
+<span class="keyword token">#eval</span> replaceX Nat natOrigin <span class="literal number token">5</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">replaceX : (α : Type) → PPoint α → α → PPoint α
+replaceX Nat : PPoint Nat → Nat → PPoint Nat
+{ x := 5, y := 0 }</span></span></pre>
+<p>The type <code>(α : Type) → PPoint α → α → PPoint α</code> is a <em>dependent function type</em>: the argument is given a name, and the rest of the type mentions it. This is what <code>∀ a.</code> means in Haskell or <code>&lt;T&gt;</code> in Rust, with the quantified variable demoted to an ordinary first argument. Applying <code>replaceX</code> to <code>Nat</code> substitutes <code>Nat</code> for <code>α</code> in the remainder, as the second <code>#check</code> shows. <code>three</code> in the previous section had a type of the same shape, with a <code>Sign</code> in place of a type.</p>
+<p>Passing <code>Nat</code> by hand at every call is tedious, since it can be read off from the other arguments. Curly braces declare an argument <em>implicit</em>: the caller omits it and the elaborator solves for it by unification.</p>
+<code class="hl lean block"><span class="keyword token">def</span> replaceX' {α : Type} (p : PPoint α) (newX : α) : PPoint α :=
+  { p <span class="keyword token">with</span> x := newX }
+
+<span class="keyword token">#eval</span> replaceX' natOrigin <span class="literal number token">5</span>
+<span class="keyword token">#check</span> @replaceX'</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ x := 5, y := 0 }
+@replaceX' : {α : Type} → PPoint α → α → PPoint α</span></span></pre>
+<p>This is the behavior you are used to from Hindley-Milner languages, reached by a different route: the type argument is still there, and you may still pass it. Prefixing a name with <code>@</code> makes every implicit argument explicit, and a named argument supplies one of them and leaves the others to inference:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> @replaceX' Int
+<span class="keyword token">#check</span> replaceX' (α := Int)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">replaceX' : PPoint Int → Int → PPoint Int
+replaceX' : PPoint Int → Int → PPoint Int</span></span></pre>
+<p>Named arguments work for explicit parameters too, and are how you pin down a type when inference has too little to go on.</p>
+<p>Finally, the binder itself can be dropped. If a signature mentions a name that is not bound anywhere, Lean adds an implicit parameter for it:</p>
+<code class="hl lean block"><span class="keyword token">def</span> replaceX'' (p : PPoint α) (newX : α) : PPoint α :=
+  { p <span class="keyword token">with</span> x := newX }
+
+<span class="keyword token">#check</span> @replaceX''</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">@replaceX'' : {α : Type} → PPoint α → α → PPoint α</span></span></pre>
+<p>This feature is called <em>auto-bound implicit arguments</em>, and it gives signatures the look of ML or Haskell. Most code in this book relies on it. The cost is that a misspelled type name, <code>Strng</code> for <code>String</code>, also becomes a fresh type variable, and the error turns up later, at the first use that needed a real string. Some projects (Mathlib among them) switch the feature off with <code>set_option autoImplicit false</code> for that reason.</p>
+<h2 id="lists">2.7.1. Lists</h2>
+<p>Linked lists are an inductive type with one type parameter. Their definition in the library reads as follows, again fenced off in a namespace:</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Mine
+
+<span class="keyword token">inductive</span> List (α : Type) <span class="keyword token">where</span>
+  | nil : List α
+  | cons : α → List α → List α
+
+<span class="keyword token">#check</span> @List.cons
+
+<span class="keyword token">end</span> Mine</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">@List.cons : {α : Type} → α → List α → List α</span></span></pre>
+<p>The parameter <code>α</code> of the type became an implicit argument of each constructor. The real <code>List</code> has the notations you expect: <code>[]</code> for <code>nil</code>, infix <code>::</code> for <code>cons</code>, <code>[1, 2, 3]</code> for literals, and <code>++</code> for append.</p>
+<code class="hl lean block"><span class="keyword token">def</span> length (xs : List α) : Nat :=
+  <span class="keyword token">match</span> xs <span class="keyword token">with</span>
+  | [] =&gt; <span class="literal number token">0</span>
+  | _ :: ys =&gt; length ys + <span class="literal number token">1</span>
+
+<span class="keyword token">#eval</span> length [<span class="literal string token">"a"</span>, <span class="literal string token">"b"</span>]
+<span class="keyword token">#check</span> (List.length)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">2
+List.length : List ?m.1 → Nat</span></span></pre>
+<p>The <code>?m.1</code> in the last line is a <em>metavariable</em>, a hole the elaborator has not yet filled. <code>#check (List.length)</code> instantiated the implicit <code>α</code> with an unknown and nothing constrained it. You will see metavariables in error messages whenever Lean lacked the information to pick a type, and the fix is nearly always an ascription or a named argument.</p>
+<p><code>List</code> is the type for teaching and for small data. Lean’s workhorse sequence is <code>Array</code>, written <code>#[1, 2, 3]</code>; its in-place updates are the subject of <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Recursion-Must-Terminate/" rel="prev" title="2.6. Recursion Must Terminate"><span class="arrow">←</span><span class="where">2.6. Recursion Must Terminate</span></a><a class="local-button active" href="../../The-Core-Language/The-Standard-Small-Types/" rel="next" title="2.8. The Standard Small Types"><span class="where">2.8. The Standard Small Types</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

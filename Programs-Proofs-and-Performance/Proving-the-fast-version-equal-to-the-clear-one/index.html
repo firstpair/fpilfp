@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Proving the fast version equal to the clear one</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-10-performance" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-10-performance" checked="checked"/></label><span class="number">10.</span> <span><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></span></div><table><tr class="numbered"><td class="num">10.1.</td><td><a href="../../Programs-Proofs-and-Performance/Tail-recursion-in-Lean/">Tail recursion in Lean</a></td></tr><tr class="current numbered"><td class="num">10.2.</td><td><a href="../../Programs-Proofs-and-Performance/Proving-the-fast-version-equal-to-the-clear-one/">Proving the fast version equal to the clear one</a></td></tr><tr class="numbered"><td class="num">10.3.</td><td><a href="../../Programs-Proofs-and-Performance/Arrays-and-termination/">Arrays and termination</a></td></tr><tr class="numbered"><td class="num">10.4.</td><td><a href="../../Programs-Proofs-and-Performance/Inequalities/">Inequalities</a></td></tr><tr class="numbered"><td class="num">10.5.</td><td><a href="../../Programs-Proofs-and-Performance/Bounded-numbers/">Bounded numbers</a></td></tr><tr class="numbered"><td class="num">10.6.</td><td><a href="../../Programs-Proofs-and-Performance/Insertion-sort-and-in-place-mutation/">Insertion sort and in-place mutation</a></td></tr><tr class="numbered"><td class="num">10.7.</td><td><a href="../../Programs-Proofs-and-Performance/What-your-types-compile-to/">What your types compile to</a></td></tr><tr class="numbered"><td class="num">10.8.</td><td><a href="../../Programs-Proofs-and-Performance/When-to-prove/">When to prove</a></td></tr><tr class="numbered"><td class="num">10.9.</td><td><a href="../../Programs-Proofs-and-Performance/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-10-performance-2" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-10-performance-2" checked="checked"/></label><span class="number">10.2.</span> <span class="current"><a href="../../Programs-Proofs-and-Performance/Proving-the-fast-version-equal-to-the-clear-one/">Proving the fast version equal to the clear one</a></span></div><table><tr class="numbered"><td class="num">10.2.1.</td><td><a href="#the-direct-induction-gets-stuck">The direct induction gets stuck</a></td></tr><tr class="numbered"><td class="num">10.2.2.</td><td><a href="#generalize-over-the-accumulator">Generalize over the accumulator</a></td></tr><tr class="numbered"><td class="num">10.2.3.</td><td><a href="#functional-induction">Functional induction</a></td></tr><tr class="numbered"><td class="num">10.2.4.</td><td><a href="#the-recipe">The recipe</a></td></tr><tr class="numbered"><td class="num">10.2.5.</td><td><a href="#running-the-fast-one-csimp">Running the fast one: <code>@[csimp]</code></a></td></tr><tr class="numbered"><td class="num">10.2.6.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-Proofs-and-Performance/Tail-recursion-in-Lean/" rel="prev" title="10.1. Tail recursion in Lean"><span class="arrow">←</span><span class="where">10.1. Tail recursion in Lean</span></a><a class="local-button active" href="../../Programs-Proofs-and-Performance/Arrays-and-termination/" rel="next" title="10.3. Arrays and termination"><span class="where">10.3. Arrays and termination</span><span class="arrow">→</span></a></nav><section><h1 id="proving-the-fast-version-equal-to-the-clear-one">10.2. Proving the fast version equal to the clear one</h1>
+<p>A property test would compare <code>NonTail.sum</code> and <code>Tail.sum</code> on a few hundred random lists. A theorem compares them on all lists, and it is checked every time the file compiles. The statement is an equation between two functions:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> sum_eq : NonTail.sum = Tail.sum := <span class="keyword token">by</span>
+  <span class="keyword token">funext</span> xs
+  …</code>
+<p>The two functions are not definitionally equal, so <code>rfl</code> is no use. They are <em>extensionally</em> equal: they agree on every argument. In Lean, function extensionality is a theorem (it follows from quotient types), and the <code>funext</code> tactic applies it, replacing a goal <code>f = g</code> by <code>f xs = g xs</code> for a fresh <code>xs</code>:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">xs : List Nat
+⊢ NonTail.sum xs = Tail.sum xs</span></span></pre>
+<p>Haskell programmers do this step in their heads when they reason equationally. Here it is explicit, and it is available because Lean functions are pure and total: there is nothing else to a function than its results.</p>
+<h2 id="the-direct-induction-gets-stuck">10.2.1. The direct induction gets stuck</h2>
+<p>Both functions recurse on the list, so induction on <code>xs</code> is the natural move. It fails the way the first proof about <code>lenAcc</code> failed in <a href="../../Tactics-Induction-and-Proofs/"><em>Tactics, Induction, and Proofs</em></a>.</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> sum_eq_direct (xs : List Nat) : NonTail.sum xs = Tail.sum xs := <span class="keyword token">by</span>
+  <span class="keyword token">unfold</span> Tail.sum
+  <span class="keyword token">induction</span> xs <span class="keyword token">with</span>
+  | nil =&gt; <span class="keyword token">rfl</span>
+  | cons y ys ih =&gt;
+    <span class="keyword token">simp</span> [NonTail.sum, Tail.sumHelper]</code>
+<p>The base case goes through by computation. In the <code>cons</code> case, after <code>simp</code> has unfolded one step of each function, this is what remains:</p>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: unsolved goals
+case cons
+y : Nat
+ys : List Nat
+ih : NonTail.sum ys = Tail.sumHelper 0 ys
+⊢ y + NonTail.sum ys = Tail.sumHelper y ys</span></span></pre>
+<p>Read <code>ih</code> and the goal side by side. The induction hypothesis describes <code>Tail.sumHelper</code> started with accumulator <code>0</code>. The goal asks about <code>Tail.sumHelper</code> started with accumulator <code>y</code>, because one step of the loop has already moved <code>y</code> into it. The hypothesis is about a state the loop never returns to. No amount of rewriting will connect them, since the statement being proved says nothing about any accumulator but zero.</p>
+<p>Every accumulator-passing function produces this dead end, and you will recognize it quickly: an induction hypothesis that mentions the initial value of some argument, and a goal that mentions a later one.</p>
+<h2 id="generalize-over-the-accumulator">10.2.2. Generalize over the accumulator</h2>
+<p>The cure is to prove more. State what the helper computes for <em>every</em> starting accumulator, and the theorem about <code>0</code> falls out as a special case. For <code>sumHelper</code>, an accumulator of <code>n</code> ends up added to the sum of the list:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> sumHelper_eq (xs : List Nat) :
+    ∀ n, n + NonTail.sum xs = Tail.sumHelper n xs := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> xs <span class="keyword token">with</span>
+  | nil =&gt; <span class="keyword token">intro</span> n; <span class="keyword token">rfl</span>
+  | cons y ys ih =&gt;
+    <span class="keyword token">intro</span> n
+    <span class="keyword token">simp</span> [NonTail.sum, Tail.sumHelper]
+    <span class="keyword token">rw</span> [← ih]
+    <span class="keyword token">omega</span></code>
+<p>The placement of <code>n</code> matters. Because <code>∀ n</code> (ASCII <code>forall</code>, typed <code>\all</code>) is to the right of the colon, it is part of the statement that <code>induction xs</code> works on, and so it is part of the induction hypothesis as well. After <code>intro n</code> and the <code>simp</code> in the <code>cons</code> case, the state is:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">case cons
+y : Nat
+ys : List Nat
+ih : ∀ (n : Nat), n + NonTail.sum ys = Tail.sumHelper n ys
+n : Nat
+⊢ n + (y + NonTail.sum ys) = Tail.sumHelper (y + n) ys</span></span></pre>
+<p>Now <code>ih</code> is a function from accumulators to equations, and it can be used at <code>y + n</code>, the accumulator the goal mentions. <code>rw [← ih]</code> rewrites right to left, finds <code>Tail.sumHelper (y + n) ys</code> in the goal, and replaces it:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">⊢ n + (y + NonTail.sum ys) = y + n + NonTail.sum ys</span></span></pre>
+<p>What is left is associativity and commutativity of addition. You could finish with <code>rw [← Nat.add_assoc, Nat.add_comm y n]</code>, naming the library lemmas and telling <code>Nat.add_comm</code> where to act. <code>omega</code> treats <code>NonTail.sum ys</code> as an opaque number, which is all this goal needs.</p>
+<p>Had <code>n</code> been declared to the left of the colon, as <code>(n : Nat) (xs : List Nat) : n + … = …</code>, plain <code>induction xs</code> would have fixed <code>n</code> for the whole proof and reproduced the stuck state, with <code>ih : n + NonTail.sum ys = Tail.sumHelper n ys</code> facing a goal about <code>y + n</code>. The <code>generalizing</code> clause repairs that without restating the theorem: it moves the named variables back under a <code>∀</code> before doing the induction.</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> sumHelper_eq' (n : Nat) (xs : List Nat) :
+    n + NonTail.sum xs = Tail.sumHelper n xs := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> xs generalizing n <span class="keyword token">with</span>
+  | nil =&gt; <span class="keyword token">rfl</span>
+  | cons y ys ih =&gt;
+    <span class="keyword token">simp</span> [NonTail.sum, Tail.sumHelper, ← ih]
+    <span class="keyword token">omega</span></code>
+<p>This is the form you will write most often. The hypothesis <code>ih</code> has the same <code>∀ (n : Nat), …</code> shape as before, and passing <code>← ih</code> to <code>simp</code> lets the simplifier instantiate it.</p>
+<p>With the helper lemma in hand, the theorem about the two public functions is three lines:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> sum_eq : NonTail.sum = Tail.sum := <span class="keyword token">by</span>
+  <span class="keyword token">funext</span> xs
+  <span class="keyword token">simp</span> [Tail.sum, ← sumHelper_eq]</code>
+<p>Unfolding <code>Tail.sum</code> exposes <code>Tail.sumHelper 0 xs</code>; rewriting backwards with the lemma turns that into <code>0 + NonTail.sum xs</code>; <code>simp</code> knows <code>0 + k = k</code>.</p>
+<h2 id="functional-induction">10.2.3. Functional induction</h2>
+<p>The proof above does induction on the <em>data</em> and then steers the goal until it matches what the <em>function</em> does. When a function’s recursion does not follow the constructors of its argument so neatly, that steering becomes the bulk of the proof. <code>fun_induction</code>, which that chapter also introduced, avoids it. The induction principle it applies is derived from the function’s own control flow: one case per path through the body, with an induction hypothesis for each recursive call on that path, already instantiated at the arguments the call uses.</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> sumHelper_eq'' (n : Nat) (xs : List Nat) :
+    n + NonTail.sum xs = Tail.sumHelper n xs := <span class="keyword token">by</span>
+  <span class="keyword token">fun_induction</span> Tail.sumHelper <span class="keyword token">with</span>
+  | case1 n =&gt; <span class="keyword token">rfl</span>
+  | case2 n y ys ih =&gt;
+    <span class="keyword token">simp</span> [NonTail.sum]
+    <span class="keyword token">omega</span></code>
+<p>The cases are numbered in the order of the function’s arms. In <code>case2</code> the goal has already taken the step that <code>simp [Tail.sumHelper]</code> took before, and the hypothesis arrives at the right accumulator without any <code>generalizing</code>:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">case case2
+n y : Nat
+ys : List Nat
+ih : y + n + NonTail.sum ys = Tail.sumHelper (y + n) ys
+⊢ n + NonTail.sum (y :: ys) = Tail.sumHelper (y + n) ys</span></span></pre>
+<p>Since each case is now “unfold the specification and do arithmetic”, one automation call can close them all. <code>grind</code> uses the hypotheses in context, so it needs only to be told which definition to unfold:</p>
+<code class="hl lean block"><span class="keyword token">example</span> (n : Nat) (xs : List Nat) :
+    n + NonTail.sum xs = Tail.sumHelper n xs := <span class="keyword token">by</span>
+  <span class="keyword token">fun_induction</span> Tail.sumHelper &lt;;&gt; <span class="keyword token">grind</span> [NonTail.sum]</code>
+<p>That one-liner is a fair transcript of how you would justify the function to a colleague: look at both arms of the helper.</p>
+<h2 id="the-recipe">10.2.4. The recipe</h2>
+<p>The proof of every accumulator-passing function follows the same plan, and only its first step needs thought.</p>
+<ol type="1">
+<li>Find the invariant: an equation saying what the helper returns for an arbitrary accumulator, in terms of the specification. Trying two or three accumulator values on paper usually reveals it.</li>
+<li>Prove it by induction on the argument the helper recurses on, generalizing the accumulator (or by <code>fun_induction</code> on the helper).</li>
+<li>Instantiate it at the initial accumulator and clean up with <code>simp</code>.</li>
+</ol>
+<p>For reversal, the helper pushes elements onto the front of <code>acc</code>, so whatever was in <code>acc</code> at the start ends up <em>behind</em> the reversed list:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> reverseHelper_eq (acc xs : List α) :
+    Tail.reverseHelper acc xs = NonTail.reverse xs ++ acc := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> xs generalizing acc <span class="keyword token">with</span>
+  | nil =&gt; <span class="keyword token">rfl</span>
+  | cons y ys ih =&gt; <span class="keyword token">simp</span> [Tail.reverseHelper, NonTail.reverse, ih]
+
+<span class="keyword token">theorem</span> reverse_eq : @NonTail.reverse = @Tail.reverse := <span class="keyword token">by</span>
+  <span class="keyword token">funext</span> α xs
+  <span class="keyword token">simp</span> [Tail.reverse, reverseHelper_eq]</code>
+<p>The <code>cons</code> case needs <code>(reverse ys ++ [y]) ++ acc = reverse ys ++ (y :: acc)</code>, and <code>simp</code> already has associativity of <code>++</code> and the behavior of <code>[y] ++ acc</code> among its lemmas. The <code>@</code> in the statement of <code>reverse_eq</code> switches off implicit-argument insertion, so the equation is between the two polymorphic functions, and <code>funext α xs</code> introduces the type and the list together.</p>
+<p>If you get the invariant wrong, say <code>acc ++ NonTail.reverse xs</code>, the <code>cons</code> case of the same script stops at a goal that is visibly false:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">⊢ y :: (acc ++ NonTail.reverse ys) = acc ++ (NonTail.reverse ys ++ [y])</span></span></pre>
+<p>That is quicker feedback than a failing test, and it points at the same mistake.</p>
+<h2 id="running-the-fast-one-csimp">10.2.5. Running the fast one: <code>@[csimp]</code></h2>
+<p>So far the theorem is documentation that cannot go stale. One attribute turns it into an optimization. A theorem of the form <code>@f = @g</code> tagged <code>@[csimp]</code> instructs the compiler to replace every use of <code>f</code> with <code>g</code> in generated code:</p>
+<code class="hl lean block"><span class="keyword token">attribute</span> [csimp] sum_eq reverse_eq
+
+<span class="keyword token">set_option</span> trace.Compiler.result true <span class="keyword token">in</span>
+<span class="keyword token">def</span> total (xs : List Nat) : Nat :=
+  NonTail.sum xs</code>
+<p>The trace shows what the compiler produced for <code>total</code>. The source says <code>NonTail.sum</code>; the code calls <code>Tail.sum</code>:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">[Compiler.result] size: 1
+    def total @&amp;xs : tobj :=
+      let _x.1 := Tail.sum xs;
+      return _x.1</span></span></pre>
+<p>Proofs, documentation and other definitions talk about <code>NonTail.sum</code>, whose two equations are easy to reason with. Executables run <code>Tail.sumHelper</code>. The kernel has checked that nobody can tell the difference. Lean’s own library is built this way: <code>List.map</code>, <code>List.append</code>, <code>List.filter</code> and many others have a structurally recursive definition for proofs and a <code>csimp</code>-registered tail-recursive or array-based implementation for execution.</p>
+<p>You could have written <code>attribute [csimp]</code> as <code>@[csimp] theorem sum_eq …</code> at the point of definition; the attribute form is convenient when the theorem already exists. GHC’s <code>RULES</code> pragmas have the same purpose, with the difference that GHC takes the rewrite on trust and Lean demands the proof first.</p>
+<h2 id="exercises">10.2.6. Exercises</h2>
+<ul>
+<li>Prove <code>Nat.add_assoc</code> and <code>Nat.add_comm</code> for yourself by induction (under primed names), without <code>omega</code> or <code>grind</code>. The second needs a helper lemma about <code>0 + n</code> and one about <code>(n + 1) + m</code>; discovering them is the exercise.</li>
+<li>State and prove the invariant for your <code>Tail.length</code>, then prove <code>@NonTail.length = @Tail.length</code>.</li>
+<li>Do the same for <code>factorial</code>. The invariant involves multiplication, which <code>omega</code> does not handle; <code>Nat.mul_assoc</code>, <code>Nat.mul_comm</code> and <code>grind</code> do.</li>
+<li>Prove your <code>Tail.filter</code> equal to <code>NonTail.filter</code>, register it with <code>@[csimp]</code>, and inspect the compiler trace of a function that calls <code>NonTail.filter</code>.</li>
+</ul>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-Proofs-and-Performance/Tail-recursion-in-Lean/" rel="prev" title="10.1. Tail recursion in Lean"><span class="arrow">←</span><span class="where">10.1. Tail recursion in Lean</span></a><a class="local-button active" href="../../Programs-Proofs-and-Performance/Arrays-and-termination/" rel="next" title="10.3. Arrays and termination"><span class="where">10.3. Arrays and termination</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

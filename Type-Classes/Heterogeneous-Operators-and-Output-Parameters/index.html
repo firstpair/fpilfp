@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Heterogeneous Operators and Output Parameters</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-05-classes" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-05-classes" checked="checked"/></label><span class="number">5.</span> <span><a href="../../Type-Classes/">Type Classes</a></span></div><table><tr class="numbered"><td class="num">5.1.</td><td><a href="../../Type-Classes/Classes-Are-Structures-Instances-Are-Values/">Classes Are Structures, Instances Are Values</a></td></tr><tr class="numbered"><td class="num">5.2.</td><td><a href="../../Type-Classes/A-Running-Example-Positive-Numbers/">A Running Example: Positive Numbers</a></td></tr><tr class="numbered"><td class="num">5.3.</td><td><a href="../../Type-Classes/Literals-Are-Overloaded-by-Value/">Literals Are Overloaded by Value</a></td></tr><tr class="numbered"><td class="num">5.4.</td><td><a href="../../Type-Classes/Instance-Implicit-Arguments/">Instance-Implicit Arguments</a></td></tr><tr class="current numbered"><td class="num">5.5.</td><td><a href="../../Type-Classes/Heterogeneous-Operators-and-Output-Parameters/">Heterogeneous Operators and Output Parameters</a></td></tr><tr class="numbered"><td class="num">5.6.</td><td><a href="../../Type-Classes/How-Instance-Search-Works/">How Instance Search Works</a></td></tr><tr class="numbered"><td class="num">5.7.</td><td><a href="../../Type-Classes/Indexing-Is-a-Class/">Indexing Is a Class</a></td></tr><tr class="numbered"><td class="num">5.8.</td><td><a href="../../Type-Classes/The-Standard-Classes/">The Standard Classes</a></td></tr><tr class="numbered"><td class="num">5.9.</td><td><a href="../../Type-Classes/Coercions/">Coercions</a></td></tr><tr class="numbered"><td class="num">5.10.</td><td><a href="../../Type-Classes/A-Structure-or-a-Class/">A Structure or a Class?</a></td></tr><tr class="numbered"><td class="num">5.11.</td><td><a href="../../Type-Classes/What-to-Keep/">What to Keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-05-classes-5" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-05-classes-5" checked="checked"/></label><span class="number">5.5.</span> <span class="current"><a href="../../Type-Classes/Heterogeneous-Operators-and-Output-Parameters/">Heterogeneous Operators and Output Parameters</a></span></div><table><tr class="numbered"><td class="num">5.5.1.</td><td><a href="#why-the-result-type-is-an-outparam">Why the Result Type Is an <code>outParam</code></a></td></tr><tr class="numbered"><td class="num">5.5.2.</td><td><a href="#default-instances">Default Instances</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/Instance-Implicit-Arguments/" rel="prev" title="5.4. Instance-Implicit Arguments"><span class="arrow">←</span><span class="where">5.4. Instance-Implicit Arguments</span></a><a class="local-button active" href="../../Type-Classes/How-Instance-Search-Works/" rel="next" title="5.6. How Instance Search Works"><span class="where">5.6. How Instance Search Works</span><span class="arrow">→</span></a></nav><section><h1 id="heterogeneous-operators-and-output-parameters">5.5. Heterogeneous Operators and Output Parameters</h1>
+<p>Adding a <code>Nat</code> to a <code>Pos</code> gives a <code>Pos</code>. <code>Add</code> cannot say that, because its one type parameter serves for both operands and the result. The class the <code>+</code> operator is defined on is more general:</p>
+<code class="hl lean block"><span class="keyword token">class</span> HAdd (α : Type) (β : Type) (γ : outParam Type) <span class="keyword token">where</span>
+  hAdd : α → β → γ</code>
+<p><code>x + y</code> is notation for <code>HAdd.hAdd x y</code>. Every binary operator has such a heterogeneous class (<code>HMul</code>, <code>HSub</code>, <code>HAppend</code>, and so on), and the homogeneous <code>Add</code>, <code>Mul</code> and friends are connected to them by one library instance each, of the form <code>instance [Add α] : HAdd α α α</code>. That is why defining <code>Add Pos</code> was enough to make <code>+</code> work.</p>
+<p>Mixed addition is two more instances:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Pos.addNat : Pos → Nat → Pos
+  | p, <span class="literal number token">0</span> =&gt; p
+  | p, n + <span class="literal number token">1</span> =&gt; .succ (p.addNat n)
+
+<span class="keyword token">instance</span> : HAdd Pos Nat Pos <span class="keyword token">where</span>
+  hAdd := Pos.addNat
+
+<span class="keyword token">instance</span> : HAdd Nat Pos Pos <span class="keyword token">where</span>
+  hAdd n p := p.addNat n
+
+<span class="keyword token">#eval</span> (<span class="literal number token">3</span> : Pos) + (<span class="literal number token">5</span> : Nat)
+<span class="keyword token">#eval</span> (<span class="literal number token">3</span> : Nat) + (<span class="literal number token">5</span> : Pos)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">8
+8</span></span></pre>
+<h2 id="why-the-result-type-is-an-outparam">5.5.1. Why the Result Type Is an <code>outParam</code></h2>
+<p>To see what <code>outParam</code> is for, write the class without it:</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Naive
+
+<span class="keyword token">class</span> HPlus (α : Type) (β : Type) (γ : Type) <span class="keyword token">where</span>
+  hPlus : α → β → γ
+
+<span class="keyword token">instance</span> : HPlus Nat Pos Pos <span class="keyword token">where</span>
+  hPlus n p := p.addNat n
+
+<span class="keyword token">#eval</span> (HPlus.hPlus (<span class="literal number token">3</span> : Nat) (<span class="literal number token">5</span> : Pos) : Pos)
+
+<span class="keyword token">end</span> Naive</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">8</span></span></pre>
+<p>With the result type annotated, the instance is found. Without the annotation, in a context that does not fix the result type, it is not:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> toString (Naive.HPlus.hPlus (<span class="literal number token">3</span> : Nat) (<span class="literal number token">5</span> : Pos))</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: typeclass instance problem is stuck
+  Naive.HPlus Nat Pos ?m.6
+
+Note: Lean will not try to resolve this typeclass instance problem because the third type argument to `Naive.HPlus` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+…</span></span></pre>
+<p>A <em>metavariable</em>, printed <code>?m.6</code>, is a hole the elaborator has yet to fill. By default every class parameter is an input: instance search does not begin until all of them are known, and it never assigns one. The rule keeps search from guessing. Here it also keeps search from finding the only instance there is.</p>
+<p>Marking a parameter <code>outParam</code> reverses its role. Search starts while that parameter is still unknown, uses the remaining parameters to select an instance, and reads the output off the instance it found:</p>
+<code class="hl lean block"><span class="keyword token">class</span> HPlus (α : Type) (β : Type) (γ : outParam Type) <span class="keyword token">where</span>
+  hPlus : α → β → γ
+
+<span class="keyword token">instance</span> : HPlus Nat Pos Pos <span class="keyword token">where</span>
+  hPlus n p := p.addNat n
+
+<span class="keyword token">instance</span> : HPlus Pos Nat Pos <span class="keyword token">where</span>
+  hPlus := Pos.addNat
+
+<span class="keyword token">#eval</span> toString (HPlus.hPlus (<span class="literal number token">3</span> : Nat) (<span class="literal number token">5</span> : Pos))</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">"8"</span></span></pre>
+<p>Haskell programmers will recognize a functional dependency, <code>class HPlus a b c | a b -&gt; c</code>, and Rust programmers an associated type: Rust’s own <code>Add&lt;Rhs&gt;</code> trait has <code>type Output</code>. The difference is that <code>outParam</code> is a directive to the search procedure and not a checked property. Nothing stops you from declaring <code>HPlus Nat Pos Pos</code> and <code>HPlus Nat Pos Nat</code> together, and search will take whichever it tries first. That the inputs determine the output is a promise you make and Lean does not check.</p>
+<p>Several classes later in the book rely on out-params. In <code>GetElem</code>, below, the collection and index types determine the element type. In <code>MonadState σ m</code> the monad determines its state type (see <a href="../../Monad-Transformers-and-Imperative-do/"><em>Monad Transformers and Imperative <code>do</code></em></a>).</p>
+<h2 id="default-instances">5.5.2. Default Instances</h2>
+<p>Out-params tell search which parameters it may leave unknown. The opposite problem also arises: sometimes too little is known for search to start at all. Add a homogeneous instance to <code>HPlus</code> and partially apply the method:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> [Add α] : HPlus α α α <span class="keyword token">where</span>
+  hPlus := Add.add
+
+<span class="keyword token">#check</span> HPlus.hPlus (<span class="literal number token">5</span> : Nat)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">HPlus.hPlus 5 : ?m.2 → ?m.3</span></span></pre>
+<p>The second argument’s type is an input, it is unknown, and so search waits. Nothing is wrong yet, but the type is useless, and a definition whose type still contained metavariables at the end would be rejected. An instance marked <code>@[default_instance]</code> is one that the elaborator may apply when it would otherwise be stuck, unifying the instance’s parameters with the unknowns:</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Defaulted
+
+@[default_instance]
+<span class="keyword token">instance</span> [Add α] : HPlus α α α <span class="keyword token">where</span>
+  hPlus := Add.add
+
+<span class="keyword token">#check</span> HPlus.hPlus (<span class="literal number token">5</span> : Nat)
+
+<span class="keyword token">end</span> Defaulted</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">HPlus.hPlus 5 : Nat → Nat</span></span></pre>
+<p>Default instances are a last resort. The elaborator first does everything it can with unification and ordinary search, postponing the problems that are stuck, and only when no further progress is possible does it try default instances on what remains. They never override information that is present. They can still surprise you: a default that fires where you did not expect it gives an expression a type you did not intend, and the error appears somewhere else.</p>
+<p>The standard library uses them in two places you depend on constantly. The homogeneous instances for the arithmetic operators are defaults, so <code>fun x =&gt; x + 1</code> has a type without annotations. And the instance <code>OfNat Nat n</code> is a default at a lower priority, so a literal with no other constraint is a <code>Nat</code>:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> <span class="keyword token">fun</span> x =&gt; x + <span class="literal number token">1</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">fun x =&gt; x + 1 : Nat → Nat</span></span></pre>
+<p>Haskell’s <code>default (Integer, Double)</code> declaration does this job for numeric classes. Lean’s version works for any class and is declared per instance, with an optional priority.</p>
+<p>A heterogeneous instance earns its keep on scaling, where the operands differ in kind:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> [Mul α] : HMul (PPoint α) α (PPoint α) <span class="keyword token">where</span>
+  hMul p z := { x := p.x * z, y := p.y * z }
+
+<span class="keyword token">#eval</span> { x := <span class="literal number token">2.5</span>, y := <span class="literal number token">3.7</span> : PPoint Float } * <span class="literal number token">2.0</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ x := 5.000000, y := 7.400000 }</span></span></pre>
+<p>The literal <code>2.0</code> does not get its type from this instance, because the right operand’s type is an input and search will not guess it. Defaults settle it. The homogeneous default for <code>*</code> does not apply, since there is no <code>Mul (PPoint Float)</code>; the default instance for decimal literals then makes <code>2.0</code> a <code>Float</code>, and only at that point does the search for <code>HMul (PPoint Float) Float γ</code> run. Write <code>* 2</code> and the literal defaults to <code>Nat</code>, and the error asks for <code>HMul (PPoint Float) Nat ?m.1</code>.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/Instance-Implicit-Arguments/" rel="prev" title="5.4. Instance-Implicit Arguments"><span class="arrow">←</span><span class="where">5.4. Instance-Implicit Arguments</span></a><a class="local-button active" href="../../Type-Classes/How-Instance-Search-Works/" rel="next" title="5.6. How Instance Search Works"><span class="where">5.6. How Instance Search Works</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>What is new</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-01-orientation" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-01-orientation" checked="checked"/></label><span class="number">1.</span> <span><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></span></div><table><tr class="numbered"><td class="num">1.1.</td><td><a href="../../Lean-from-Where-You-Stand/What-Lean-is/">What Lean is</a></td></tr><tr class="numbered"><td class="num">1.2.</td><td><a href="../../Lean-from-Where-You-Stand/What-carries-over/">What carries over</a></td></tr><tr class="current numbered"><td class="num">1.3.</td><td><a href="../../Lean-from-Where-You-Stand/What-is-new/">What is new</a></td></tr><tr class="numbered"><td class="num">1.4.</td><td><a href="../../Lean-from-Where-You-Stand/Rosetta/">Rosetta</a></td></tr><tr class="numbered"><td class="num">1.5.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Haskell/">If you come from Haskell</a></td></tr><tr class="numbered"><td class="num">1.6.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-OCaml-or-Standard-ML/">If you come from OCaml or Standard ML</a></td></tr><tr class="numbered"><td class="num">1.7.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Scala/">If you come from Scala</a></td></tr><tr class="numbered"><td class="num">1.8.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Rust/">If you come from Rust</a></td></tr><tr class="numbered"><td class="num">1.9.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Erlang-or-Elixir/">If you come from Erlang or Elixir</a></td></tr><tr class="numbered"><td class="num">1.10.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Clojure/">If you come from Clojure</a></td></tr><tr class="numbered"><td class="num">1.11.</td><td><a href="../../Lean-from-Where-You-Stand/Setting-up/">Setting up</a></td></tr><tr class="numbered"><td class="num">1.12.</td><td><a href="../../Lean-from-Where-You-Stand/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-01-orientation-3" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-01-orientation-3" checked="checked"/></label><span class="number">1.3.</span> <span class="current"><a href="../../Lean-from-Where-You-Stand/What-is-new/">What is new</a></span></div><table><tr class="numbered"><td class="num">1.3.1.</td><td><a href="#every-function-terminates">Every function terminates</a></td></tr><tr class="numbered"><td class="num">1.3.2.</td><td><a href="#types-are-values">Types are values</a></td></tr><tr class="numbered"><td class="num">1.3.3.</td><td><a href="#propositions-are-types-proofs-are-values">Propositions are types, proofs are values</a></td></tr><tr class="numbered"><td class="num">1.3.4.</td><td><a href="#definitional-equality">Definitional equality</a></td></tr><tr class="numbered"><td class="num">1.3.5.</td><td><a href="#universes">Universes</a></td></tr><tr class="numbered"><td class="num">1.3.6.</td><td><a href="#implicit-arguments-and-the-elaborator">Implicit arguments and the elaborator</a></td></tr><tr class="numbered"><td class="num">1.3.7.</td><td><a href="#strict-evaluation">Strict evaluation</a></td></tr><tr class="numbered"><td class="num">1.3.8.</td><td><a href="#nat-first"><code>Nat</code> first</a></td></tr><tr class="numbered"><td class="num">1.3.9.</td><td><a href="#arrays-that-update-in-place">Arrays that update in place</a></td></tr><tr class="numbered"><td class="num">1.3.10.</td><td><a href="#imperative-do">Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">1.3.11.</td><td><a href="#extensible-syntax">Extensible syntax</a></td></tr><tr class="numbered"><td class="num">1.3.12.</td><td><a href="#the-editor-is-the-repl">The editor is the REPL</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Lean-from-Where-You-Stand/What-carries-over/" rel="prev" title="1.2. What carries over"><span class="arrow">←</span><span class="where">1.2. What carries over</span></a><a class="local-button active" href="../../Lean-from-Where-You-Stand/Rosetta/" rel="next" title="1.4. Rosetta"><span class="where">1.4. Rosetta</span><span class="arrow">→</span></a></nav><section><h1 id="what-is-new">1.3. What is new</h1>
+<p>Each item below is something a competent functional programmer could not have guessed from another language. The list is in rough order of how soon it will bite.</p>
+<h2 id="every-function-terminates">1.3.1. Every function terminates</h2>
+<p>A Lean definition must handle every input and return on every input. A missing case in a <code>match</code> is an error, not a warning. Recursion must be visibly decreasing: either structural (the recursive call is on a piece of the argument) or accompanied by a measure that shrinks.</p>
+<code class="hl lean block"><span class="keyword token">def</span> collatz (n : Nat) (steps : Nat := <span class="literal number token">0</span>) : Nat :=
+  <span class="keyword token">if</span> n ≤ <span class="literal number token">1</span> <span class="keyword token">then</span> steps
+  <span class="keyword token">else</span> <span class="keyword token">if</span> n % <span class="literal number token">2</span> == <span class="literal number token">0</span> <span class="keyword token">then</span> collatz (n / <span class="literal number token">2</span>) (steps + <span class="literal number token">1</span>)
+  <span class="keyword token">else</span> collatz (<span class="literal number token">3</span> * n + <span class="literal number token">1</span>) (steps + <span class="literal number token">1</span>)</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: fail to show termination for
+  collatz
+with errors
+failed to infer structural recursion:
+…
+Could not find a decreasing measure.
+The basic measures relate at each recursive call as follows:
+(&lt;, ≤, =: relation proved, ? all proofs failed, _: no proof attempted)
+           n steps
+1) 3:26-53 &lt;     ?
+2) 4:7-38  ?     _
+Please use `termination_by` to specify a decreasing measure.</span></span></pre>
+<p>Lean proved by itself that <code>n / 2 &lt; n</code> at the first call and gave up at the second, which is fair, since nobody knows whether this function terminates. The escape hatch is the keyword <code>partial</code>:</p>
+<code class="hl lean block"><span class="keyword token">partial</span> <span class="keyword token">def</span> collatz (n : Nat) (steps : Nat := <span class="literal number token">0</span>) : Nat :=
+  <span class="keyword token">if</span> n ≤ <span class="literal number token">1</span> <span class="keyword token">then</span> steps
+  <span class="keyword token">else</span> <span class="keyword token">if</span> n % <span class="literal number token">2</span> == <span class="literal number token">0</span> <span class="keyword token">then</span> collatz (n / <span class="literal number token">2</span>) (steps + <span class="literal number token">1</span>)
+  <span class="keyword token">else</span> collatz (<span class="literal number token">3</span> * n + <span class="literal number token">1</span>) (steps + <span class="literal number token">1</span>)
+
+<span class="keyword token">#eval</span> collatz <span class="literal number token">27</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">111</span></span></pre>
+<p>A <code>partial</code> function compiles and runs like any other, but the logic treats it as an opaque constant, so you cannot unfold it in a proof or in a type. The reason for the rule is that types can contain function calls, and a proof is a program: a loop of type <code>2 + 2 = 5</code> would be a proof of it. Totality arrives in <a href="../../The-Core-Language/"><em>The Core Language</em></a>, <code>partial</code> in <a href="../../Programs-IO-and-Lake/"><em>Programs, IO, and Lake</em></a>, and termination arguments in <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>.</p>
+<h2 id="types-are-values">1.3.2. Types are values</h2>
+<p>A type is an ordinary expression. Functions take types as arguments (that is all polymorphism is) and can return them, and a type can mention a value.</p>
+<code class="hl lean block"><span class="keyword token">def</span> Pair (α : Type) : Type := α × α
+
+<span class="keyword token">def</span> Tuple (α : Type) : Nat → Type
+  | <span class="literal number token">0</span> =&gt; Unit
+  | n + <span class="literal number token">1</span> =&gt; α × Tuple α n
+
+<span class="keyword token">def</span> three : Tuple Nat <span class="literal number token">3</span> := (<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, ())
+
+<span class="keyword token">#check</span> Tuple</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Tuple (α : Type) : Nat → Type</span></span></pre>
+<p><code>Tuple</code> is defined by recursion on a number and returns a type; <code>Tuple Nat 3</code> computes to <code>Nat × Nat × Nat × Unit</code>. There is no separate type-level language, no kind system, no promotion of data to the type level. A <em>dependent type</em> is a type in which a value appears, such as the <code>3</code> here, or a function type whose result type depends on the argument’s value. Haskell’s GADTs, type families, and <code>DataKinds</code>, Scala’s path-dependent and match types, and Rust’s const generics each cover part of this ground. <a href="../../Programming-with-Dependent-Types/"><em>Programming with Dependent Types</em></a> covers the rest.</p>
+<h2 id="propositions-are-types-proofs-are-values">1.3.3. Propositions are types, proofs are values</h2>
+<p><code>Prop</code> is the type of propositions. A proposition such as <code>2 + 2 = 4</code> is itself a type, and its inhabitants are its proofs. A function that needs a fact to hold takes a proof of it as an argument.</p>
+<code class="hl lean block"><span class="keyword token">#check</span> <span class="literal number token">2</span> + <span class="literal number token">2</span> = <span class="literal number token">4</span>
+
+<span class="keyword token">theorem</span> two_plus_two : <span class="literal number token">2</span> + <span class="literal number token">2</span> = <span class="literal number token">4</span> := rfl
+
+<span class="keyword token">def</span> third (xs : Array Nat) (ok : xs.size &gt; <span class="literal number token">2</span>) : Nat := xs[<span class="literal number token">2</span>]
+
+<span class="keyword token">#eval</span> third #[<span class="literal number token">10</span>, <span class="literal number token">20</span>, <span class="literal number token">30</span>] (<span class="keyword token">by</span> <span class="keyword token">decide</span>)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">2 + 2 = 4 : Prop
+30</span></span></pre>
+<p><code>xs[2]</code> compiles because a proof that <code>2</code> is in bounds is in scope; without the <code>ok</code> argument the definition is rejected. The caller discharges the obligation with <code>by decide</code>, a tactic that evaluates a decidable proposition. Proofs are erased by the compiler, so <code>third</code> takes one argument at run time. <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a> introduces this, and <a href="../../Tactics-Induction-and-Proofs/"><em>Tactics, Induction, and Proofs</em></a> shows how proofs like <code>sum_append</code> are built.</p>
+<h2 id="definitional-equality">1.3.4. Definitional equality</h2>
+<p>When types contain expressions, the checker must decide when two types are the same, and it does so by computing. Two expressions that evaluate to a common form are <em>definitionally equal</em>, and Lean treats them as interchangeable without being asked. Anything else needs a proof, even when it is obviously true.</p>
+<code class="hl lean block"><span class="keyword token">example</span> (n : Nat) : n + <span class="literal number token">0</span> = n := rfl</code>
+<code class="hl lean block"><span class="keyword token">example</span> (n : Nat) : <span class="literal number token">0</span> + n = n := rfl</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Type mismatch
+  rfl
+has type
+  ?m.9 = ?m.9
+but is expected to have type
+  0 + n = n</span></span></pre>
+<p>Addition on <code>Nat</code> recurses on its second argument, so <code>n + 0</code> reduces to <code>n</code> and <code>0 + n</code> is stuck on the variable. The second statement is true and has a one-line proof by induction, but it is a <em>propositional</em> equality: a theorem, not a computation. This asymmetry is the main source of surprise in dependently typed programming, since a <code>Vect α (n + 0)</code> is a <code>Vect α n</code> and a <code>Vect α (0 + n)</code> is not until you say why. See <a href="../../Programming-with-Dependent-Types/"><em>Programming with Dependent Types</em></a>.</p>
+<h2 id="universes">1.3.5. Universes</h2>
+<p>If types are values, <code>Nat</code> has a type, and so does that type.</p>
+<code class="hl lean block"><span class="keyword token">#check</span> Nat
+<span class="keyword token">#check</span> Type
+<span class="keyword token">#check</span> Prop
+<span class="keyword token">#check</span> List</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Nat : Type
+Type : Type 1
+Prop : Type
+List.{u} (α : Type u) : Type u</span></span></pre>
+<p><code>Type : Type</code> would make the logic inconsistent, so there is a ladder of <em>universes</em>: <code>Type</code>, <code>Type 1</code>, <code>Type 2</code>, and so on. Library definitions are polymorphic over the universe level, which is the <code>u</code> in the signature of <code>List</code>. You can ignore universes until an error message mentions one, which tends to happen when you define a class like <code>Functor</code> or store types in a data structure. <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a> and <a href="../../Programming-with-Dependent-Types/"><em>Programming with Dependent Types</em></a> explain them when they are needed.</p>
+<h2 id="implicit-arguments-and-the-elaborator">1.3.6. Implicit arguments and the elaborator</h2>
+<p>Because type arguments are ordinary arguments, writing them all out would be tedious. Lean has three kinds of binder: explicit <code>(x : α)</code>, implicit <code>{α : Type}</code> (solved by unification), and instance-implicit <code>[Monad m]</code> (solved by type class search). An unbound identifier in a signature, such as the <code>α</code> below, becomes an implicit argument automatically.</p>
+<code class="hl lean block"><span class="keyword token">def</span> firstOr (xs : List α) (fallback : α) : α :=
+  <span class="keyword token">match</span> xs <span class="keyword token">with</span>
+  | [] =&gt; fallback
+  | x :: _ =&gt; x
+
+<span class="keyword token">#check</span> @firstOr
+<span class="keyword token">#eval</span> firstOr (α := String) [] <span class="literal string token">"none"</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">@firstOr : {α : Type u_1} → List α → α → α
+"none"</span></span></pre>
+<p>The component that fills these in is the <em>elaborator</em>. It turns the source you write into fully explicit core terms, resolving overloaded literals, instances, coercions, and implicit arguments on the way; a small <em>kernel</em> then rechecks the result. Type inference in Lean is therefore not Hindley-Milner. It is bidirectional and never generalizes: write signatures on top-level definitions, and expect local <code>let</code>-bound functions to be monomorphic. <a href="../../The-Core-Language/"><em>The Core Language</em></a> covers implicit arguments and <a href="../../Type-Classes/"><em>Type Classes</em></a> covers instance search.</p>
+<h2 id="strict-evaluation">1.3.7. Strict evaluation</h2>
+<p>Arguments are evaluated before a function is called, and <code>let</code> bindings are evaluated in order. <code>if</code>, <code>&amp;&amp;</code>, and <code>||</code> still short-circuit. Laziness is opt-in through <code>Thunk</code>. This is routine for everyone except Haskell programmers, for whom it changes which idioms work: there are no infinite lists, no knot-tying, and a function you write that recurses down a long list without a tail call uses stack in proportion to its length.</p>
+<h2 id="nat-first">1.3.8. <code>Nat</code> first</h2>
+<p>The default numeric type is <code>Nat</code>, the natural numbers, with arbitrary precision. An unannotated literal is a <code>Nat</code>, and subtraction on <code>Nat</code> stops at zero.</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> <span class="literal number token">2</span> - <span class="literal number token">5</span>
+<span class="keyword token">#eval</span> (<span class="literal number token">2</span> - <span class="literal number token">5</span> : Int)
+<span class="keyword token">#eval</span> <span class="literal number token">2</span> ^ <span class="literal number token">100</span>
+<span class="keyword token">#eval</span> <span class="literal number token">7</span> / <span class="literal number token">0</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">0
+-3
+1267650600228229401496703205376
+0</span></span></pre>
+<p>Division by zero returns zero for the same reason subtraction truncates: the functions must be total, and returning a junk value keeps their types plain. <code>Int</code> is also arbitrary-precision; fixed-width types such as <code>UInt8</code> and <code>UInt64</code> wrap on overflow; <code>Float</code> is an IEEE double. Small <code>Nat</code> values are machine words at run time, so the default costs less than its definition as a unary inductive type suggests. See <a href="../../The-Core-Language/"><em>The Core Language</em></a> and <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>.</p>
+<h2 id="arrays-that-update-in-place">1.3.9. Arrays that update in place</h2>
+<p><code>List</code> is the usual immutable linked list. <code>Array</code> is a contiguous dynamic array, written <code>#[1, 2, 3]</code>, and it is the workhorse.</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> #[<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>].push <span class="literal number token">4</span>
+<span class="keyword token">#eval</span> #[<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>].set! <span class="literal number token">0</span> <span class="literal number token">10</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">#[1, 2, 3, 4]
+#[10, 2, 3]</span></span></pre>
+<p>Semantically <code>push</code> and <code>set!</code> return new arrays. Operationally, if the array’s reference count is one, the runtime mutates it and returns the same memory. Code that threads an array linearly through a loop runs at the speed of imperative code with no annotations; code that keeps an old reference alive pays for a copy and gets no warning. The same applies to structures and constructors generally. <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a> shows how to see which case you are in.</p>
+<h2 id="imperative-do">1.3.10. Imperative <code>do</code></h2>
+<p>Lean’s <code>do</code>-notation includes mutable local variables, <code>for</code> and <code>while</code> loops, <code>break</code>, <code>continue</code>, and early <code>return</code>.</p>
+<code class="hl lean block"><span class="keyword token">def</span> sumEvens (xs : Array Nat) : Nat := Id.run <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> total := <span class="literal number token">0</span>
+  <span class="keyword token">for</span> x <span class="keyword token">in</span> xs <span class="keyword token">do</span>
+    <span class="keyword token">if</span> x % <span class="literal number token">2</span> == <span class="literal number token">0</span> <span class="keyword token">then</span>
+      total := total + x
+  <span class="keyword token">return</span> total
+
+<span class="keyword token">#eval</span> sumEvens #[<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">6</span></span></pre>
+<p>This is a pure function. <code>let mut</code> is not a memory cell: the block desugars to state passing and a fold over the collection, in whatever monad the block is in (here the identity monad). The same notation lifts actions through a transformer stack without explicit <code>lift</code>. <a href="../../Monad-Transformers-and-Imperative-do/"><em>Monad Transformers and Imperative <code>do</code></em></a> gives the translation.</p>
+<h2 id="extensible-syntax">1.3.11. Extensible syntax</h2>
+<p>The parser is extensible from user code. Infix operators, notations, and whole embedded languages are declared in ordinary Lean files and take effect on the next line.</p>
+<code class="hl lean block"><span class="keyword token">macro</span> <span class="literal string token">"twice! "</span> e:term : term =&gt; `(($e, $e))
+
+<span class="keyword token">#eval</span> twice! (<span class="literal number token">1</span> + <span class="literal number token">1</span>)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">(2, 2)</span></span></pre>
+<p>Macros are hygienic and work on syntax trees with quotation and antiquotation, in the Scheme tradition. Much of what looks built in, including list literals, the infix operators, and many tactics, is defined this way. This book uses the facility lightly; <a href="../../Next-Steps/"><em>Next Steps</em></a> points to the metaprogramming literature.</p>
+<h2 id="the-editor-is-the-repl">1.3.12. The editor is the REPL</h2>
+<p>Lean has no read-eval-print loop in the usual sense. You work in a source file, and the language server re-elaborates it as you type. Commands that start with <code>#</code> ask questions in place: <code>#eval</code> runs an expression, <code>#check</code> reports a type, <code>#print</code> shows a definition. Their answers appear next to the code. The file is the session, so there is no hidden state to get out of sync with the source, and no way to redefine a name interactively.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Lean-from-Where-You-Stand/What-carries-over/" rel="prev" title="1.2. What carries over"><span class="arrow">←</span><span class="where">1.2. What carries over</span></a><a class="local-button active" href="../../Lean-from-Where-You-Stand/Rosetta/" rel="next" title="1.4. Rosetta"><span class="where">1.4. Rosetta</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

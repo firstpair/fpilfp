@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Connectives are data types</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-04-evidence" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-04-evidence" checked="checked"/></label><span class="number">4.</span> <span><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></span></div><table><tr class="numbered"><td class="num">4.1.</td><td><a href="../../Propositions-Proofs-and-Indexing/The-index-problem/">The index problem</a></td></tr><tr class="numbered"><td class="num">4.2.</td><td><a href="../../Propositions-Proofs-and-Indexing/Propositions-are-types/">Propositions are types</a></td></tr><tr class="numbered"><td class="num">4.3.</td><td><a href="../../Propositions-Proofs-and-Indexing/rfl-and-definitional-equality/"><code>rfl</code> and definitional equality</a></td></tr><tr class="numbered"><td class="num">4.4.</td><td><a href="../../Propositions-Proofs-and-Indexing/Tactics-programs-that-write-proofs/">Tactics: programs that write proofs</a></td></tr><tr class="numbered"><td class="num">4.5.</td><td><a href="../../Propositions-Proofs-and-Indexing/Bool-and-Prop/"><code>Bool</code> and <code>Prop</code></a></td></tr><tr class="current numbered"><td class="num">4.6.</td><td><a href="../../Propositions-Proofs-and-Indexing/Connectives-are-data-types/">Connectives are data types</a></td></tr><tr class="numbered"><td class="num">4.7.</td><td><a href="../../Propositions-Proofs-and-Indexing/Evidence-as-arguments/">Evidence as arguments</a></td></tr><tr class="numbered"><td class="num">4.8.</td><td><a href="../../Propositions-Proofs-and-Indexing/Four-ways-to-index/">Four ways to index</a></td></tr><tr class="numbered"><td class="num">4.9.</td><td><a href="../../Propositions-Proofs-and-Indexing/How-other-languages-get-here/">How other languages get here</a></td></tr><tr class="numbered"><td class="num">4.10.</td><td><a href="../../Propositions-Proofs-and-Indexing/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-04-evidence-6" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-04-evidence-6" checked="checked"/></label><span class="number">4.6.</span> <span class="current"><a href="../../Propositions-Proofs-and-Indexing/Connectives-are-data-types/">Connectives are data types</a></span></div><table><tr class="numbered"><td class="num">4.6.1.</td><td><a href="#proofs-written-as-programs">Proofs written as programs</a></td></tr><tr class="numbered"><td class="num">4.6.2.</td><td><a href="#proofs-stay-in-prop">Proofs stay in <code>Prop</code></a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Propositions-Proofs-and-Indexing/Bool-and-Prop/" rel="prev" title="4.5. Bool and Prop"><span class="arrow">←</span><span class="where">4.5. <code>Bool</code> and <code>Prop</code></span></a><a class="local-button active" href="../../Propositions-Proofs-and-Indexing/Evidence-as-arguments/" rel="next" title="4.7. Evidence as arguments"><span class="where">4.7. Evidence as arguments</span><span class="arrow">→</span></a></nav><section><h1 id="connectives-are-data-types">4.6. Connectives are data types</h1>
+<p>Logic textbooks define “and”, “or”, “not” and “implies” by truth tables. Lean defines them the way you would define them if asked to model evidence as data, and to a functional programmer the definitions are familiar things under new names.</p>
+<code class="hl lean block"><span class="keyword token">#print</span> And
+<span class="keyword token">#print</span> Or</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">structure And (a b : Prop) : Prop
+number of parameters: 2
+fields:
+  And.left : a
+  And.right : b
+constructor:
+  And.intro {a b : Prop} (left : a) (right : b) : a ∧ b
+inductive Or : Prop → Prop → Prop
+number of parameters: 2
+constructors:
+Or.inl : ∀ {a b : Prop}, a → a ∨ b
+Or.inr : ∀ {a b : Prop}, b → a ∨ b</span></span></pre>
+<p><code>And</code> is a structure with two fields: a proof of <code>a ∧ b</code> is a pair of proofs. <code>Or</code> is an inductive type with two constructors: a proof of <code>a ∨ b</code> is a proof of one side, tagged with which. They are <code>Prod</code> and <code>Sum</code> (<code>Either</code>, <code>Result</code>) living in <code>Prop</code>. The remaining connectives follow the same logic:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Proposition</th>
+<th>Lean syntax</th>
+<th>A proof is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>truth</td>
+<td><code>True</code></td>
+<td>the constructor <code>True.intro</code> (the unit type)</td>
+</tr>
+<tr>
+<td>falsity</td>
+<td><code>False</code></td>
+<td>nothing; there are no constructors (the empty type)</td>
+</tr>
+<tr>
+<td><code>A</code> and <code>B</code></td>
+<td><code>A ∧ B</code></td>
+<td>a pair <code>⟨a, b⟩</code>, that is <code>And.intro a b</code></td>
+</tr>
+<tr>
+<td><code>A</code> or <code>B</code></td>
+<td><code>A ∨ B</code></td>
+<td><code>Or.inl a</code> or <code>Or.inr b</code></td>
+</tr>
+<tr>
+<td><code>A</code> implies <code>B</code></td>
+<td><code>A → B</code></td>
+<td>a function from proofs of <code>A</code> to proofs of <code>B</code></td>
+</tr>
+<tr>
+<td>not <code>A</code></td>
+<td><code>¬A</code></td>
+<td>a function <code>A → False</code></td>
+</tr>
+<tr>
+<td>for all <code>x</code>, <code>P x</code></td>
+<td><code>∀ x, P x</code></td>
+<td>a function taking each <code>x</code> to a proof of <code>P x</code></td>
+</tr>
+<tr>
+<td>there is an <code>x</code> with <code>P x</code></td>
+<td><code>∃ x, P x</code></td>
+<td>a pair <code>⟨x, h⟩</code> of a witness and a proof <code>h : P x</code></td>
+</tr>
+<tr>
+<td><code>a</code> equals <code>b</code></td>
+<td><code>a = b</code></td>
+<td><code>rfl</code>, when <code>a</code> and <code>b</code> are definitionally equal</td>
+</tr>
+</tbody>
+</table>
+<p><code>∀</code> and <code>∃</code> are typed <code>\forall</code> and <code>\ex</code> (ASCII <code>forall</code> and <code>exists</code>); the anonymous-constructor brackets <code>⟨ ⟩</code> are <code>\&lt;</code> and <code>\&gt;</code>.</p>
+<p>Implication has no constructor of its own. It is the function type, arrow and all, and proving an implication means writing a function. Negation is defined as implication of <code>False</code>: to refute <code>A</code>, show how a proof of <code>A</code> could be turned into a value of the empty type. <code>∀</code> is the dependent function type, where the type of the result mentions the argument, and <code>∃</code> is the dependent pair, where the type of the second component mentions the first. <a href="../../Programming-with-Dependent-Types/"><em>Programming with Dependent Types</em></a> treats both properly; here it is enough that they behave like functions and pairs.</p>
+<h2 id="proofs-written-as-programs">4.6.1. Proofs written as programs</h2>
+<p>With the table in hand, a term-mode proof is a small functional program whose type happens to be a proposition. Conjunction commutes because pairs can be swapped:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> andSwap (p q : Prop) : p ∧ q → q ∧ p :=
+  <span class="keyword token">fun</span> ⟨hp, hq⟩ =&gt; ⟨hq, hp⟩</code>
+<p>The function destructures its argument with a pattern and rebuilds the pair in the other order. Disjunction commutes because a two-constructor type can be matched and retagged:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> orSwap (p q : Prop) : p ∨ q → q ∨ p
+  | .inl hp =&gt; .inr hp
+  | .inr hq =&gt; .inl hq</code>
+<p>Implication is transitive because functions compose, and a proof by contradiction is a function application:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> chain (p q r : Prop) (f : p → q) (g : q → r) : p → r :=
+  g ∘ f
+
+<span class="keyword token">theorem</span> notNot (p : Prop) (hp : p) : ¬¬p :=
+  <span class="keyword token">fun</span> hnp =&gt; hnp hp</code>
+<p>In <code>notNot</code>, the goal <code>¬¬p</code> unfolds to <code>(p → False) → False</code>. Given <code>hnp : p → False</code> and <code>hp : p</code>, applying one to the other produces the required <code>False</code>.</p>
+<p>From <code>False</code>, anything follows, because a <code>match</code> on a type with no constructors needs no arms. <code>nomatch</code> is that empty match:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> exFalso (p : Prop) : False → p :=
+  <span class="keyword token">fun</span> h =&gt; <span class="keyword token">nomatch</span> h</code>
+<p>Quantifiers work as the table says. A universal statement is used by applying it, and an existential one is proved by exhibiting the witness:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> useForall (P : Nat → Prop) (h : ∀ n, P n) : P <span class="literal number token">5</span> :=
+  h <span class="literal number token">5</span>
+
+<span class="keyword token">theorem</span> sevenSquared : ∃ n : Nat, n * n = <span class="literal number token">49</span> :=
+  ⟨<span class="literal number token">7</span>, rfl⟩</code>
+<p>For <code>sevenSquared</code> the elaborator checks the second component against <code>7 * 7 = 49</code>, and <code>rfl</code> passes by computation.</p>
+<p>None of this needed a tactic. Tactics are worth their keep when a proof grows past a few lines or needs search, but the thing they produce is always a term like these, and when a tactic proof confuses you it often helps to ask what function it is building.</p>
+<h2 id="proofs-stay-in-prop">4.6.2. Proofs stay in <code>Prop</code></h2>
+<p>The one place where the analogy with <code>Prod</code> and <code>Sum</code> breaks is the restriction promised earlier. You may match on a proof of <code>p ∨ q</code> to produce another proof, as <code>orSwap</code> does. You may not match on it to produce data:</p>
+<code class="hl lean block"><span class="keyword token">def</span> whichSide (p q : Prop) (h : p ∨ q) : Bool :=
+  <span class="keyword token">match</span> h <span class="keyword token">with</span>
+  | .inl _ =&gt; true
+  | .inr _ =&gt; false</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Tactic `cases` failed with a nested error:
+Tactic `induction` failed: recursor `Or.casesOn` can only eliminate into `Prop`
+…</span></span></pre>
+<p>The reason is erasure together with proof irrelevance. At runtime there is no <code>h</code> to inspect, and logically any two proofs of <code>p ∨ q</code> are equal, so a function that returned <code>true</code> for one and <code>false</code> for another would be returning different results for equal arguments. The same rule stops you from extracting the witness from an <code>∃</code> in a program. If a program needs to know which side holds, give it a <code>Decidable</code> instance or a <code>Bool</code>; if it needs the witness, use a structure in <code>Type</code> that carries a value and a proof about it. <code>Subtype</code>, in <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a>, is the general one, and <code>Fin</code>, in <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>, is the one for indices.</p>
+<p><code>And</code>, <code>True</code>, <code>False</code> and <code>Eq</code> are exempt, because matching on them reveals no information: each has at most one constructor, with only proofs inside. That exemption is what lets <code>nomatch</code> on a proof of <code>False</code> produce a value of any type, and it is why a function may use an equality proof to convert data from one type to another.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Propositions-Proofs-and-Indexing/Bool-and-Prop/" rel="prev" title="4.5. Bool and Prop"><span class="arrow">←</span><span class="where">4.5. <code>Bool</code> and <code>Prop</code></span></a><a class="local-button active" href="../../Propositions-Proofs-and-Indexing/Evidence-as-arguments/" rel="next" title="4.7. Evidence as arguments"><span class="where">4.7. Evidence as arguments</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

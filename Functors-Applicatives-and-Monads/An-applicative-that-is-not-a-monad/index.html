@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>An applicative that is not a monad</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads" checked="checked"/></label><span class="number">6.</span> <span><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></span></div><table><tr class="numbered"><td class="num">6.1.</td><td><a href="../../Functors-Applicatives-and-Monads/The-pattern-in-Lean-s-notation/">The pattern, in Lean’s notation</a></td></tr><tr class="numbered"><td class="num">6.2.</td><td><a href="../../Functors-Applicatives-and-Monads/How-do-translates/">How <code>do</code> translates</a></td></tr><tr class="numbered"><td class="num">6.3.</td><td><a href="../../Functors-Applicatives-and-Monads/One-evaluator-many-effects/">One evaluator, many effects</a></td></tr><tr class="numbered"><td class="num">6.4.</td><td><a href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/"><code>IO</code> is one of these</a></td></tr><tr class="numbered"><td class="num">6.5.</td><td><a href="../../Functors-Applicatives-and-Monads/Structures-that-extend-structures/">Structures that extend structures</a></td></tr><tr class="numbered"><td class="num">6.6.</td><td><a href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/">The hierarchy as it is</a></td></tr><tr class="current numbered"><td class="num">6.7.</td><td><a href="../../Functors-Applicatives-and-Monads/An-applicative-that-is-not-a-monad/">An applicative that is not a monad</a></td></tr><tr class="numbered"><td class="num">6.8.</td><td><a href="../../Functors-Applicatives-and-Monads/Alternative-and/"><code>Alternative</code> and <code>&lt;|&gt;</code></a></td></tr><tr class="numbered"><td class="num">6.9.</td><td><a href="../../Functors-Applicatives-and-Monads/Universes/">Universes</a></td></tr><tr class="numbered"><td class="num">6.10.</td><td><a href="../../Functors-Applicatives-and-Monads/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads-7" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads-7" checked="checked"/></label><span class="number">6.7.</span> <span class="current"><a href="../../Functors-Applicatives-and-Monads/An-applicative-that-is-not-a-monad/">An applicative that is not a monad</a></span></div><table><tr class="numbered"><td class="num">6.7.1.</td><td><a href="#subtypes">Subtypes</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/" rel="prev" title="6.6. The hierarchy as it is"><span class="arrow">←</span><span class="where">6.6. The hierarchy as it is</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/Alternative-and/" rel="next" title="6.8. Alternative and &amp;lt;|&amp;gt;"><span class="where">6.8. <code>Alternative</code> and <code>&lt;|&gt;</code></span><span class="arrow">→</span></a></nav><section><h1 id="an-applicative-that-is-not-a-monad">6.7. An applicative that is not a monad</h1>
+<p><code>&lt;*&gt;</code> earns a class of its own when a type supports it and cannot support <code>bind</code>. The standard example is validation that reports every problem with a form instead of the first. <a href="../../Type-Classes/"><em>Type Classes</em></a> defined <code>NonEmptyList</code>; here it is again with the one instance needed.</p>
+<code class="hl lean block"><span class="keyword token">structure</span> NonEmptyList (α : Type) <span class="keyword token">where</span>
+  head : α
+  tail : List α
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">instance</span> : Append (NonEmptyList α) <span class="keyword token">where</span>
+  append xs ys := { head := xs.head, tail := xs.tail ++ ys.head :: ys.tail }
+
+<span class="keyword token">inductive</span> Validate (ε α : Type) : Type <span class="keyword token">where</span>
+  | ok : α → Validate ε α
+  | errors : NonEmptyList ε → Validate ε α
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">instance</span> : Functor (Validate ε) <span class="keyword token">where</span>
+  map f
+    | .ok x =&gt; .ok (f x)
+    | .errors errs =&gt; .errors errs
+
+<span class="keyword token">instance</span> : Applicative (Validate ε) <span class="keyword token">where</span>
+  pure := .ok
+  seq f x :=
+    <span class="keyword token">match</span> f <span class="keyword token">with</span>
+    | .ok g =&gt; g &lt;$&gt; x ()
+    | .errors errs =&gt;
+      <span class="keyword token">match</span> x () <span class="keyword token">with</span>
+      | .ok _ =&gt; .errors errs
+      | .errors errs' =&gt; .errors (errs ++ errs')</code>
+<p><code>Validate</code> is <code>Except</code> with a non-empty list of errors. The difference is in <code>seq</code>: when the function side has failed, the argument side is run anyway, and its errors are appended. Note the explicit <code>x ()</code>.</p>
+<h2 id="subtypes">6.7.1. Subtypes</h2>
+<p>The validated form should have types that record what was checked. Lean’s tool for “a value that satisfies a predicate” is <code>Subtype</code>:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Subtype {α : Sort u} (p : α → Prop) <span class="keyword token">where</span>
+  val : α
+  property : p val</code>
+<p>A value of <code>Subtype p</code> is a pair of a value and a proof that <code>p</code> holds of it, written <code>{ x : α // p x }</code>. The second field’s type mentions the first field, which makes this a dependent pair and something a Hindley-Milner language cannot express; refinement types in Liquid Haskell or F* are the nearest relatives, and <a href="../../Programming-with-Dependent-Types/"><em>Programming with Dependent Types</em></a> sets it beside <code>Sigma</code> and <code>∃</code>. Proofs are erased, so at run time a <code>{ n : Nat // n &gt; 0 }</code> is a <code>Nat</code>. There is a coercion from the subtype to the underlying type, and <code>.val</code> and <code>.property</code> when you want them by name. Constructing one requires the evidence:</p>
+<code class="hl lean block"><span class="keyword token">def</span> two : { n : Nat // n &gt; <span class="literal number token">0</span> } := ⟨<span class="literal number token">2</span>, <span class="keyword token">by</span> <span class="keyword token">decide</span>⟩
+
+<span class="keyword token">#eval</span> two.val + <span class="literal number token">1</span>
+<span class="keyword token">#check</span> two.property</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">3
+two.property : two.val &gt; 0</span></span></pre>
+<p>The raw form is strings. The checked form depends on the current year, a value, which appears in the type of a field:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> RawInput <span class="keyword token">where</span>
+  name : String
+  birthYear : String
+
+<span class="keyword token">structure</span> CheckedInput (thisYear : Nat) : Type <span class="keyword token">where</span>
+  name : { n : String // n ≠ <span class="literal string token">""</span> }
+  birthYear : { y : Nat // y &gt; <span class="literal number token">1900</span> ∧ y ≤ thisYear }
+<span class="keyword token">deriving</span> Repr</code>
+<p>(<code>≠</code> is <code>\ne</code>, <code>∧</code> is <code>\and</code> or <code>/\</code>, <code>≤</code> is <code>\le</code> or <code>&lt;=</code>.) Each check returns its value packaged with the evidence, and the evidence comes from the <code>if h : c then … else …</code> of <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a>: <code>h : c</code> in the first arm, <code>h : ¬c</code> in the second.</p>
+<code class="hl lean block"><span class="keyword token">abbrev</span> Field := String
+
+<span class="keyword token">def</span> reportError (f : Field) (msg : String) : Validate (Field × String) α :=
+  .errors { head := (f, msg), tail := [] }
+
+<span class="keyword token">def</span> checkName (name : String) : Validate (Field × String) { n : String // n ≠ <span class="literal string token">""</span> } :=
+  <span class="keyword token">if</span> h : name = <span class="literal string token">""</span> <span class="keyword token">then</span> reportError <span class="literal string token">"name"</span> <span class="literal string token">"Required"</span>
+  <span class="keyword token">else</span> pure ⟨name, h⟩
+
+<span class="keyword token">def</span> checkYearIsNat (year : String) : Validate (Field × String) Nat :=
+  <span class="keyword token">match</span> year.trimAscii.toNat? <span class="keyword token">with</span>
+  | none =&gt; reportError <span class="literal string token">"birth year"</span> <span class="literal string token">"Must be digits"</span>
+  | some n =&gt; pure n
+
+<span class="keyword token">def</span> checkBirthYear (thisYear year : Nat) :
+    Validate (Field × String) { y : Nat // y &gt; <span class="literal number token">1900</span> ∧ y ≤ thisYear } :=
+  <span class="keyword token">if</span> h : year &gt; <span class="literal number token">1900</span> <span class="keyword token">then</span>
+    <span class="keyword token">if</span> h' : year ≤ thisYear <span class="keyword token">then</span> pure ⟨year, <span class="keyword token">by</span> <span class="keyword token">simp</span> [*]⟩
+    <span class="keyword token">else</span> reportError <span class="literal string token">"birth year"</span> <span class="literal string token">s!"Must be no later than {thisYear}"</span>
+  <span class="keyword token">else</span> reportError <span class="literal string token">"birth year"</span> <span class="literal string token">"Must be after 1900"</span></code>
+<p>In <code>checkName</code> the <code>else</code> arm has <code>h : ¬name = ""</code>, which is what <code>n ≠ ""</code> unfolds to, so <code>⟨name, h⟩</code> type checks as written. In <code>checkBirthYear</code> the conjunction is proved by <code>simp [*]</code>, which uses every hypothesis in scope.</p>
+<p>The year checks are sequential by nature. There is no number to range-check until the string has parsed. That dependency is <code>bind</code>-shaped, so <code>Validate</code> gets a plain function for it, pointedly not an instance:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Validate.andThen (val : Validate ε α) (<span class="keyword token">next</span> : α → Validate ε β) : Validate ε β :=
+  <span class="keyword token">match</span> val <span class="keyword token">with</span>
+  | .errors errs =&gt; .errors errs
+  | .ok x =&gt; <span class="keyword token">next</span> x
+
+<span class="keyword token">def</span> checkInput (year : Nat) (input : RawInput) : Validate (Field × String) (CheckedInput year) :=
+  CheckedInput.mk &lt;$&gt;
+    checkName input.name &lt;*&gt;
+    (checkYearIsNat input.birthYear).andThen <span class="keyword token">fun</span> birthYearAsNat =&gt;
+      checkBirthYear year birthYearAsNat
+
+<span class="keyword token">#eval</span> checkInput <span class="literal number token">2026</span> { name := <span class="literal string token">"David"</span>, birthYear := <span class="literal string token">"1984"</span> }
+<span class="keyword token">#eval</span> checkInput <span class="literal number token">2026</span> { name := <span class="literal string token">""</span>, birthYear := <span class="literal string token">"2045"</span> }
+<span class="keyword token">#eval</span> checkInput <span class="literal number token">2026</span> { name := <span class="literal string token">""</span>, birthYear := <span class="literal string token">"syzygy"</span> }</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Validate.ok { name := "David", birthYear := 1984 }
+Validate.errors { head := ("name", "Required"), tail := [("birth year", "Must be no later than 2026")] }
+Validate.errors { head := ("name", "Required"), tail := [("birth year", "Must be digits")] }</span></span></pre>
+<p>The independent checks are joined with <code>&lt;*&gt;</code> and both report. The dependent ones are joined with <code>andThen</code> and the first failure wins. In <code>f &lt;$&gt; a &lt;*&gt; b</code> the shape of the computation is fixed before any of it runs, so the instance may inspect both <code>a</code> and <code>b</code>, where <code>bind</code> hides everything after the first step inside a function.</p>
+<p><code>andThen</code> type checks as the <code>bind</code> of a <code>Monad (Validate ε)</code> instance, and the instance would be unlawful. <code>LawfulMonad.bind_map</code> requires <code>f &lt;*&gt; x</code> to equal <code>do let g ← f; g &lt;$&gt; x</code>, and with <code>andThen</code> as <code>bind</code> the right side stops at the first <code>errors</code> while the <code>seq</code> above collects both. No <code>bind</code> can do better: to run the continuation it needs an <code>α</code>, and a failed first step has none to give. So the type admits a lawful <code>Applicative</code> that accumulates, or a lawful <code>Monad</code> that does not (which is <code>Except</code>), and never both. Haskell’s <code>Validation</code> and cats’ <code>Validated</code> are this type and stop at <code>Applicative</code> for the same reason.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/" rel="prev" title="6.6. The hierarchy as it is"><span class="arrow">←</span><span class="where">6.6. The hierarchy as it is</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/Alternative-and/" rel="next" title="6.8. Alternative and &amp;lt;|&amp;gt;"><span class="where">6.8. <code>Alternative</code> and <code>&lt;|&gt;</code></span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

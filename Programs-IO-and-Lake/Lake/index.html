@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Lake</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-03-programs" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-03-programs" checked="checked"/></label><span class="number">3.</span> <span><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></span></div><table><tr class="numbered"><td class="num">3.1.</td><td><a href="../../Programs-IO-and-Lake/Actions-are-values/">Actions are values</a></td></tr><tr class="numbered"><td class="num">3.2.</td><td><a href="../../Programs-IO-and-Lake/do-notation/"><code>do</code>-notation</a></td></tr><tr class="current numbered"><td class="num">3.3.</td><td><a href="../../Programs-IO-and-Lake/Lake/">Lake</a></td></tr><tr class="numbered"><td class="num">3.4.</td><td><a href="../../Programs-IO-and-Lake/Worked-example-feline/">Worked example: <code>feline</code></a></td></tr><tr class="numbered"><td class="num">3.5.</td><td><a href="../../Programs-IO-and-Lake/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-03-programs-3" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-03-programs-3" checked="checked"/></label><span class="number">3.3.</span> <span class="current"><a href="../../Programs-IO-and-Lake/Lake/">Lake</a></span></div><table><tr class="numbered"><td class="num">3.3.1.</td><td><a href="#the-lakefile">The lakefile</a></td></tr><tr class="numbered"><td class="num">3.3.2.</td><td><a href="#modules-and-imports">Modules and imports</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-IO-and-Lake/do-notation/" rel="prev" title="3.2. do-notation"><span class="arrow">←</span><span class="where">3.2. <code>do</code>-notation</span></a><a class="local-button active" href="../../Programs-IO-and-Lake/Worked-example-feline/" rel="next" title="3.4. Worked example: feline"><span class="where">3.4. Worked example: <code>feline</code></span><span class="arrow">→</span></a></nav><section><h1 id="lake">3.3. Lake</h1>
+<p><code>lean --run</code> stops being adequate at the second file. Lean’s build system and package manager is Lake, which ships with the toolchain. <code>lake new</code> creates a package in a new directory:</p>
+<div class="shell-commands"><code class="command">lake new greeting</code></div>
+<pre class="text"><code>greeting/
+├── .github/workflows/lean_action_ci.yml
+├── .gitignore
+├── Greeting.lean
+├── Greeting/
+│   └── Basic.lean
+├── Main.lean
+├── README.md
+├── lakefile.toml
+└── lean-toolchain</code></pre>
+<p>The directory is also initialized as a Git repository, with <code>.lake</code>, where build products go, ignored. <code>lake init</code> does the same in the current directory. The pieces:</p>
+<ul>
+<li><code>lean-toolchain</code> holds one line, here <code>leanprover/lean4:v4.36.0</code>. The <code>elan</code> toolchain manager reads it and runs that exact version of <code>lean</code> and <code>lake</code> for anything inside the directory, downloading it if necessary. It plays the part of Rust’s <code>rust-toolchain</code> file, and because Lean releases about once a month and its libraries track releases closely, every project has one.</li>
+<li><code>lakefile.toml</code> is the package configuration.</li>
+<li><code>Greeting.lean</code> and <code>Greeting/Basic.lean</code> are a library.</li>
+<li><code>Main.lean</code> holds <code>main</code>.</li>
+</ul>
+<p>The generated sources are short:</p>
+<code class="hl lean block"><span class="comment token">-- Greeting/Basic.lean</span>
+<span class="keyword token">def</span> hello := <span class="literal string token">"world"</span></code>
+<code class="hl lean block"><span class="comment token">-- Greeting.lean</span>
+<span class="comment token">-- This module serves as the root of the `Greeting` library.</span>
+<span class="comment token">-- Import modules here that should be built as part of the library.</span>
+<span class="keyword token">import</span> Greeting.Basic</code>
+<code class="hl lean block"><span class="comment token">-- Main.lean</span>
+<span class="keyword token">import</span> Greeting
+
+<span class="keyword token">def</span> main : IO Unit :=
+  IO.println <span class="literal string token">s!"Hello, {hello}!"</span></code>
+<p><code>lake build</code> compiles everything, and <code>lake exe</code> runs an executable target, building it first if it is out of date:</p>
+<div class="shell-commands"><code class="command">cd greeting</code><code class="command">lake build</code><code class="command">lake exe greeting</code></div>
+<pre class="text"><code>info: greeting: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/11] Built Greeting.Basic (235ms)
+✔ [4/11] Built Greeting (266ms)
+✔ [6/11] Built Main (274ms)
+✔ [8/11] Built Main:c.o (2.8s)
+✔ [9/11] Built Greeting.Basic:c.o (3.3s)
+✔ [10/11] Built Greeting:c.o (3.1s)
+✔ [11/11] Built greeting:exe (565ms)
+Build completed successfully (11 jobs).
+Hello, world!</code></pre>
+<p>The log shows the pipeline. Each module is first elaborated, which produces a compiled <code>.olean</code> file that importers load, and then translated to C, which the C compiler bundled with the toolchain turns into an object file. The linked binary is <code>.lake/build/bin/greeting</code>, a native executable that you can run directly and that does not need Lean installed. Arguments after the target name are passed through: <code>lake exe greeting a b</code>. The first build also writes <code>lake-manifest.json</code>, which pins the exact revisions of dependencies (there are none here) and belongs in version control, like <code>Cargo.lock</code>.</p>
+<h2 id="the-lakefile">3.3.1. The lakefile</h2>
+<pre class="text"><code>name = "greeting"
+version = "0.1.0"
+defaultTargets = ["greeting"]
+
+[[lean_lib]]
+name = "Greeting"
+
+[[lean_exe]]
+name = "greeting"
+root = "Main"</code></pre>
+<p>A lakefile describes one <em>package</em>, the unit of distribution and dependency, comparable to a Cargo package or a Cabal package. A package contains any number of <em>libraries</em> and <em>executables</em>, which Lake calls targets. Here there is one of each: the library <code>Greeting</code>, whose root module defaults to its name, and the executable <code>greeting</code>, whose <code>main</code> is in the module <code>Main</code>. By convention packages and executables are lowercase and libraries are capitalized, because a library’s name is the first component of its module names. <code>lake build</code> with no arguments builds <code>defaultTargets</code>; <code>lake build Greeting</code> builds a named target. Dependencies on other packages are declared with <code>[[require]]</code> tables, which this chapter does not need.</p>
+<p>The configuration can also be written in Lean, as <code>lakefile.lean</code>. <code>lake new greeting .lean</code> generates that form:</p>
+<code class="hl lean block"><span class="keyword token">import</span> Lake
+<span class="keyword token">open</span> Lake DSL
+
+package <span class="literal string token">"greeting"</span> <span class="keyword token">where</span>
+  version := v!<span class="literal string token">"0.1.0"</span>
+
+lean_lib «Greeting» <span class="keyword token">where</span>
+  <span class="comment token">-- add library configuration options here</span>
+
+@[default_target]
+lean_exe <span class="literal string token">"greeting"</span> <span class="keyword token">where</span>
+  root := `Main</code>
+<p>The two formats describe the same things. TOML is the default and is enough for declarative configuration; the Lean form additionally allows custom targets, scripts, and anything else that needs computation, since it is a Lean program. Use TOML until it stops you.</p>
+<p><code>lake new</code> takes a template as a second argument: <code>std</code> (the default, a library and an executable), <code>exe</code>, <code>lib</code>, and <code>math-lax</code> or <code>math</code> for libraries that depend on Mathlib.</p>
+<h2 id="modules-and-imports">3.3.2. Modules and imports</h2>
+<p>Each <code>.lean</code> file is a <em>module</em>, and its name is its path relative to the package root with slashes turned into dots: <code>Greeting/Basic.lean</code> is the module <code>Greeting.Basic</code>. <code>import</code> lines name modules and must come before anything else in the file. To add a module to the library, create the file and import it:</p>
+<code class="hl lean block"><span class="comment token">-- Greeting/Smile.lean</span>
+<span class="keyword token">def</span> Expression.happy : String := <span class="literal string token">"a big smile"</span></code>
+<code class="hl lean block"><span class="comment token">-- Main.lean</span>
+<span class="keyword token">import</span> Greeting
+<span class="keyword token">import</span> Greeting.Smile
+
+<span class="keyword token">def</span> main : IO Unit :=
+  IO.println <span class="literal string token">s!"Hello, {hello}, with {Expression.happy}!"</span></code>
+<div class="shell-commands"><code class="command">lake build</code><code class="command">lake exe greeting</code></div>
+<pre class="text"><code>✔ [8/14] Built Greeting.Smile (279ms)
+✔ [10/14] Built Greeting.Smile:c.o (69ms)
+✔ [11/14] Built Main (290ms)
+✔ [13/14] Built Main:c.o (84ms)
+✔ [14/14] Built greeting:exe (146ms)
+Build completed successfully (14 jobs).
+Hello, world, with a big smile!</code></pre>
+<p>Three facts about this system differ from what Haskell, OCaml, or Rust would lead you to expect.</p>
+<p>Modules and namespaces are unrelated. The module <code>Greeting.Smile</code> defines <code>Expression.happy</code>, in the namespace <code>Expression</code>, and <code>Greeting.Basic</code> defines <code>hello</code> in the root namespace. An <code>import</code> makes a file’s declarations available under whatever names they were given; it never adds a prefix, and there is no qualified import. Libraries keep the two hierarchies aligned by convention, and nothing enforces it.</p>
+<p>Imports are transitive. <code>Main</code> gets <code>hello</code> by importing <code>Greeting</code>, which imports <code>Greeting.Basic</code>. A library’s root module is usually nothing but a list of imports, serving as the library’s public face.</p>
+<p>In files like these, every declaration is visible to importers unless it is marked <code>private</code>. A file that begins with the keyword <code>module</code> opts in to a newer scheme with the opposite default, where importers see only what is marked <code>public</code>. Lean’s own library is written that way; the examples in this book are not.</p>
+<p>Every file implicitly imports <code>Init</code>, the core library that holds the <code>Prelude</code> and everything used so far.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-IO-and-Lake/do-notation/" rel="prev" title="3.2. do-notation"><span class="arrow">←</span><span class="where">3.2. <code>do</code>-notation</span></a><a class="local-button active" href="../../Programs-IO-and-Lake/Worked-example-feline/" rel="next" title="3.4. Worked example: feline"><span class="where">3.4. Worked example: <code>feline</code></span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

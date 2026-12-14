@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Rosetta</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-01-orientation" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-01-orientation" checked="checked"/></label><span class="number">1.</span> <span><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></span></div><table><tr class="numbered"><td class="num">1.1.</td><td><a href="../../Lean-from-Where-You-Stand/What-Lean-is/">What Lean is</a></td></tr><tr class="numbered"><td class="num">1.2.</td><td><a href="../../Lean-from-Where-You-Stand/What-carries-over/">What carries over</a></td></tr><tr class="numbered"><td class="num">1.3.</td><td><a href="../../Lean-from-Where-You-Stand/What-is-new/">What is new</a></td></tr><tr class="current numbered"><td class="num">1.4.</td><td><a href="../../Lean-from-Where-You-Stand/Rosetta/">Rosetta</a></td></tr><tr class="numbered"><td class="num">1.5.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Haskell/">If you come from Haskell</a></td></tr><tr class="numbered"><td class="num">1.6.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-OCaml-or-Standard-ML/">If you come from OCaml or Standard ML</a></td></tr><tr class="numbered"><td class="num">1.7.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Scala/">If you come from Scala</a></td></tr><tr class="numbered"><td class="num">1.8.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Rust/">If you come from Rust</a></td></tr><tr class="numbered"><td class="num">1.9.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Erlang-or-Elixir/">If you come from Erlang or Elixir</a></td></tr><tr class="numbered"><td class="num">1.10.</td><td><a href="../../Lean-from-Where-You-Stand/If-you-come-from-Clojure/">If you come from Clojure</a></td></tr><tr class="numbered"><td class="num">1.11.</td><td><a href="../../Lean-from-Where-You-Stand/Setting-up/">Setting up</a></td></tr><tr class="numbered"><td class="num">1.12.</td><td><a href="../../Lean-from-Where-You-Stand/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-01-orientation-4" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-01-orientation-4" checked="checked"/></label><span class="number">1.4.</span> <span class="current"><a href="../../Lean-from-Where-You-Stand/Rosetta/">Rosetta</a></span></div><table><tr class="numbered"><td class="num">1.4.1.</td><td><a href="#definitions-and-expressions">Definitions and expressions</a></td></tr><tr class="numbered"><td class="num">1.4.2.</td><td><a href="#types-polymorphism-and-classes">Types, polymorphism, and classes</a></td></tr><tr class="numbered"><td class="num">1.4.3.</td><td><a href="#sum-types-and-matching">Sum types and matching</a></td></tr><tr class="numbered"><td class="num">1.4.4.</td><td><a href="#lambdas-and-pipelines">Lambdas and pipelines</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Lean-from-Where-You-Stand/What-is-new/" rel="prev" title="1.3. What is new"><span class="arrow">←</span><span class="where">1.3. What is new</span></a><a class="local-button active" href="../../Lean-from-Where-You-Stand/If-you-come-from-Haskell/" rel="next" title="1.5. If you come from Haskell"><span class="where">1.5. If you come from Haskell</span><span class="arrow">→</span></a></nav><section><h1 id="rosetta">1.4. Rosetta</h1>
+<p>The tables give the nearest equivalent, not an exact one; the differences are in the sections that follow. OCaml stands for the ML family, with Standard ML noted where it diverges. Scala means Scala 3.</p>
+<h2 id="definitions-and-expressions">1.4.1. Definitions and expressions</h2>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Haskell</th>
+<th>OCaml</th>
+<th>Scala</th>
+<th>Rust</th>
+<th>Lean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Function</td>
+<td><code>add x y = x + y</code></td>
+<td><code>let add x y = x + y</code></td>
+<td><code>def add(x: Int, y: Int) = x + y</code></td>
+<td><code>fn add(x: i64, y: i64) -&gt; i64 { x + y }</code></td>
+<td><code>def add (x y : Nat) : Nat := x + y</code></td>
+</tr>
+<tr>
+<td>Type of it</td>
+<td><code>Int -&gt; Int -&gt; Int</code></td>
+<td><code>int -&gt; int -&gt; int</code></td>
+<td><code>(Int, Int) =&gt; Int</code></td>
+<td><code>fn(i64, i64) -&gt; i64</code></td>
+<td><code>Nat → Nat → Nat</code></td>
+</tr>
+<tr>
+<td>Application</td>
+<td><code>add 1 2</code></td>
+<td><code>add 1 2</code></td>
+<td><code>add(1, 2)</code></td>
+<td><code>add(1, 2)</code></td>
+<td><code>add 1 2</code></td>
+</tr>
+<tr>
+<td>Local binding</td>
+<td><code>let x = 5 in x + 1</code></td>
+<td><code>let x = 5 in x + 1</code></td>
+<td><code>val x = 5; x + 1</code></td>
+<td><code>let x = 5; x + 1</code></td>
+<td><code>let x := 5; x + 1</code></td>
+</tr>
+<tr>
+<td>Conditional</td>
+<td><code>if c then a else b</code></td>
+<td><code>if c then a else b</code></td>
+<td><code>if c then a else b</code></td>
+<td><code>if c { a } else { b }</code></td>
+<td><code>if c then a else b</code></td>
+</tr>
+<tr>
+<td>Tuple</td>
+<td><code>(1, "a")</code></td>
+<td><code>(1, "a")</code></td>
+<td><code>(1, "a")</code></td>
+<td><code>(1, "a")</code></td>
+<td><code>(1, "a")</code></td>
+</tr>
+<tr>
+<td>Tuple type</td>
+<td><code>(Int, String)</code></td>
+<td><code>int * string</code></td>
+<td><code>(Int, String)</code></td>
+<td><code>(i32, &amp;str)</code></td>
+<td><code>Nat × String</code></td>
+</tr>
+<tr>
+<td>Unit</td>
+<td><code>()</code></td>
+<td><code>()</code></td>
+<td><code>()</code></td>
+<td><code>()</code></td>
+<td><code>()</code></td>
+</tr>
+<tr>
+<td>Unit type</td>
+<td><code>()</code></td>
+<td><code>unit</code></td>
+<td><code>Unit</code></td>
+<td><code>()</code></td>
+<td><code>Unit</code></td>
+</tr>
+<tr>
+<td>Field access</td>
+<td><code>x p</code></td>
+<td><code>p.x</code></td>
+<td><code>p.x</code></td>
+<td><code>p.x</code></td>
+<td><code>p.x</code></td>
+</tr>
+<tr>
+<td>Record update</td>
+<td><code>p { y = 5 }</code></td>
+<td><code>{ p with y = 5. }</code></td>
+<td><code>p.copy(y = 5)</code></td>
+<td><code>P { y: 5.0, ..p }</code></td>
+<td><code>{ p with y := 5 }</code></td>
+</tr>
+<tr>
+<td>Interpolation</td>
+<td>(library)</td>
+<td><code>Printf.sprintf "%d items" n</code></td>
+<td><code>s"$n items"</code></td>
+<td><code>format!("{n} items")</code></td>
+<td><code>s!"{n} items"</code></td>
+</tr>
+<tr>
+<td>Line comment</td>
+<td><code>-- …</code></td>
+<td>(none)</td>
+<td><code>// …</code></td>
+<td><code>// …</code></td>
+<td><code>-- …</code></td>
+</tr>
+<tr>
+<td>Block comment</td>
+<td><code>{- … -}</code></td>
+<td><code>(* … *)</code></td>
+<td><code>/* … */</code></td>
+<td><code>/* … */</code></td>
+<td><code>/- … -/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Standard ML writes <code>fun add x y = x + y</code> and <code>val x = 5</code>. Lean’s <code>:=</code> defines and <code>=</code> is the equality proposition. <code>→</code> can be written <code>-&gt;</code>, and <code>×</code> is typed <code>\x</code>. A documentation comment is <code>/-- … -/</code> before the declaration, and block comments nest.</p>
+<h2 id="types-polymorphism-and-classes">1.4.2. Types, polymorphism, and classes</h2>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Haskell</th>
+<th>OCaml</th>
+<th>Scala</th>
+<th>Rust</th>
+<th>Lean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optional value</td>
+<td><code>Maybe a</code></td>
+<td><code>'a option</code></td>
+<td><code>Option[A]</code></td>
+<td><code>Option&lt;T&gt;</code></td>
+<td><code>Option α</code></td>
+</tr>
+<tr>
+<td>Its constructors</td>
+<td><code>Just x</code>, <code>Nothing</code></td>
+<td><code>Some x</code>, <code>None</code></td>
+<td><code>Some(x)</code>, <code>None</code></td>
+<td><code>Some(x)</code>, <code>None</code></td>
+<td><code>some x</code>, <code>none</code></td>
+</tr>
+<tr>
+<td>Success or error</td>
+<td><code>Either e a</code></td>
+<td><code>('a, 'e) result</code></td>
+<td><code>Either[E, A]</code></td>
+<td><code>Result&lt;T, E&gt;</code></td>
+<td><code>Except ε α</code></td>
+</tr>
+<tr>
+<td>Its constructors</td>
+<td><code>Right x</code>, <code>Left e</code></td>
+<td><code>Ok x</code>, <code>Error e</code></td>
+<td><code>Right(x)</code>, <code>Left(e)</code></td>
+<td><code>Ok(x)</code>, <code>Err(e)</code></td>
+<td><code>.ok x</code>, <code>.error e</code></td>
+</tr>
+<tr>
+<td>List type</td>
+<td><code>[a]</code></td>
+<td><code>'a list</code></td>
+<td><code>List[A]</code></td>
+<td>(<code>Vec&lt;T&gt;</code>)</td>
+<td><code>List α</code></td>
+</tr>
+<tr>
+<td>List literal</td>
+<td><code>[1, 2, 3]</code></td>
+<td><code>[1; 2; 3]</code></td>
+<td><code>List(1, 2, 3)</code></td>
+<td><code>vec![1, 2, 3]</code></td>
+<td><code>[1, 2, 3]</code></td>
+</tr>
+<tr>
+<td>Cons</td>
+<td><code>x : xs</code></td>
+<td><code>x :: xs</code></td>
+<td><code>x :: xs</code></td>
+<td>(none)</td>
+<td><code>x :: xs</code></td>
+</tr>
+<tr>
+<td>Has type</td>
+<td><code>e :: t</code></td>
+<td><code>e : t</code></td>
+<td><code>e: T</code></td>
+<td><code>e: T</code></td>
+<td><code>e : t</code></td>
+</tr>
+<tr>
+<td>Generic function</td>
+<td><code>swap :: (a, b) -&gt; (b, a)</code></td>
+<td><code>'a * 'b -&gt; 'b * 'a</code></td>
+<td><code>def swap[A, B](p: (A, B)): (B, A)</code></td>
+<td><code>fn swap&lt;A, B&gt;(p: (A, B)) -&gt; (B, A)</code></td>
+<td><code>def swap (p : α × β) : β × α</code></td>
+</tr>
+<tr>
+<td>Class</td>
+<td><code>class Show a where</code></td>
+<td>module signature</td>
+<td><code>trait Show[A]</code></td>
+<td><code>trait Show</code></td>
+<td><code>class Show (α : Type) where</code></td>
+</tr>
+<tr>
+<td>Instance</td>
+<td><code>instance Show Bool where</code></td>
+<td>module</td>
+<td><code>given Show[Boolean]</code></td>
+<td><code>impl Show for bool</code></td>
+<td><code>instance : Show Bool where</code></td>
+</tr>
+<tr>
+<td>Constraint</td>
+<td><code>Show a =&gt; …</code></td>
+<td>functor argument</td>
+<td><code>[A: Show]</code></td>
+<td><code>&lt;T: Show&gt;</code></td>
+<td><code>[Show α]</code></td>
+</tr>
+<tr>
+<td>Namespace</td>
+<td><code>module M where</code></td>
+<td><code>module M = struct … end</code></td>
+<td><code>object M</code></td>
+<td><code>mod m { … }</code></td>
+<td><code>namespace M … end M</code></td>
+</tr>
+<tr>
+<td>Bring into scope</td>
+<td><code>import M</code></td>
+<td><code>open M</code></td>
+<td><code>import M.*</code></td>
+<td><code>use m::*;</code></td>
+<td><code>open M</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>Show</code> is a stand-in; Lean’s own classes for this job are <code>ToString</code> and <code>Repr</code>. The unbiased sum that Haskell calls <code>Either</code> also exists in Lean as <code>Sum α β</code>, written <code>α ⊕ β</code>, with constructors <code>inl</code> and <code>inr</code>; <code>Except</code> is the one with a <code>Monad</code> instance for errors, and its error type comes first. In Lean a namespace is not tied to a file: <code>import</code> loads a file, <code>open</code> shortens names.</p>
+<h2 id="sum-types-and-matching">1.4.3. Sum types and matching</h2>
+<p>The same small program in each language:</p>
+<pre class="haskell"><code>data Shape = Circle Double | Rect Double Double
+
+area :: Shape -&gt; Double
+area (Circle r) = pi * r * r
+area (Rect w h) = w * h</code></pre>
+<pre class="ocaml"><code>type shape = Circle of float | Rect of float * float
+
+let area = function
+  | Circle r -&gt; Float.pi *. r *. r
+  | Rect (w, h) -&gt; w *. h</code></pre>
+<pre class="scala"><code>enum Shape:
+  case Circle(r: Double)
+  case Rect(w: Double, h: Double)
+
+def area(s: Shape): Double = s match
+  case Shape.Circle(r) =&gt; math.Pi * r * r
+  case Shape.Rect(w, h) =&gt; w * h</code></pre>
+<pre class="rust"><code>enum Shape { Circle(f64), Rect(f64, f64) }
+
+fn area(s: &amp;Shape) -&gt; f64 {
+    match s {
+        Shape::Circle(r) =&gt; std::f64::consts::PI * r * r,
+        Shape::Rect(w, h) =&gt; w * h,
+    }
+}</code></pre>
+<code class="hl lean block"><span class="keyword token">inductive</span> Shape <span class="keyword token">where</span>
+  | circle (r : Float)
+  | rect (w h : Float)
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> Shape.area : Shape → Float
+  | .circle r =&gt; <span class="literal number token">3.14159</span> * r * r
+  | .rect w h =&gt; w * h
+
+<span class="keyword token">def</span> describe (s : Shape) : String :=
+  <span class="keyword token">match</span> s <span class="keyword token">with</span>
+  | .circle _ =&gt; <span class="literal string token">"round"</span>
+  | .rect w h =&gt; <span class="keyword token">if</span> w == h <span class="keyword token">then</span> <span class="literal string token">"square"</span> <span class="keyword token">else</span> <span class="literal string token">"oblong"</span>
+
+<span class="keyword token">#eval</span> (Shape.rect <span class="literal number token">2</span> <span class="literal number token">3</span>).area
+<span class="keyword token">#eval</span> describe (.circle <span class="literal number token">1</span>)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">6.000000
+"round"</span></span></pre>
+<p>Three things in the Lean version need comment. Constructors live in the type’s namespace (<code>Shape.circle</code>), as in Scala and Rust, and a leading dot lets the expected type supply that namespace. Defining <code>Shape.area</code> in the same namespace makes <code>s.area</code> work on any <code>s : Shape</code>, which is how Lean gets method-call syntax without methods. And <code>match</code> arms have no guards, unlike all four languages above: a condition goes in the arm’s body.</p>
+<p>Structures, an error monad, and a class with a conditional instance:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Point <span class="keyword token">where</span>
+  x : Float
+  y : Float
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> p : Point := { x := <span class="literal number token">1.0</span>, y := <span class="literal number token">2.0</span> }
+
+<span class="keyword token">#eval</span> { p <span class="keyword token">with</span> y := <span class="literal number token">5.0</span> }
+
+<span class="keyword token">def</span> parseAge (s : String) : Except String Nat :=
+  <span class="keyword token">match</span> s.toNat? <span class="keyword token">with</span>
+  | some n =&gt; .ok n
+  | none =&gt; .error <span class="literal string token">s!"not a number: {s}"</span>
+
+<span class="keyword token">def</span> addAges (a b : String) : Except String Nat := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> x ← parseAge a
+  <span class="keyword token">let</span> y ← parseAge b
+  <span class="keyword token">return</span> x + y
+
+<span class="keyword token">#eval</span> addAges <span class="literal string token">"40"</span> <span class="literal string token">"2"</span>
+<span class="keyword token">#eval</span> addAges <span class="literal string token">"40"</span> <span class="literal string token">"two"</span>
+
+<span class="keyword token">class</span> Describable (α : Type) <span class="keyword token">where</span>
+  describe : α → String
+
+<span class="keyword token">instance</span> : Describable Bool <span class="keyword token">where</span>
+  describe b := <span class="keyword token">if</span> b <span class="keyword token">then</span> <span class="literal string token">"yes"</span> <span class="keyword token">else</span> <span class="literal string token">"no"</span>
+
+<span class="keyword token">instance</span> [Describable α] : Describable (List α) <span class="keyword token">where</span>
+  describe xs := <span class="literal string token">", "</span>.intercalate (xs.map Describable.describe)
+
+<span class="keyword token">def</span> shout [Describable α] (x : α) : String :=
+  (Describable.describe x).toUpper
+
+<span class="keyword token">#eval</span> shout [true, false]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ x := 1.000000, y := 5.000000 }
+Except.ok 42
+Except.error "not a number: two"
+"YES, NO"</span></span></pre>
+<h2 id="lambdas-and-pipelines">1.4.4. Lambdas and pipelines</h2>
+<pre class="haskell"><code>map (\x -&gt; x + 1) xs              -- or (+ 1)
+length . filter even $ xs</code></pre>
+<pre class="ocaml"><code>List.map (fun x -&gt; x + 1) xs
+xs |&gt; List.filter (fun x -&gt; x mod 2 = 0) |&gt; List.length</code></pre>
+<pre class="scala"><code>xs.map(x =&gt; x + 1)                // or _ + 1
+xs.filter(_ % 2 == 0).length</code></pre>
+<pre class="rust"><code>xs.iter().map(|x| x + 1)
+xs.iter().filter(|x| *x % 2 == 0).count()</code></pre>
+<code class="hl lean block"><span class="keyword token">def</span> xs := [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>]
+
+<span class="keyword token">#eval</span> xs.map (<span class="keyword token">fun</span> x =&gt; x + <span class="literal number token">1</span>)                         <span class="comment token">-- or (· + 1)</span>
+<span class="keyword token">#eval</span> xs.filter (· % <span class="literal number token">2</span> == <span class="literal number token">0</span>) |&gt;.length                <span class="comment token">-- method chain</span>
+<span class="keyword token">#eval</span> xs |&gt; List.filter (· % <span class="literal number token">2</span> == <span class="literal number token">0</span>) |&gt; List.length   <span class="comment token">-- ML's |&gt;</span>
+<span class="keyword token">#eval</span> List.length &lt;| List.filter (· % <span class="literal number token">2</span> == <span class="literal number token">0</span>) xs      <span class="comment token">-- Haskell's $</span>
+<span class="keyword token">#eval</span> (List.length ∘ List.filter (· % <span class="literal number token">2</span> == <span class="literal number token">0</span>)) xs     <span class="comment token">-- Haskell's .</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">[2, 3, 4, 5]
+2
+2
+2
+2</span></span></pre>
+<p>The centered dot <code>·</code> (typed <code>\.</code>) marks the hole in a section; <code>∘</code> is typed <code>\o</code>. <code>x |&gt;.f</code> is <code>x.f</code> with pipeline precedence.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Lean-from-Where-You-Stand/What-is-new/" rel="prev" title="1.3. What is new"><span class="arrow">←</span><span class="where">1.3. What is new</span></a><a class="local-button active" href="../../Lean-from-Where-You-Stand/If-you-come-from-Haskell/" rel="next" title="1.5. If you come from Haskell"><span class="where">1.5. If you come from Haskell</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

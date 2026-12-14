@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Coercions</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-05-classes" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-05-classes" checked="checked"/></label><span class="number">5.</span> <span><a href="../../Type-Classes/">Type Classes</a></span></div><table><tr class="numbered"><td class="num">5.1.</td><td><a href="../../Type-Classes/Classes-Are-Structures-Instances-Are-Values/">Classes Are Structures, Instances Are Values</a></td></tr><tr class="numbered"><td class="num">5.2.</td><td><a href="../../Type-Classes/A-Running-Example-Positive-Numbers/">A Running Example: Positive Numbers</a></td></tr><tr class="numbered"><td class="num">5.3.</td><td><a href="../../Type-Classes/Literals-Are-Overloaded-by-Value/">Literals Are Overloaded by Value</a></td></tr><tr class="numbered"><td class="num">5.4.</td><td><a href="../../Type-Classes/Instance-Implicit-Arguments/">Instance-Implicit Arguments</a></td></tr><tr class="numbered"><td class="num">5.5.</td><td><a href="../../Type-Classes/Heterogeneous-Operators-and-Output-Parameters/">Heterogeneous Operators and Output Parameters</a></td></tr><tr class="numbered"><td class="num">5.6.</td><td><a href="../../Type-Classes/How-Instance-Search-Works/">How Instance Search Works</a></td></tr><tr class="numbered"><td class="num">5.7.</td><td><a href="../../Type-Classes/Indexing-Is-a-Class/">Indexing Is a Class</a></td></tr><tr class="numbered"><td class="num">5.8.</td><td><a href="../../Type-Classes/The-Standard-Classes/">The Standard Classes</a></td></tr><tr class="current numbered"><td class="num">5.9.</td><td><a href="../../Type-Classes/Coercions/">Coercions</a></td></tr><tr class="numbered"><td class="num">5.10.</td><td><a href="../../Type-Classes/A-Structure-or-a-Class/">A Structure or a Class?</a></td></tr><tr class="numbered"><td class="num">5.11.</td><td><a href="../../Type-Classes/What-to-Keep/">What to Keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-05-classes-9" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-05-classes-9" checked="checked"/></label><span class="number">5.9.</span> <span class="current"><a href="../../Type-Classes/Coercions/">Coercions</a></span></div><table><tr class="numbered"><td class="num">5.9.1.</td><td><a href="#coe"><code>Coe</code></a></td></tr><tr class="numbered"><td class="num">5.9.2.</td><td><a href="#when-a-coercion-fires">When a Coercion Fires</a></td></tr><tr class="numbered"><td class="num">5.9.3.</td><td><a href="#coercions-that-depend-on-the-value">Coercions That Depend on the Value</a></td></tr><tr class="numbered"><td class="num">5.9.4.</td><td><a href="#coercing-to-types-and-to-functions">Coercing to Types and to Functions</a></td></tr><tr class="numbered"><td class="num">5.9.5.</td><td><a href="#what-coercions-cost">What Coercions Cost</a></td></tr><tr class="numbered"><td class="num">5.9.6.</td><td><a href="#exercise">Exercise</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/The-Standard-Classes/" rel="prev" title="5.8. The Standard Classes"><span class="arrow">←</span><span class="where">5.8. The Standard Classes</span></a><a class="local-button active" href="../../Type-Classes/A-Structure-or-a-Class/" rel="next" title="5.10. A Structure or a Class?"><span class="where">5.10. A Structure or a Class?</span><span class="arrow">→</span></a></nav><section><h1 id="coercions">5.9. Coercions</h1>
+<p>A coercion is a function the elaborator inserts by itself when a term has one type and its context wants another. Haskell has none, which is why Haskell code is full of <code>fromIntegral</code>. Rust’s <code>From</code> and <code>Into</code> must be called, though <code>Deref</code> and a few built-in conversions apply silently. Scala’s implicit conversions are the closest relative, with the same benefits and the same hazards. Coercions exist in Lean mainly for mathematics, where a natural number is used as an integer and a subgroup as a set without comment, but the standard library uses them in programs too: a <code>String</code> is accepted where a <code>System.FilePath</code> is wanted.</p>
+<h2 id="coe">5.9.1. <code>Coe</code></h2>
+<p>Coercions are instances. The basic class is <code>Coe α β</code>, with one method <code>coe : α → β</code>:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> (<span class="literal number token">3</span> : Pos) + (<span class="literal number token">5</span> : Nat)
+
+<span class="keyword token">instance</span> : Coe Pos Nat <span class="keyword token">where</span>
+  coe x := x.toNat
+
+<span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>].drop (<span class="literal number token">2</span> : Pos)
+<span class="keyword token">#check</span> [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>].drop (<span class="literal number token">2</span> : Pos)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">3 + 5 : Pos
+[3, 4]
+List.drop (Pos.toNat 2) [1, 2, 3, 4] : List Nat</span></span></pre>
+<p>Without the instance, the <code>#eval</code> is an “Application type mismatch”. With it, the elaborator notices that <code>List.drop</code> wants a <code>Nat</code>, has a <code>Pos</code>, finds the coercion, and inserts it. The <code>#check</code> output shows that the inserted term is <code>Pos.toNat 2</code> and not a call to <code>Coe.coe</code>: coercion functions are unfolded as they are inserted, so they cost nothing at run time beyond the conversion and do not clutter later proofs.</p>
+<p>Coercions chain. The library coerces <code>Nat</code> to <code>Int</code> and any <code>α</code> to <code>Option α</code>, and instance search composes those with yours:</p>
+<code class="hl lean block"><span class="keyword token">def</span> oneInt : Int := Pos.one
+
+<span class="keyword token">def</span> deep : Option (Option (Option String)) := <span class="literal string token">"nested"</span>
+
+<span class="keyword token">#print</span> deep</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">def deep : Option (Option (Option String)) :=
+some (some (some "nested"))</span></span></pre>
+<p>The chaining is why coercion is spread over a family of classes (<code>Coe</code>, <code>CoeTail</code>, <code>CoeHead</code>, <code>CoeOut</code> and others) that fix which coercions may appear where in a chain and keep search from looping. Declare your own with <code>Coe</code> unless a library’s documentation says otherwise.</p>
+<h2 id="when-a-coercion-fires">5.9.2. When a Coercion Fires</h2>
+<p>The elaborator tries a coercion in one situation: it has elaborated a term, the term’s type and the expected type are both known, and they fail to unify. Three consequences follow.</p>
+<p>A coercion is not tried when the failure is a missing instance. Literals go through <code>OfNat</code>, so a bare numeral is not coerced:</p>
+<code class="hl lean block"><span class="keyword token">def</span> deepNat : Option (Option (Option Nat)) := <span class="literal number token">392</span></code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Option (Option (Option Nat))) 392
+…</span></span></pre>
+<p>Writing <code>(392 : Nat)</code> produces a type mismatch in place of the missing instance, and the coercion then applies.</p>
+<p>A coercion is not tried by dot notation. <code>idahoSpiders.length</code> looks for <code>NonEmptyList.length</code>, finds nothing, and stops. No expected type was violated.</p>
+<p>And a coercion needs the expected type to be known in time. When it is not, you can ask for one explicitly with the prefix arrow <code>↑</code> (typed <code>\u</code>), or with a type ascription:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> : Coe (NonEmptyList α) (List α) <span class="keyword token">where</span>
+  coe xs := xs.head :: xs.tail
+
+<span class="keyword token">#eval</span> (idahoSpiders : List String).length
+<span class="keyword token">#eval</span> List.length (α := String) idahoSpiders</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">5
+5</span></span></pre>
+<p><code>List.length idahoSpiders</code> with no help fails, because the expected type <code>List ?α</code> still contains a metavariable when the argument is checked.</p>
+<h2 id="coercions-that-depend-on-the-value">5.9.3. Coercions That Depend on the Value</h2>
+<p>A <code>List</code> becomes a <code>NonEmptyList</code> only if it is not empty, which is a fact about the value. <code>CoeDep α (x : α) β</code> is to <code>Coe</code> what <code>OfNat</code> is to <code>fromInteger</code>: the term being coerced is a parameter of the class.</p>
+<code class="hl lean block"><span class="keyword token">instance</span> : CoeDep (List α) (x :: xs) (NonEmptyList α) <span class="keyword token">where</span>
+  coe := { head := x, tail := xs }
+
+<span class="keyword token">def</span> primes : NonEmptyList Nat := [<span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">5</span>, <span class="literal number token">7</span>]
+
+<span class="keyword token">#eval</span> primes.head</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">2</span></span></pre>
+<p>The instance exists only for terms of the form <code>x :: xs</code>. A list literal unfolds to that form and is accepted; <code>[]</code> is rejected, and so is a variable <code>xs : List Nat</code>, whose shape is unknown at compile time. In both cases the error is a plain type mismatch.</p>
+<h2 id="coercing-to-types-and-to-functions">5.9.4. Coercing to Types and to Functions</h2>
+<p>Two further classes cover positions where the expected thing is not a value of a known type.</p>
+<p><code>CoeSort</code> applies where a type is expected and something else was written. (A <em>sort</em> is a type of types: <code>Type</code>, <code>Prop</code> and their universe-polymorphic kin.) The standard use is a structure that bundles a carrier type with operations on it:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Monoid <span class="keyword token">where</span>
+  Carrier : Type
+  neutral : Carrier
+  op : Carrier → Carrier → Carrier
+
+<span class="keyword token">def</span> natMulMonoid : Monoid := { Carrier := Nat, neutral := <span class="literal number token">1</span>, op := (· * ·) }
+<span class="keyword token">def</span> natAddMonoid : Monoid := { Carrier := Nat, neutral := <span class="literal number token">0</span>, op := (· + ·) }
+<span class="keyword token">def</span> stringMonoid : Monoid := { Carrier := String, neutral := <span class="literal string token">""</span>, op := (· ++ ·) }
+
+<span class="keyword token">instance</span> : CoeSort Monoid Type <span class="keyword token">where</span>
+  coe m := m.Carrier
+
+<span class="keyword token">def</span> foldMap (M : Monoid) (f : α → M) (xs : List α) : M :=
+  <span class="keyword token">let</span> rec go (soFar : M) : List α → M
+    | [] =&gt; soFar
+    | y :: ys =&gt; go (M.op soFar (f y)) ys
+  go M.neutral xs
+
+<span class="keyword token">#eval</span> foldMap natMulMonoid (· + <span class="literal number token">1</span>) [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>]
+<span class="keyword token">#eval</span> foldMap stringMonoid toString [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">24
+"123"</span></span></pre>
+<p>In <code>f : α → M</code> and <code>soFar : M</code>, the value <code>M</code> stands where a type must be, and the coercion turns it into <code>M.Carrier</code>. OCaml and SML readers will see a first-class module with an abstract type member, and a function whose result type depends on which module it was given.</p>
+<p>The library has one <code>CoeSort</code> instance that every program uses: from <code>Bool</code> to <code>Prop</code>, sending <code>b</code> to <code>b = true</code>. It is the coercion that <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a> showed letting <code>if</code> take a <code>Bool</code>.</p>
+<p><code>CoeFun</code> applies where a term is in function position and is not a function. Its second parameter is an out-param computing the function type, possibly from the value:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Adder <span class="keyword token">where</span>
+  howMuch : Nat
+
+<span class="keyword token">instance</span> : CoeFun Adder (<span class="keyword token">fun</span> _ =&gt; Nat → Nat) <span class="keyword token">where</span>
+  coe a := (· + a.howMuch)
+
+<span class="keyword token">def</span> add5 : Adder := ⟨<span class="literal number token">5</span>⟩
+
+<span class="keyword token">#eval</span> add5 <span class="literal number token">3</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">8</span></span></pre>
+<p>When the function type does depend on the value, you get structures that carry a type and behave as functions on it. A serializer that knows what it serializes:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Serializer <span class="keyword token">where</span>
+  Contents : Type
+  serialize : Contents → String
+
+<span class="keyword token">def</span> Str : Serializer :=
+  { Contents := String, serialize := <span class="keyword token">fun</span> s =&gt; <span class="literal string token">"\""</span> ++ s ++ <span class="literal string token">"\""</span> }
+
+<span class="keyword token">instance</span> : CoeFun Serializer (<span class="keyword token">fun</span> s =&gt; s.Contents → String) <span class="keyword token">where</span>
+  coe s := s.serialize
+
+<span class="keyword token">def</span> field (name : String) (S : Serializer) (value : S.Contents) : String :=
+  <span class="literal string token">s!"\"{name}\": {S value}"</span>
+
+<span class="keyword token">#eval</span> field <span class="literal string token">"title"</span> Str <span class="literal string token">"Type Classes"</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">"\"title\": \"Type Classes\""</span></span></pre>
+<p><code>S value</code> applies a structure to an argument, and the type of <code>value</code> is read from the earlier argument <code>S</code>.</p>
+<h2 id="what-coercions-cost">5.9.5. What Coercions Cost</h2>
+<p>A coercion changes the meaning of code that used to compile. Before <code>Coe Pos Nat</code> existed, <code>(3 : Pos) + (5 : Nat)</code> had type <code>Pos</code>, through the <code>HAdd Pos Nat Pos</code> instance, and appending a list to <code>idahoSpiders</code> gave a <code>NonEmptyList</code>. Ask again now that both types coerce:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> (<span class="literal number token">3</span> : Pos) + (<span class="literal number token">5</span> : Nat)
+<span class="keyword token">#check</span> idahoSpiders ++ [<span class="literal string token">"Trapdoor Spider"</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Pos.toNat 3 + 5 : Nat
+idahoSpiders.head :: idahoSpiders.tail ++ ["Trapdoor Spider"] : List String</span></span></pre>
+<p>The elaborator for arithmetic operators looks at all the operand types first and, if coercions can bring them to a common type, inserts them before it ever searches for a heterogeneous instance. The sum is the same number at a different type, and the appended list has quietly stopped being non-empty: the <code>HAppend (NonEmptyList α) (List α) (NonEmptyList α)</code> instance defined under <em>Appending</em> is no longer consulted. Nothing warned you. If you did the <code>HAppend</code> exercise above, your instance has met the same fate.</p>
+<p>Error messages also get harder to read, since a failed coercion is reported as the original mismatch, with no record of the conversions that were considered. And a <code>Coe</code> instance, unless declared <code>local</code> or <code>scoped</code>, reaches everything that imports its module. Reserve coercions for conversions that lose nothing and surprise nobody: an embedding of a smaller type in a larger one, a wrapper to its contents. For anything else, a named function such as <code>Pos.toNat</code> costs the reader less.</p>
+<h2 id="exercise">5.9.6. Exercise</h2>
+<p>Write a <code>CoeDep</code> instance that coerces a <code>Nat</code> of the form <code>n + 1</code> to <code>Pos</code>. Confirm that <code>((3 : Nat) : Pos)</code> elaborates, and explain why <code>(3 : Pos)</code> never needed this instance. What happens with <code>((0 : Nat) : Pos)</code>, and with a variable <code>k : Nat</code>?</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/The-Standard-Classes/" rel="prev" title="5.8. The Standard Classes"><span class="arrow">←</span><span class="where">5.8. The Standard Classes</span></a><a class="local-button active" href="../../Type-Classes/A-Structure-or-a-Class/" rel="next" title="5.10. A Structure or a Class?"><span class="where">5.10. A Structure or a Class?</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

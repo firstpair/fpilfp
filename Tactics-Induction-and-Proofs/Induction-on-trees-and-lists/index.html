@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Induction on trees and lists</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-09-tactics" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-09-tactics" checked="checked"/></label><span class="number">9.</span> <span><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></span></div><table><tr class="numbered"><td class="num">9.1.</td><td><a href="../../Tactics-Induction-and-Proofs/A-script-that-writes-a-term/">A script that writes a term</a></td></tr><tr class="numbered"><td class="num">9.2.</td><td><a href="../../Tactics-Induction-and-Proofs/Reading-a-goal/">Reading a goal</a></td></tr><tr class="numbered"><td class="num">9.3.</td><td><a href="../../Tactics-Induction-and-Proofs/A-working-vocabulary/">A working vocabulary</a></td></tr><tr class="numbered"><td class="num">9.4.</td><td><a href="../../Tactics-Induction-and-Proofs/Induction-is-recursion/">Induction is recursion</a></td></tr><tr class="numbered"><td class="num">9.5.</td><td><a href="../../Tactics-Induction-and-Proofs/Golfing-a-proof/">Golfing a proof</a></td></tr><tr class="current numbered"><td class="num">9.6.</td><td><a href="../../Tactics-Induction-and-Proofs/Induction-on-trees-and-lists/">Induction on trees and lists</a></td></tr><tr class="numbered"><td class="num">9.7.</td><td><a href="../../Tactics-Induction-and-Proofs/Generalizing-the-hypothesis/">Generalizing the hypothesis</a></td></tr><tr class="numbered"><td class="num">9.8.</td><td><a href="../../Tactics-Induction-and-Proofs/Functional-induction/">Functional induction</a></td></tr><tr class="numbered"><td class="num">9.9.</td><td><a href="../../Tactics-Induction-and-Proofs/How-simp-works/">How <code>simp</code> works</a></td></tr><tr class="numbered"><td class="num">9.10.</td><td><a href="../../Tactics-Induction-and-Proofs/Theorems-names-and-finding-lemmas/">Theorems, names, and finding lemmas</a></td></tr><tr class="numbered"><td class="num">9.11.</td><td><a href="../../Tactics-Induction-and-Proofs/Limits/">Limits</a></td></tr><tr class="numbered"><td class="num">9.12.</td><td><a href="../../Tactics-Induction-and-Proofs/What-to-keep/">What to keep</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Tactics-Induction-and-Proofs/Golfing-a-proof/" rel="prev" title="9.5. Golfing a proof"><span class="arrow">←</span><span class="where">9.5. Golfing a proof</span></a><a class="local-button active" href="../../Tactics-Induction-and-Proofs/Generalizing-the-hypothesis/" rel="next" title="9.7. Generalizing the hypothesis"><span class="where">9.7. Generalizing the hypothesis</span><span class="arrow">→</span></a></nav><section><h1 id="induction-on-trees-and-lists">9.6. Induction on trees and lists</h1>
+<p>Induction works on every inductive type, which is where the name comes from. Constructors without recursive arguments are base cases. A constructor with recursive arguments is an induction step with one hypothesis per recursive argument. Here is the binary tree from the original book, with a function that counts branches and one that flips the tree left to right:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> BinTree (α : Type) <span class="keyword token">where</span>
+  | leaf : BinTree α
+  | branch : BinTree α → α → BinTree α → BinTree α
+
+<span class="keyword token">def</span> BinTree.count : BinTree α → Nat
+  | .leaf =&gt; <span class="literal number token">0</span>
+  | .branch l _ r =&gt; <span class="literal number token">1</span> + l.count + r.count
+
+<span class="keyword token">def</span> BinTree.mirror : BinTree α → BinTree α
+  | .leaf =&gt; .leaf
+  | .branch l x r =&gt; .branch (mirror r) x (mirror l)</code>
+<p>Mirroring preserves the count. The proof is by induction on the tree, and the <code>branch</code> case has two hypotheses:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> BinTree.mirror_count (t : BinTree α) :
+    t.mirror.count = t.count := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> t <span class="keyword token">with</span>
+  | leaf =&gt; <span class="keyword token">rfl</span>
+  | branch l x r ihl ihr =&gt;
+    <span class="keyword token">simp</span> [BinTree.mirror, BinTree.count]
+    <span class="keyword token">rw</span> [ihl, ihr]
+    <span class="keyword token">omega</span></code>
+<p>On entry to the <code>branch</code> case the state is:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">case branch
+α : Type
+l : BinTree α
+x : α
+r : BinTree α
+ihl : l.mirror.count = l.count
+ihr : r.mirror.count = r.count
+⊢ (l.branch x r).mirror.count = (l.branch x r).count</span></span></pre>
+<p>Nothing in the goal matches a hypothesis yet, because <code>mirror</code> and <code>count</code> are applied to a <code>branch</code> and have not been unfolded. <code>simp [BinTree.mirror, BinTree.count]</code> unfolds both:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">…
+⊢ 1 + r.mirror.count + l.mirror.count = 1 + l.count + r.count</span></span></pre>
+<p>Now the left-hand sides of <code>ihl</code> and <code>ihr</code> appear, and <code>rw [ihl, ihr]</code> uses them:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">…
+⊢ 1 + r.count + l.count = 1 + l.count + r.count</span></span></pre>
+<p>This is true by commutativity and associativity of addition, and proving it from <code>Nat.add_comm</code> and <code>Nat.add_assoc</code> by hand is exactly the busywork <code>omega</code> exists to remove.</p>
+<p>The golfing goes as before. The hypotheses can go into the <code>simp</code> call as extra rewrite rules, and <code>*</code> stands for all of them, so nothing case-specific is left and the script collapses:</p>
+<code class="hl lean block"><span class="keyword token">example</span> (t : BinTree α) : t.mirror.count = t.count := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> t &lt;;&gt; <span class="keyword token">simp</span> [BinTree.mirror, BinTree.count, *] &lt;;&gt; <span class="keyword token">omega</span></code>
+<p>The simplifier can also do the arithmetic itself, when given the <code>+arith</code> option. This is the spelling the original book uses:</p>
+<code class="hl lean block"><span class="keyword token">example</span> (t : BinTree α) : t.mirror.count = t.count := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> t &lt;;&gt; <span class="keyword token">simp</span> +arith [BinTree.mirror, BinTree.count, *]</code>
+<p>Older tutorials write <code>simp_arith</code>. Lean 4.36 rejects that with an error saying it has been deprecated in favor of <code>simp +arith</code>. And <code>grind</code> needs only the definitions:</p>
+<code class="hl lean block"><span class="keyword token">example</span> (t : BinTree α) : t.mirror.count = t.count := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> t &lt;;&gt; <span class="keyword token">grind</span> [BinTree.mirror, BinTree.count]</code>
+<p>Lists are the type you will do induction on most. The library’s <code>++</code> recurses on its left argument, so <code>[] ++ xs = xs</code> holds by <code>rfl</code> and <code>xs ++ [] = xs</code> needs induction, the same asymmetry as <code>plusR</code>:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> append_nil' (xs : List α) : xs ++ [] = xs := <span class="keyword token">by</span>
+  <span class="keyword token">induction</span> xs <span class="keyword token">with</span>
+  | nil =&gt; <span class="keyword token">rfl</span>
+  | cons x xs ih =&gt; <span class="keyword token">rw</span> [List.cons_append, ih]</code>
+<p>The step’s goal is printed as <code>x :: xs ++ [] = x :: xs</code>. Since <code>::</code> binds tighter than <code>++</code>, the left side is <code>(x :: xs) ++ []</code>. The library lemma <code>List.cons_append</code>, which states <code>a :: as ++ bs = a :: (as ++ bs)</code>, is the second defining equation of append, and rewriting with it exposes <code>xs ++ []</code> for the hypothesis. This theorem is in the library as <code>List.append_nil</code>, and its sibling <code>List.append_assoc</code> (<code>as ++ bs ++ cs = as ++ (bs ++ cs)</code>) has the same proof shape. Both are tagged for <code>simp</code>, which is why you never had to think about them.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Tactics-Induction-and-Proofs/Golfing-a-proof/" rel="prev" title="9.5. Golfing a proof"><span class="arrow">←</span><span class="where">9.5. Golfing a proof</span></a><a class="local-button active" href="../../Tactics-Induction-and-Proofs/Generalizing-the-hypothesis/" rel="next" title="9.7. Generalizing the hypothesis"><span class="where">9.7. Generalizing the hypothesis</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Theorems, names, and finding lemmas</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-09-tactics" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-09-tactics" checked="checked"/></label><span class="number">9.</span> <span><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></span></div><table><tr class="numbered"><td class="num">9.1.</td><td><a href="../../Tactics-Induction-and-Proofs/A-script-that-writes-a-term/">A script that writes a term</a></td></tr><tr class="numbered"><td class="num">9.2.</td><td><a href="../../Tactics-Induction-and-Proofs/Reading-a-goal/">Reading a goal</a></td></tr><tr class="numbered"><td class="num">9.3.</td><td><a href="../../Tactics-Induction-and-Proofs/A-working-vocabulary/">A working vocabulary</a></td></tr><tr class="numbered"><td class="num">9.4.</td><td><a href="../../Tactics-Induction-and-Proofs/Induction-is-recursion/">Induction is recursion</a></td></tr><tr class="numbered"><td class="num">9.5.</td><td><a href="../../Tactics-Induction-and-Proofs/Golfing-a-proof/">Golfing a proof</a></td></tr><tr class="numbered"><td class="num">9.6.</td><td><a href="../../Tactics-Induction-and-Proofs/Induction-on-trees-and-lists/">Induction on trees and lists</a></td></tr><tr class="numbered"><td class="num">9.7.</td><td><a href="../../Tactics-Induction-and-Proofs/Generalizing-the-hypothesis/">Generalizing the hypothesis</a></td></tr><tr class="numbered"><td class="num">9.8.</td><td><a href="../../Tactics-Induction-and-Proofs/Functional-induction/">Functional induction</a></td></tr><tr class="numbered"><td class="num">9.9.</td><td><a href="../../Tactics-Induction-and-Proofs/How-simp-works/">How <code>simp</code> works</a></td></tr><tr class="current numbered"><td class="num">9.10.</td><td><a href="../../Tactics-Induction-and-Proofs/Theorems-names-and-finding-lemmas/">Theorems, names, and finding lemmas</a></td></tr><tr class="numbered"><td class="num">9.11.</td><td><a href="../../Tactics-Induction-and-Proofs/Limits/">Limits</a></td></tr><tr class="numbered"><td class="num">9.12.</td><td><a href="../../Tactics-Induction-and-Proofs/What-to-keep/">What to keep</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Tactics-Induction-and-Proofs/How-simp-works/" rel="prev" title="9.9. How simp works"><span class="arrow">←</span><span class="where">9.9. How <code>simp</code> works</span></a><a class="local-button active" href="../../Tactics-Induction-and-Proofs/Limits/" rel="next" title="9.11. Limits"><span class="where">9.11. Limits</span><span class="arrow">→</span></a></nav><section><h1 id="theorems-names-and-finding-lemmas">9.10. Theorems, names, and finding lemmas</h1>
+<p>Proofs are declared with <code>theorem</code>, for the reason given in <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a>: a theorem’s body is checked once and never unfolded afterward. Only the statement is visible to the rest of the program, so changing a proof cannot break a client.</p>
+<p>Library theorem names follow a convention precise enough to guess. A name spells out the statement, left to right, using the names of the functions involved, inside the namespace of the main type:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Statement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Nat.add_comm</code></td>
+<td><code>n + m = m + n</code></td>
+</tr>
+<tr>
+<td><code>Nat.zero_add</code></td>
+<td><code>0 + n = n</code></td>
+</tr>
+<tr>
+<td><code>Nat.add_zero</code></td>
+<td><code>n + 0 = n</code></td>
+</tr>
+<tr>
+<td><code>List.length_append</code></td>
+<td><code>(as ++ bs).length = as.length + bs.length</code></td>
+</tr>
+<tr>
+<td><code>List.reverse_reverse</code></td>
+<td><code>as.reverse.reverse = as</code></td>
+</tr>
+<tr>
+<td><code>Nat.lt_succ_of_le</code></td>
+<td><code>n ≤ m → n &lt; m.succ</code></td>
+</tr>
+</tbody>
+</table>
+<p>Properties have standard suffixes: <code>_comm</code>, <code>_assoc</code>, <code>_cancel</code>, <code>_inj</code>. When a theorem has hypotheses, the conclusion comes first and the hypotheses follow <code>_of_</code>, so <code>lt_succ_of_le</code> concludes a <code>&lt;</code> about a successor from a <code>≤</code>. Follow the same scheme for your own lemmas; it is why <code>BinTree.mirror_count</code> and <code>BinTree.mirror_mirror</code> are named as they are.</p>
+<p>To find a lemma: guess the name and let editor completion finish it (<code>List.length_</code> followed by the completion key lists every lemma about the length of something); use <code>exact?</code> or <code>rw?</code> on the goal; use <code>simp?</code> to learn which lemmas the simplifier already knows; <code>#check</code> a candidate to see its exact statement. The online search engine Loogle finds library theorems by the shape of their statement.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Tactics-Induction-and-Proofs/How-simp-works/" rel="prev" title="9.9. How simp works"><span class="arrow">←</span><span class="where">9.9. How <code>simp</code> works</span></a><a class="local-button active" href="../../Tactics-Induction-and-Proofs/Limits/" rel="next" title="9.11. Limits"><span class="where">9.11. Limits</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

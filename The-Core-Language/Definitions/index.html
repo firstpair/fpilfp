@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Definitions</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core" checked="checked"/></label><span class="number">2.</span> <span><a href="../../The-Core-Language/">The Core Language</a></span></div><table><tr class="numbered"><td class="num">2.1.</td><td><a href="../../The-Core-Language/Asking-Lean-Questions/">Asking Lean Questions</a></td></tr><tr class="numbered"><td class="num">2.2.</td><td><a href="../../The-Core-Language/Numbers/">Numbers</a></td></tr><tr class="current numbered"><td class="num">2.3.</td><td><a href="../../The-Core-Language/Definitions/">Definitions</a></td></tr><tr class="numbered"><td class="num">2.4.</td><td><a href="../../The-Core-Language/Structures/">Structures</a></td></tr><tr class="numbered"><td class="num">2.5.</td><td><a href="../../The-Core-Language/Inductive-Types-and-Pattern-Matching/">Inductive Types and Pattern Matching</a></td></tr><tr class="numbered"><td class="num">2.6.</td><td><a href="../../The-Core-Language/Recursion-Must-Terminate/">Recursion Must Terminate</a></td></tr><tr class="numbered"><td class="num">2.7.</td><td><a href="../../The-Core-Language/Polymorphism/">Polymorphism</a></td></tr><tr class="numbered"><td class="num">2.8.</td><td><a href="../../The-Core-Language/The-Standard-Small-Types/">The Standard Small Types</a></td></tr><tr class="numbered"><td class="num">2.9.</td><td><a href="../../The-Core-Language/Strings-and-Characters/">Strings and Characters</a></td></tr><tr class="numbered"><td class="num">2.10.</td><td><a href="../../The-Core-Language/Conveniences/">Conveniences</a></td></tr><tr class="numbered"><td class="num">2.11.</td><td><a href="../../The-Core-Language/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core-3" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core-3" checked="checked"/></label><span class="number">2.3.</span> <span class="current"><a href="../../The-Core-Language/Definitions/">Definitions</a></span></div><table><tr class="numbered"><td class="num">2.3.1.</td><td><a href="#types-are-expressions">Types Are Expressions</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Numbers/" rel="prev" title="2.2. Numbers"><span class="arrow">←</span><span class="where">2.2. Numbers</span></a><a class="local-button active" href="../../The-Core-Language/Structures/" rel="next" title="2.4. Structures"><span class="where">2.4. Structures</span><span class="arrow">→</span></a></nav><section><h1 id="definitions">2.3. Definitions</h1>
+<p><code>def</code> introduces a name. Parameters go before the colon, the result type after it, and the body after <code>:=</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> hello : String := <span class="literal string token">"Hello"</span>
+
+<span class="keyword token">def</span> add1 (n : Nat) : Nat := n + <span class="literal number token">1</span>
+
+<span class="keyword token">def</span> maximum (n k : Nat) : Nat :=
+  <span class="keyword token">if</span> n &lt; k <span class="keyword token">then</span> k <span class="keyword token">else</span> n
+
+<span class="keyword token">#eval</span> maximum (add1 <span class="literal number token">4</span>) <span class="literal number token">3</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">5</span></span></pre>
+<p>Parameters that share a type can share a binder, as <code>(n k : Nat)</code> does. Definitions are not recursive unless they mention themselves, there is no <code>let rec</code> at top level to remember, and a definition can only refer to names defined above it in the file.</p>
+<p>The parameter syntax is sugar for a <code>fun</code>. The same function can be written with everything after the colon:</p>
+<code class="hl lean block"><span class="keyword token">def</span> add1' : Nat → Nat := <span class="keyword token">fun</span> n =&gt; n + <span class="literal number token">1</span>
+
+<span class="keyword token">#print</span> maximum</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">def maximum : Nat → Nat → Nat :=
+fun n k =&gt; if n &lt; k then k else n</span></span></pre>
+<p><code>#print</code> shows a definition as Lean stores it. The two styles produce the same constant; the named-parameter style is preferred because the names appear in documentation, in error messages, and (later) in the types of other parameters.</p>
+<p><code>#check</code> has a display quirk. Given a bare constant it prints the signature with parameter names; given any other expression it prints an ordinary type. Parentheses are enough to switch:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> maximum
+<span class="keyword token">#check</span> (maximum)
+<span class="keyword token">#check</span> maximum <span class="literal number token">3</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">maximum (n k : Nat) : Nat
+maximum : Nat → Nat → Nat
+maximum 3 : Nat → Nat</span></span></pre>
+<h2 id="types-are-expressions">2.3.1. Types Are Expressions</h2>
+<p>In Haskell, OCaml, or Rust, types and terms are separate languages with separate syntax, and a <code>type</code> declaration lives in the first. Lean has one language. <code>Nat</code> is an expression whose type is <code>Type</code>, a function type is built by an operator on two such expressions, and a type synonym is an ordinary <code>def</code>:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> Nat
+<span class="keyword token">#check</span> Nat → Nat
+<span class="keyword token">#check</span> Type
+
+<span class="keyword token">def</span> Str : Type := String
+
+<span class="keyword token">def</span> aStr : Str := <span class="literal string token">"This is a string."</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Nat : Type
+Nat → Nat : Type
+Type : Type 1</span></span></pre>
+<p><code>Type</code> has a type as well, <code>Type 1</code>, and so on upward. These are <em>universes</em>, and they exist to keep “the type of all types” from containing itself. They stay out of the way until you write a definition that quantifies over types in an unusual position; <a href="../../Functors-Applicatives-and-Monads/"><em>Functors, Applicatives, and Monads</em></a> takes them up.</p>
+<p><code>Str</code> works as a synonym because the elaborator unfolds definitions when it compares two types: to accept a string literal at type <code>Str</code>, it unfolds <code>Str</code>, finds <code>String</code>, and is satisfied. Try the same thing with numbers and it fails:</p>
+<code class="hl lean block"><span class="keyword token">def</span> NaturalNumber : Type := Nat
+
+<span class="keyword token">def</span> thirtyEight : NaturalNumber := <span class="literal number token">38</span></code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: failed to synthesize instance of type class
+  OfNat NaturalNumber 38
+numerals are polymorphic in Lean, but the numeral `38` cannot be used in a context where the expected type is
+  NaturalNumber
+due to the absence of the instance above</span></span></pre>
+<p>The literal <code>38</code> is overloaded, so Lean searches for an <code>OfNat</code> instance at the expected type. Instance search matches on the type as written and does not unfold a plain <code>def</code> to see what is underneath. There is an instance for <code>Nat</code> and none for <code>NaturalNumber</code>, and the search stops there. (String literals have a fixed type, so <code>Str</code> never triggered a search.)</p>
+<p>Two repairs exist. You can ascribe the literal, <code>(38 : Nat)</code>, so that the search happens at <code>Nat</code> and the result is then compared against <code>NaturalNumber</code> by unfolding. Or you can declare the synonym with <code>abbrev</code>:</p>
+<code class="hl lean block"><span class="keyword token">abbrev</span> N : Type := Nat
+
+<span class="keyword token">def</span> thirtyNine : N := <span class="literal number token">39</span></code>
+<p><code>abbrev</code> is <code>def</code> plus the <code>@[reducible]</code> attribute, which marks the name as one that every part of Lean, instance search included, should see through. The rule of thumb: <code>abbrev</code> for a true synonym, <code>def</code> when you want a new name that does not inherit the instances of the old one. A <code>def</code> synonym is still not a Haskell <code>newtype</code>, because the type checker will unfold it on demand; for a separate type, wrap the value in a structure.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Numbers/" rel="prev" title="2.2. Numbers"><span class="arrow">←</span><span class="where">2.2. Numbers</span></a><a class="local-button active" href="../../The-Core-Language/Structures/" rel="next" title="2.4. Structures"><span class="where">2.4. Structures</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

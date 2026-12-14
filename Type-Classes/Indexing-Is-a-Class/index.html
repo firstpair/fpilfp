@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Indexing Is a Class</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-05-classes" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-05-classes" checked="checked"/></label><span class="number">5.</span> <span><a href="../../Type-Classes/">Type Classes</a></span></div><table><tr class="numbered"><td class="num">5.1.</td><td><a href="../../Type-Classes/Classes-Are-Structures-Instances-Are-Values/">Classes Are Structures, Instances Are Values</a></td></tr><tr class="numbered"><td class="num">5.2.</td><td><a href="../../Type-Classes/A-Running-Example-Positive-Numbers/">A Running Example: Positive Numbers</a></td></tr><tr class="numbered"><td class="num">5.3.</td><td><a href="../../Type-Classes/Literals-Are-Overloaded-by-Value/">Literals Are Overloaded by Value</a></td></tr><tr class="numbered"><td class="num">5.4.</td><td><a href="../../Type-Classes/Instance-Implicit-Arguments/">Instance-Implicit Arguments</a></td></tr><tr class="numbered"><td class="num">5.5.</td><td><a href="../../Type-Classes/Heterogeneous-Operators-and-Output-Parameters/">Heterogeneous Operators and Output Parameters</a></td></tr><tr class="numbered"><td class="num">5.6.</td><td><a href="../../Type-Classes/How-Instance-Search-Works/">How Instance Search Works</a></td></tr><tr class="current numbered"><td class="num">5.7.</td><td><a href="../../Type-Classes/Indexing-Is-a-Class/">Indexing Is a Class</a></td></tr><tr class="numbered"><td class="num">5.8.</td><td><a href="../../Type-Classes/The-Standard-Classes/">The Standard Classes</a></td></tr><tr class="numbered"><td class="num">5.9.</td><td><a href="../../Type-Classes/Coercions/">Coercions</a></td></tr><tr class="numbered"><td class="num">5.10.</td><td><a href="../../Type-Classes/A-Structure-or-a-Class/">A Structure or a Class?</a></td></tr><tr class="numbered"><td class="num">5.11.</td><td><a href="../../Type-Classes/What-to-Keep/">What to Keep</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/How-Instance-Search-Works/" rel="prev" title="5.6. How Instance Search Works"><span class="arrow">←</span><span class="where">5.6. How Instance Search Works</span></a><a class="local-button active" href="../../Type-Classes/The-Standard-Classes/" rel="next" title="5.8. The Standard Classes"><span class="where">5.8. The Standard Classes</span><span class="arrow">→</span></a></nav><section><h1 id="indexing-is-a-class">5.7. Indexing Is a Class</h1>
+<p>The bracket notation from <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a> is overloaded through a class with four parameters, two of them outputs:</p>
+<code class="hl lean block"><span class="keyword token">class</span> GetElem (coll : Type) (idx : Type)
+    (elem : outParam Type)
+    (valid : outParam (coll → idx → Prop)) <span class="keyword token">where</span>
+  getElem : (xs : coll) → (i : idx) → valid xs i → elem</code>
+<p>The collection and index types select the instance. The instance then determines the element type and a predicate <code>valid</code> that says which indices each collection accepts. The method’s third argument is a proof of <code>valid xs i</code>. A class method that demands evidence is unremarkable in Lean, since a proof is one more argument, and it is what lets a single notation be total for arrays, lists, maps and anything you define. <code>xs[i]</code> expands to a call of <code>getElem</code> whose proof argument is found by a tactic that tries the hypotheses in scope and some arithmetic.</p>
+<p>A list that cannot be empty makes a small test case:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> NonEmptyList (α : Type) <span class="keyword token">where</span>
+  head : α
+  tail : List α
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> idahoSpiders : NonEmptyList String := {
+  head := <span class="literal string token">"Banded Garden Spider"</span>,
+  tail := [
+    <span class="literal string token">"Long-legged Sac Spider"</span>,
+    <span class="literal string token">"Wolf Spider"</span>,
+    <span class="literal string token">"Hobo Spider"</span>,
+    <span class="literal string token">"Cat-faced Spider"</span>
+  ]
+}</code>
+<p>An index is valid when it is at most the length of the tail. With that as a hypothesis, lookup needs no <code>Option</code>:</p>
+<code class="hl lean block"><span class="keyword token">abbrev</span> NonEmptyList.inBounds (xs : NonEmptyList α) (i : Nat) : Prop :=
+  i ≤ xs.tail.length
+
+<span class="keyword token">def</span> NonEmptyList.get (xs : NonEmptyList α) (i : Nat)
+    (ok : xs.inBounds i) : α :=
+  <span class="keyword token">match</span> i <span class="keyword token">with</span>
+  | <span class="literal number token">0</span> =&gt; xs.head
+  | n + <span class="literal number token">1</span> =&gt; xs.tail[n]</code>
+<p>The inner <code>xs.tail[n]</code> is itself a bounds-checked access, into a <code>List</code>. Its obligation is <code>n &lt; xs.tail.length</code>, and the tactic discharges it from <code>ok</code>, which in the second arm reads <code>n + 1 ≤ xs.tail.length</code>. <code>inBounds</code> is an <code>abbrev</code> and not a <code>def</code> so that the tactic sees through the name to the inequality it knows how to solve.</p>
+<p>The instance hands the pieces to the class:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> : GetElem (NonEmptyList α) Nat α NonEmptyList.inBounds <span class="keyword token">where</span>
+  getElem := NonEmptyList.get
+
+<span class="keyword token">#eval</span> idahoSpiders[<span class="literal number token">2</span>]
+<span class="keyword token">#eval</span> idahoSpiders[<span class="literal number token">9</span>]?</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">"Wolf Spider"
+none</span></span></pre>
+<p>A literal index is checked at compile time. The <code>?</code> form came for free: a library instance derives it from <code>GetElem</code> whenever <code>valid</code> is decidable, which <code>≤</code> on <code>Nat</code> is. An out-of-range literal with plain brackets is a compile-time error whose final line states the unproved proposition in your own vocabulary:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> idahoSpiders[<span class="literal number token">9</span>]</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: failed to prove index is valid, possible solutions:
+  - Use `have`-expressions to prove the index is valid
+  - Use `a[i]!` notation instead, runtime check is performed, and 'Panic' error message is produced if index is not valid
+  - Use `a[i]?` notation instead, result is an `Option` type
+  - Use `a[i]'h` notation instead, where `h` is a proof that index is valid
+⊢ idahoSpiders.inBounds 9</span></span></pre>
+<p>Since the index type is an input, a new index type for an old collection is another instance. <code>Pos</code> can index a <code>List</code>, though it cannot reach element zero:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> : GetElem (List α) Pos α (<span class="keyword token">fun</span> xs i =&gt; i.toNat &lt; xs.length) <span class="keyword token">where</span>
+  getElem xs i _ := xs[i.toNat]
+
+<span class="keyword token">#eval</span> [<span class="literal string token">"a"</span>, <span class="literal string token">"b"</span>, <span class="literal string token">"c"</span>][(<span class="literal number token">2</span> : Pos)]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">"c"</span></span></pre>
+<p>The index need not be a number, and <code>valid</code> need not exclude anything: an instance <code>GetElem (PPoint α) Bool α (fun _ _ =&gt; True)</code> could select a coordinate, with every index in bounds.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Type-Classes/How-Instance-Search-Works/" rel="prev" title="5.6. How Instance Search Works"><span class="arrow">←</span><span class="where">5.6. How Instance Search Works</span></a><a class="local-button active" href="../../Type-Classes/The-Standard-Classes/" rel="next" title="5.8. The Standard Classes"><span class="where">5.8. The Standard Classes</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

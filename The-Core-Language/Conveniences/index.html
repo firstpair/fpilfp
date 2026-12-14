@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Conveniences</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core" checked="checked"/></label><span class="number">2.</span> <span><a href="../../The-Core-Language/">The Core Language</a></span></div><table><tr class="numbered"><td class="num">2.1.</td><td><a href="../../The-Core-Language/Asking-Lean-Questions/">Asking Lean Questions</a></td></tr><tr class="numbered"><td class="num">2.2.</td><td><a href="../../The-Core-Language/Numbers/">Numbers</a></td></tr><tr class="numbered"><td class="num">2.3.</td><td><a href="../../The-Core-Language/Definitions/">Definitions</a></td></tr><tr class="numbered"><td class="num">2.4.</td><td><a href="../../The-Core-Language/Structures/">Structures</a></td></tr><tr class="numbered"><td class="num">2.5.</td><td><a href="../../The-Core-Language/Inductive-Types-and-Pattern-Matching/">Inductive Types and Pattern Matching</a></td></tr><tr class="numbered"><td class="num">2.6.</td><td><a href="../../The-Core-Language/Recursion-Must-Terminate/">Recursion Must Terminate</a></td></tr><tr class="numbered"><td class="num">2.7.</td><td><a href="../../The-Core-Language/Polymorphism/">Polymorphism</a></td></tr><tr class="numbered"><td class="num">2.8.</td><td><a href="../../The-Core-Language/The-Standard-Small-Types/">The Standard Small Types</a></td></tr><tr class="numbered"><td class="num">2.9.</td><td><a href="../../The-Core-Language/Strings-and-Characters/">Strings and Characters</a></td></tr><tr class="current numbered"><td class="num">2.10.</td><td><a href="../../The-Core-Language/Conveniences/">Conveniences</a></td></tr><tr class="numbered"><td class="num">2.11.</td><td><a href="../../The-Core-Language/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core-10" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core-10" checked="checked"/></label><span class="number">2.10.</span> <span class="current"><a href="../../The-Core-Language/Conveniences/">Conveniences</a></span></div><table><tr class="numbered"><td class="num">2.10.1.</td><td><a href="#pattern-matching-definitions">Pattern-Matching Definitions</a></td></tr><tr class="numbered"><td class="num">2.10.2.</td><td><a href="#matching-on-several-values">Matching on Several Values</a></td></tr><tr class="numbered"><td class="num">2.10.3.</td><td><a href="#local-definitions">Local Definitions</a></td></tr><tr class="numbered"><td class="num">2.10.4.</td><td><a href="#what-inference-will-and-wont-do">What Inference Will and Won’t Do</a></td></tr><tr class="numbered"><td class="num">2.10.5.</td><td><a href="#anonymous-functions-and">Anonymous Functions and <code>·</code></a></td></tr><tr class="numbered"><td class="num">2.10.6.</td><td><a href="#pipelines">Pipelines</a></td></tr><tr class="numbered"><td class="num">2.10.7.</td><td><a href="#namespaces-and-open">Namespaces and <code>open</code></a></td></tr><tr class="numbered"><td class="num">2.10.8.</td><td><a href="#if-let"><code>if let</code></a></td></tr><tr class="numbered"><td class="num">2.10.9.</td><td><a href="#leading-dots-and-or-patterns">Leading Dots and Or-Patterns</a></td></tr><tr class="numbered"><td class="num">2.10.10.</td><td><a href="#anonymous-constructors">Anonymous Constructors</a></td></tr><tr class="numbered"><td class="num">2.10.11.</td><td><a href="#string-interpolation">String Interpolation</a></td></tr><tr class="numbered"><td class="num">2.10.12.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Strings-and-Characters/" rel="prev" title="2.9. Strings and Characters"><span class="arrow">←</span><span class="where">2.9. Strings and Characters</span></a><a class="local-button active" href="../../The-Core-Language/What-to-keep/" rel="next" title="2.11. What to keep"><span class="where">2.11. What to keep</span><span class="arrow">→</span></a></nav><section><h1 id="conveniences">2.10. Conveniences</h1>
+<p>The language so far is enough to write anything. What follows is the notation that makes Lean code look the way it does in the wild. Each form is shorthand for something above.</p>
+<h2 id="pattern-matching-definitions">2.10.1. Pattern-Matching Definitions</h2>
+<p>When a function’s first act is to <code>match</code> on its arguments, leave the arguments unnamed, put their types after the colon, and write the arms directly:</p>
+<code class="hl lean block"><span class="keyword token">def</span> halve : Nat → Nat
+  | <span class="literal number token">0</span> =&gt; <span class="literal number token">0</span>
+  | <span class="literal number token">1</span> =&gt; <span class="literal number token">0</span>
+  | n + <span class="literal number token">2</span> =&gt; halve n + <span class="literal number token">1</span>
+
+<span class="keyword token">#eval</span> halve <span class="literal number token">11</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">5</span></span></pre>
+<p>This is close to Haskell’s equational style, with one set of arms instead of repeated heads. Parameters before the colon stay in scope and are not matched, so a definition can fix some arguments and match on the rest. The pattern <code>n + 2</code> is <code>succ (succ n)</code>; the structural recursion checker is content with a call on <code>n</code>.</p>
+<h2 id="matching-on-several-values">2.10.2. Matching on Several Values</h2>
+<p><code>match</code> takes a comma-separated list of scrutinees, and each arm a comma-separated list of patterns:</p>
+<code class="hl lean block"><span class="keyword token">def</span> drop (n : Nat) (xs : List α) : List α :=
+  <span class="keyword token">match</span> n, xs <span class="keyword token">with</span>
+  | <span class="literal number token">0</span>, ys =&gt; ys
+  | _, [] =&gt; []
+  | k + <span class="literal number token">1</span>, _ :: ys =&gt; drop k ys
+
+<span class="keyword token">def</span> zip : List α → List β → List (α × β)
+  | x :: xs, y :: ys =&gt; (x, y) :: zip xs ys
+  | _, _ =&gt; []
+
+<span class="keyword token">#eval</span> zip [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>] [<span class="literal string token">"a"</span>, <span class="literal string token">"b"</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">[(1, "a"), (2, "b")]</span></span></pre>
+<p>Do not substitute a match on a tuple, as you might in ML. It type checks, and for a non-recursive function it is fine, but the termination checker loses the thread:</p>
+<code class="hl lean block"><span class="keyword token">def</span> sameLength (xs : List α) (ys : List β) : Bool :=
+  <span class="keyword token">match</span> (xs, ys) <span class="keyword token">with</span>
+  | ([], []) =&gt; true
+  | (_ :: xs', _ :: ys') =&gt; sameLength xs' ys'
+  | _ =&gt; false</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: fail to show termination for
+  sameLength
+with errors
+failed to infer structural recursion:
+…
+Cannot use parameter xs:
+  failed to eliminate recursive application
+    sameLength xs' ys'
+…
+Could not find a decreasing measure.
+…
+Please use `termination_by` to specify a decreasing measure.</span></span></pre>
+<p>Structural recursion needs <code>xs'</code> to be visibly a piece of <code>xs</code>. Here it is a piece of the first component of a freshly built pair, and the connection back to the parameter is gone. With <code>match xs, ys with</code> and the parentheses removed from the patterns, the definition is accepted.</p>
+<h2 id="local-definitions">2.10.3. Local Definitions</h2>
+<p><code>let</code> binds a local name, and may destructure with a pattern when the pattern cannot fail. A line break or a semicolon separates the binding from its body; there is no <code>in</code>.</p>
+<code class="hl lean block"><span class="keyword token">def</span> unzip : List (α × β) → List α × List β
+  | [] =&gt; ([], [])
+  | (x, y) :: xys =&gt;
+    <span class="keyword token">let</span> (xs, ys) := unzip xys
+    (x :: xs, y :: ys)
+
+<span class="keyword token">#eval</span> unzip [(<span class="literal number token">1</span>, <span class="literal string token">"a"</span>), (<span class="literal number token">2</span>, <span class="literal string token">"b"</span>)]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">([1, 2], ["a", "b"])</span></span></pre>
+<p>A local definition that calls itself must be introduced with <code>let rec</code>. More idiomatic is a <code>where</code> clause after the body, which is the same thing written in the other order:</p>
+<code class="hl lean block"><span class="keyword token">def</span> reverse (xs : List α) : List α :=
+  go xs []
+<span class="keyword token">where</span>
+  go : List α → List α → List α
+    | [], acc =&gt; acc
+    | y :: ys, acc =&gt; go ys (y :: acc)
+
+<span class="keyword token">#eval</span> reverse [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>]
+<span class="keyword token">#check</span> @reverse.go</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">[3, 2, 1]
+@reverse.go : {α : Type u_1} → List α → List α → List α</span></span></pre>
+<p>Local functions are lifted to top-level definitions in the namespace of their parent, so <code>reverse.go</code> can be named from outside, which is how you will later state lemmas about helper functions. The <code>Type u_1</code> in the output is the auto-bound <code>α</code> again: left to choose, Lean made it polymorphic over universes too.</p>
+<h2 id="what-inference-will-and-wont-do">2.10.4. What Inference Will and Won’t Do</h2>
+<p>Lean’s elaborator works by unification with the expected type flowing inward. It does not perform Hindley-Milner generalization, so you cannot write a top-level function bare and have the most general type come back.</p>
+<p>Return types can be omitted when the body determines them, and so can the type of a non-function constant:</p>
+<code class="hl lean block"><span class="keyword token">def</span> sumAll (xs : List Nat) := xs.foldl (· + ·) <span class="literal number token">0</span>
+
+<span class="keyword token">#check</span> sumAll</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">sumAll (xs : List Nat) : Nat</span></span></pre>
+<p>Parameter types cannot, as a rule:</p>
+<code class="hl lean block"><span class="keyword token">def</span> identity x := x</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Failed to infer type of definition `identity`
+error: Failed to infer type of binder `x`</span></span></pre>
+<p>An ML would answer <code>'a -&gt; 'a</code>. Lean leaves <code>x</code> at an unsolved metavariable and stops, because it never generalizes on its own. Missing annotations on recursive functions and on anything involving numeric literals or dot notation fail in similar ways, sometimes with messages about metavariables in patterns that point nowhere near the cause.</p>
+<p>The working convention is the one Haskell programmers follow by choice: write the full signature of every top-level definition, and let inference handle what is inside. When an error message contains <code>?m.</code> followed by a number, add an annotation before trying anything else.</p>
+<h2 id="anonymous-functions-and">2.10.5. Anonymous Functions and <code>·</code></h2>
+<p><code>fun</code> takes one or more parameters, with optional types, and can match directly:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> <span class="keyword token">fun</span> (x : Int) =&gt; x + <span class="literal number token">1</span>
+<span class="keyword token">#check</span> <span class="keyword token">fun</span> {α : Type} (x : α) =&gt; x
+<span class="keyword token">#check</span> <span class="keyword token">fun</span>
+  | <span class="literal number token">0</span> =&gt; none
+  | n + <span class="literal number token">1</span> =&gt; some n
+<span class="keyword token">#eval</span> [(<span class="literal number token">1</span>, <span class="literal number token">2</span>), (<span class="literal number token">3</span>, <span class="literal number token">4</span>)].map <span class="keyword token">fun</span> (a, b) =&gt; a + b</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">fun x =&gt; x + 1 : Int → Int
+fun {α} x =&gt; x : {α : Type} → α → α
+fun x =&gt;
+  match x with
+  | 0 =&gt; none
+  | n.succ =&gt; some n : Nat → Option Nat
+[3, 7]</span></span></pre>
+<p><code>λ</code> is accepted in place of <code>fun</code> and rarely written. A <code>fun</code> as the last argument needs no parentheses, as the <code>map</code> call shows.</p>
+<p>For short functions there is a placeholder syntax. A centered dot <code>·</code> (typed <code>\.</code>) inside parentheses turns the parenthesized expression into a function of that position:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> (· + <span class="literal number token">1</span>)
+<span class="keyword token">#check</span> (· * <span class="literal number token">2</span> + ·)
+<span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>].map (· * <span class="literal number token">2</span>)
+<span class="keyword token">#check</span> ((· + <span class="literal number token">1</span>), <span class="literal number token">2</span>)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">fun x =&gt; x + 1 : Nat → Nat
+fun x1 x2 =&gt; x1 * 2 + x2 : Nat → Nat → Nat
+[2, 4, 6]
+(fun x =&gt; x + 1, 2) : (Nat → Nat) × Nat</span></span></pre>
+<p>Several dots make a function of several arguments, in left-to-right order. The function extends to the nearest enclosing parentheses and no further, which the last line demonstrates: the inner parentheses captured the dot and the result is a pair containing a function. Operator sections in the Haskell sense do not exist; <code>(· + 1)</code> and <code>(1 + ·)</code> are how you write them.</p>
+<h2 id="pipelines">2.10.6. Pipelines</h2>
+<p><code>f &lt;| x</code> is <code>f x</code> with low precedence, Haskell’s <code>$</code>. <code>x |&gt; f</code> is the reverse, as in F#, OCaml, and Elixir. <code>x |&gt;.f args</code> is the pipeline form of dot notation and is the one you will write most, since it chains namespace functions without nesting parentheses:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>] |&gt;.map (· + <span class="literal number token">1</span>) |&gt;.reverse
+<span class="keyword token">#eval</span> List.reverse &lt;| List.map (· + <span class="literal number token">1</span>) [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>]
+<span class="keyword token">#eval</span> (Nat.succ ∘ (· * <span class="literal number token">2</span>)) <span class="literal number token">5</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">[4, 3, 2]
+[4, 3, 2]
+11</span></span></pre>
+<p>Composition is <code>∘</code> (<code>\circ</code>), and applies right to left.</p>
+<h2 id="namespaces-and-open">2.10.7. Namespaces and <code>open</code></h2>
+<p>Names are hierarchical and dot-separated. A <code>namespace … end</code> block prefixes everything defined inside it, and <code>open</code> brings a namespace’s names into scope without the prefix:</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Geometry
+
+<span class="keyword token">def</span> double (x : Nat) : Nat := x + x
+<span class="keyword token">def</span> quadruple (x : Nat) : Nat := double (double x)
+
+<span class="keyword token">end</span> Geometry
+
+<span class="keyword token">#check</span> Geometry.quadruple
+
+<span class="keyword token">open</span> Geometry <span class="keyword token">in</span>
+<span class="keyword token">#eval</span> quadruple <span class="literal number token">3</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Geometry.quadruple (x : Nat) : Nat
+12</span></span></pre>
+<p><code>open … in</code> scopes the opening to a single command or expression. A plain <code>open Geometry</code> lasts until the end of the enclosing <code>section</code>, <code>namespace</code>, or file. Writing <code>def Point.add</code> as we did earlier is the one-definition form of a namespace block, and every <code>structure</code> and <code>inductive</code> opens a namespace of its own name whether or not you put anything in it.</p>
+<p>Namespaces are not modules. They do not correspond to files, hide nothing, and can be reopened anywhere, including by code that does not own the type. Files and imports are a separate mechanism, described in <a href="../../Programs-IO-and-Lake/"><em>Programs, IO, and Lake</em></a>.</p>
+<h2 id="if-let">2.10.8. <code>if let</code></h2>
+<p>When only one constructor is interesting, <code>if let</code> saves a two-armed <code>match</code>, as in Rust and Swift:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Inline <span class="keyword token">where</span>
+  | lineBreak
+  | string : String → Inline
+  | emph : Inline → Inline
+  | strong : Inline → Inline
+
+<span class="keyword token">def</span> Inline.string? (inline : Inline) : Option String :=
+  <span class="keyword token">if</span> <span class="keyword token">let</span> .string s := inline <span class="keyword token">then</span> some s <span class="keyword token">else</span> none
+
+<span class="keyword token">#eval</span> (Inline.string <span class="literal string token">"x"</span>).string?</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">some "x"</span></span></pre>
+<p>The binding is written with <code>:=</code>, as in <code>let</code>, where Rust and Swift write <code>=</code>.</p>
+<h2 id="leading-dots-and-or-patterns">2.10.9. Leading Dots and Or-Patterns</h2>
+<p>The leading dot from <code>Sign</code> is not specific to patterns or to constructors. Wherever the expected type is known to be <code>T …</code>, <code>.name</code> means <code>T.name</code>, whatever <code>T.name</code> is. Arms with the same right-hand side can share it, separated by <code>|</code>:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Weekday <span class="keyword token">where</span>
+  | monday | tuesday | wednesday | thursday | friday | saturday | sunday
+
+<span class="keyword token">def</span> Weekday.isWeekend : Weekday → Bool
+  | .saturday | .sunday =&gt; true
+  | _ =&gt; false
+
+<span class="keyword token">def</span> Weekday.first : Weekday := .monday
+
+<span class="keyword token">def</span> condense : α ⊕ α → α
+  | .inl x | .inr x =&gt; x
+
+<span class="keyword token">#eval</span> (.first : Weekday).isWeekend
+<span class="keyword token">#check</span> (.some <span class="literal number token">3</span> : Option Nat)
+<span class="keyword token">#eval</span> condense (.inr <span class="literal string token">"x"</span> : String ⊕ String)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">false
+some 3 : Option Nat
+"x"</span></span></pre>
+<p>Lean elaborates the right-hand side once per alternative. It may therefore mention only variables that every alternative binds, and those variables may have a different type in each, provided the body makes sense at all of them. With no expected type, as in <code>#check .some 3</code>, a leading dot is an error.</p>
+<h2 id="anonymous-constructors">2.10.10. Anonymous Constructors</h2>
+<p>Angle brackets <code>⟨ ⟩</code> (typed <code>\&lt;</code> and <code>\&gt;</code>) build a value of any structure, or of any inductive type with a single constructor, by listing the constructor’s arguments in order. They also work as patterns. Like the braces, they need the expected type:</p>
+<code class="hl lean block"><span class="keyword token">def</span> unitX : Point := ⟨<span class="literal number token">1</span>, <span class="literal number token">0</span>⟩
+
+<span class="keyword token">def</span> Point.norm1 : Point → Float
+  | ⟨x, y⟩ =&gt; x.abs + y.abs
+
+<span class="keyword token">#eval</span> (⟨<span class="literal number token">1</span>, <span class="literal number token">2</span>⟩ : Nat × Nat)
+<span class="keyword token">#eval</span> unitX.norm1</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">(1, 2)
+1.000000</span></span></pre>
+<code class="hl lean block"><span class="keyword token">#eval</span> ⟨<span class="literal number token">1</span>, <span class="literal number token">2</span>⟩</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Invalid `⟨...⟩` notation: The expected type of this term could not be determined</span></span></pre>
+<p>Use field names when a structure has enough fields of the same type to mix up. The brackets earn their keep on small structures, and later on proofs, where the “structure” is a conjunction or an existential and the fields have no names worth writing.</p>
+<h2 id="string-interpolation">2.10.11. String Interpolation</h2>
+<p>A string literal prefixed with <code>s!</code> evaluates expressions in braces and splices in the results:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> <span class="literal string token">s!"three fives is {3 * 5}, and origin is {repr origin}"</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">"three fives is 15, and origin is { x := 0.000000, y := 0.000000 }"</span></span></pre>
+<p>The spliced value must have a <code>ToString</code> instance. <code>deriving Repr</code> does not provide one, so a structure goes through <code>repr</code> first, as here; writing <code>{origin}</code> alone reports a failure to synthesize <code>ToString Point</code>. A function in the braces fails the same way, and as with <code>#eval</code> it usually means an argument is missing.</p>
+<h2 id="exercises">2.10.12. Exercises</h2>
+<ol type="1">
+<li>Write <code>List.last? : List α → Option α</code> as a pattern-matching definition and call it as <code>[1, 2, 3].last?</code>. Then evaluate <code>[].last?</code> and make the error go away in two different ways.</li>
+<li>Write <code>take : Nat → List α → List α</code> with a simultaneous match so that Lean accepts the recursion as structural. <code>take 3 ["bolete", "oyster"]</code> should return both entries. Rewrite it to match on the pair <code>(n, xs)</code> and read the termination error to see which parameters Lean considered.</li>
+<li>Write <code>Prod.switch : α × β → β × α</code> three times: with a tuple pattern, with <code>⟨ ⟩</code>, and with <code>.1</code> and <code>.2</code>. Use <code>#check @Prod.switch</code> to see the signature Lean inferred, including the universes of <code>α</code> and <code>β</code>.</li>
+<li>Define a function <code>distribute : α × (β ⊕ γ) → (α × β) ⊕ (α × γ)</code> and its inverse. Constructor names can be written <code>.inl</code> and <code>.inr</code> throughout; find the one place, if any, where Lean needs more.</li>
+<li>The function <code>def collatz (n : Nat) : Nat := if n ≤ 1 then 0 else if n % 2 == 0 then 1 + collatz (n / 2) else 1 + collatz (3 * n + 1)</code> is rejected. Find the goal Lean could not prove in the error message. Can you tell from the goal alone which recursive call it belongs to?</li>
+<li>Without running anything, say which function each of <code>(· , ·)</code>, <code>(·.1)</code>, and <code>(Prod.fst ·)</code> denotes. Then <code>#check</code> each. One of them is an error; explain why the other two are not, and what the metavariables in their types stand for.</li>
+<li>Declare <code>inductive Tree (α : Type) where | leaf | node : (Nat → Tree α) → Tree α</code> and <code>inductive Fn where | mk : (Fn → Nat) → Fn</code>. Lean accepts one of them. State the rule that separates them.</li>
+</ol>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Strings-and-Characters/" rel="prev" title="2.9. Strings and Characters"><span class="arrow">←</span><span class="where">2.9. Strings and Characters</span></a><a class="local-button active" href="../../The-Core-Language/What-to-keep/" rel="next" title="2.11. What to keep"><span class="where">2.11. What to keep</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

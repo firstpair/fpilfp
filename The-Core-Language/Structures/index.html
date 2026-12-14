@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Structures</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core" checked="checked"/></label><span class="number">2.</span> <span><a href="../../The-Core-Language/">The Core Language</a></span></div><table><tr class="numbered"><td class="num">2.1.</td><td><a href="../../The-Core-Language/Asking-Lean-Questions/">Asking Lean Questions</a></td></tr><tr class="numbered"><td class="num">2.2.</td><td><a href="../../The-Core-Language/Numbers/">Numbers</a></td></tr><tr class="numbered"><td class="num">2.3.</td><td><a href="../../The-Core-Language/Definitions/">Definitions</a></td></tr><tr class="current numbered"><td class="num">2.4.</td><td><a href="../../The-Core-Language/Structures/">Structures</a></td></tr><tr class="numbered"><td class="num">2.5.</td><td><a href="../../The-Core-Language/Inductive-Types-and-Pattern-Matching/">Inductive Types and Pattern Matching</a></td></tr><tr class="numbered"><td class="num">2.6.</td><td><a href="../../The-Core-Language/Recursion-Must-Terminate/">Recursion Must Terminate</a></td></tr><tr class="numbered"><td class="num">2.7.</td><td><a href="../../The-Core-Language/Polymorphism/">Polymorphism</a></td></tr><tr class="numbered"><td class="num">2.8.</td><td><a href="../../The-Core-Language/The-Standard-Small-Types/">The Standard Small Types</a></td></tr><tr class="numbered"><td class="num">2.9.</td><td><a href="../../The-Core-Language/Strings-and-Characters/">Strings and Characters</a></td></tr><tr class="numbered"><td class="num">2.10.</td><td><a href="../../The-Core-Language/Conveniences/">Conveniences</a></td></tr><tr class="numbered"><td class="num">2.11.</td><td><a href="../../The-Core-Language/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core-4" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core-4" checked="checked"/></label><span class="number">2.4.</span> <span class="current"><a href="../../The-Core-Language/Structures/">Structures</a></span></div><table><tr class="numbered"><td class="num">2.4.1.</td><td><a href="#dot-notation-is-a-namespace-lookup">Dot Notation Is a Namespace Lookup</a></td></tr><tr class="numbered"><td class="num">2.4.2.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Definitions/" rel="prev" title="2.3. Definitions"><span class="arrow">←</span><span class="where">2.3. Definitions</span></a><a class="local-button active" href="../../The-Core-Language/Inductive-Types-and-Pattern-Matching/" rel="next" title="2.5. Inductive Types and Pattern Matching"><span class="where">2.5. Inductive Types and Pattern Matching</span><span class="arrow">→</span></a></nav><section><h1 id="structures">2.4. Structures</h1>
+<p>A structure is a product type with named fields:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Point <span class="keyword token">where</span>
+  x : Float
+  y : Float
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> origin : Point := { x := <span class="literal number token">0.0</span>, y := <span class="literal number token">0.0</span> }
+
+<span class="keyword token">#eval</span> origin
+<span class="keyword token">#eval</span> origin.x</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ x := 0.000000, y := 0.000000 }
+0.000000</span></span></pre>
+<p><code>deriving Repr</code> generates the display code <code>#eval</code> needs. <code>#eval</code> will try to derive it on the fly for a bare value if you leave it off, but a <code>List Point</code> would then fail to print, so write the clause.</p>
+<p>The brace notation needs to know which structure it is building, and takes that from the expected type. With no expected type it gives up:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> { x := <span class="literal number token">0.0</span>, y := <span class="literal number token">0.0</span> }</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: invalid {...} notation, expected type is not known</span></span></pre>
+<p>Lean does not search for “the structure that has fields <code>x</code> and <code>y</code>”; several might. Supply the type with an ascription, for which the braces have their own shorthand:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> ({ x := <span class="literal number token">1</span>, y := <span class="literal number token">2</span> } : Point)
+<span class="keyword token">#eval</span> { x := <span class="literal number token">1</span>, y := <span class="literal number token">2</span> : Point }</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ x := 1.000000, y := 2.000000 }
+{ x := 1.000000, y := 2.000000 }</span></span></pre>
+<p>Functional update copies a structure with some fields replaced:</p>
+<code class="hl lean block"><span class="keyword token">def</span> zeroX (p : Point) : Point := { p <span class="keyword token">with</span> x := <span class="literal number token">0</span> }
+
+<span class="keyword token">#eval</span> zeroX { x := <span class="literal number token">3</span>, y := <span class="literal number token">4</span> }</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ x := 0.000000, y := 4.000000 }</span></span></pre>
+<p>Behind the notation, the declaration created a namespace <code>Point</code> containing a constructor and one projection function per field:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> Point.mk
+<span class="keyword token">#check</span> (Point.x)
+<span class="keyword token">#check</span> Point.mk <span class="literal number token">1.5</span> <span class="literal number token">2.8</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Point.mk (x y : Float) : Point
+Point.x : Point → Float
+{ x := 1.5, y := 2.8 } : Point</span></span></pre>
+<p>The constructor is called <code>mk</code> unless you name it by writing <code>name ::</code> on the line before the first field. Fields may have default values, which the brace notation fills in when you omit them:</p>
+<code class="hl lean block"><span class="keyword token">structure</span> Point3 <span class="keyword token">where</span>
+  point ::
+  x : Float
+  y : Float
+  z : Float := <span class="literal number token">0</span>
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">#check</span> Point3.point
+<span class="keyword token">#eval</span> ({ x := <span class="literal number token">1</span>, y := <span class="literal number token">2</span> } : Point3)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Point3.point (x y z : Float) : Point3
+{ x := 1.000000, y := 2.000000, z := 0.000000 }</span></span></pre>
+<h2 id="dot-notation-is-a-namespace-lookup">2.4.1. Dot Notation Is a Namespace Lookup</h2>
+<p><code>origin.x</code> looks like field access, and for fields it is. The rule behind it is more general and you will use it constantly. When <code>e</code> has type <code>T …</code> and you write <code>e.f</code>, Lean looks for a function named <code>T.f</code> and calls it with <code>e</code> as an argument. <code>Point.x</code> is such a function. So is anything you add to the namespace yourself, and so are the library’s functions on built-in types:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Point.add (p q : Point) : Point :=
+  { x := p.x + q.x, y := p.y + q.y }
+
+<span class="keyword token">#eval</span> origin.add { x := <span class="literal number token">1</span>, y := <span class="literal number token">2</span> }
+<span class="keyword token">#eval</span> <span class="literal string token">"abc"</span>.append <span class="literal string token">"def"</span>
+<span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>].length
+<span class="keyword token">#eval</span> (<span class="literal number token">3</span> : Nat).succ</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ x := 1.000000, y := 2.000000 }
+"abcdef"
+3
+4</span></span></pre>
+<p>No method table or trait is involved. <code>"abc".append "def"</code> is <code>String.append "abc" "def"</code>, resolved at compile time from the type of the receiver. Anyone can add a function to the <code>String</code> namespace from any file by naming it <code>String.something</code>, and it becomes available with a dot. The convention this produces: functions about a type live in the type’s namespace and are called postfix.</p>
+<p>The receiver does not have to be the first parameter. It fills the first explicit parameter whose type is the namespace’s type:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Point.modifyBoth (f : Float → Float) (p : Point) : Point :=
+  { x := f p.x, y := f p.y }
+
+<span class="keyword token">#eval</span> origin.modifyBoth Float.exp</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ x := 1.000000, y := 1.000000 }</span></span></pre>
+<p>Here <code>origin</code> became <code>p</code>, the second parameter, and <code>Float.exp</code> became <code>f</code>. One caution on syntax: <code>3.succ</code> does not parse, since the lexer sees the start of a decimal. Parenthesize numeric receivers.</p>
+<h2 id="exercises">2.4.2. Exercises</h2>
+<ol type="1">
+<li>Predict the output of <code>#eval 3 - 5 + (4 : Int)</code> and of <code>#eval (3 - 5 : Nat) + (4 : Int)</code>, then check. Explain the difference in terms of where each literal’s type is decided.</li>
+<li>Define <code>def Celsius : Type := Float</code>, then try <code>def boiling : Celsius := 100.0</code> and <code>def freezing : Celsius := 0</code>. Read the errors, and fix the definitions twice: once without changing <code>Celsius</code>, once by changing a single keyword.</li>
+<li>Define a structure <code>RectangularPrism</code> with three <code>Float</code> fields and a function <code>RectangularPrism.volume</code>, and call it with dot notation. Then define <code>scale (k : Float) (r : RectangularPrism) : RectangularPrism</code> inside the same namespace and call it as <code>r.scale 2</code>.</li>
+<li>What does <code>#check Point.mk 1</code> print? What does <code>#eval Point.mk 1</code> print, and why are the two answers so different?</li>
+</ol>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Definitions/" rel="prev" title="2.3. Definitions"><span class="arrow">←</span><span class="where">2.3. Definitions</span></a><a class="local-button active" href="../../The-Core-Language/Inductive-Types-and-Pattern-Matching/" rel="next" title="2.5. Inductive Types and Pattern Matching"><span class="where">2.5. Inductive Types and Pattern Matching</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

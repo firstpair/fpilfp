@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Imperative do</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-07-transformers" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-07-transformers" checked="checked"/></label><span class="number">7.</span> <span><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></span></div><table><tr class="numbered"><td class="num">7.1.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Transformers-in-One-Page/">Transformers in One Page</a></td></tr><tr class="numbered"><td class="num">7.2.</td><td><a href="../../Monad-Transformers-and-Imperative-do/doug-a-Configuration-Threaded-through-IO/"><code>doug</code>: a Configuration Threaded through <code>IO</code></a></td></tr><tr class="numbered"><td class="num">7.3.</td><td><a href="../../Monad-Transformers-and-Imperative-do/The-Construction-Kit/">The Construction Kit</a></td></tr><tr class="numbered"><td class="num">7.4.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Order-Matters/">Order Matters</a></td></tr><tr class="current numbered"><td class="num">7.5.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Imperative-do/">Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">7.6.</td><td><a href="../../Monad-Transformers-and-Imperative-do/Real-Mutable-Cells/">Real Mutable Cells</a></td></tr><tr class="numbered"><td class="num">7.7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/What-to-Keep/">What to Keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-07-transformers-5" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-07-transformers-5" checked="checked"/></label><span class="number">7.5.</span> <span class="current"><a href="../../Monad-Transformers-and-Imperative-do/Imperative-do/">Imperative <code>do</code></a></span></div><table><tr class="numbered"><td class="num">7.5.1.</td><td><a href="#return-returns"><code>return</code> Returns</a></td></tr><tr class="numbered"><td class="num">7.5.2.</td><td><a href="#for-loops"><code>for</code> Loops</a></td></tr><tr class="numbered"><td class="num">7.5.3.</td><td><a href="#let-mut"><code>let mut</code></a></td></tr><tr class="numbered"><td class="num">7.5.4.</td><td><a href="#while-and-repeat"><code>while</code> and <code>repeat</code></a></td></tr><tr class="numbered"><td class="num">7.5.5.</td><td><a href="#what-the-compiler-does-with-it">What the Compiler Does with It</a></td></tr><tr class="numbered"><td class="num">7.5.6.</td><td><a href="#where-mutation-stops">Where Mutation Stops</a></td></tr><tr class="numbered"><td class="num">7.5.7.</td><td><a href="#proofs-still-go-through">Proofs Still Go Through</a></td></tr><tr class="numbered"><td class="num">7.5.8.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/Order-Matters/" rel="prev" title="7.4. Order Matters"><span class="arrow">←</span><span class="where">7.4. Order Matters</span></a><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/Real-Mutable-Cells/" rel="next" title="7.6. Real Mutable Cells"><span class="where">7.6. Real Mutable Cells</span><span class="arrow">→</span></a></nav><section><h1 id="imperative-do">7.5. Imperative <code>do</code></h1>
+<p>A Lean <code>do</code>-block can contain mutable variables, loops, <code>break</code>, <code>continue</code>, and <code>return</code> that returns. Haskell programmers will suspect an <code>ST</code> monad or an <code>IORef</code> behind this, and programmers coming from Rust or Scala will assume real assignment. It is neither. Every construct in this section is rewritten, at elaboration time, into the pure monadic code of the first half of the chapter, and the result is an ordinary term that the kernel checks and that you can prove things about. First the surface, then the translation.</p>
+<p>The one-armed <code>if</code> and <code>unless c do …</code> of <a href="../../Programs-IO-and-Lake/"><em>Programs, IO, and Lake</em></a> belong to the same family and work in every monad. The library has no <code>when</code> function; the one-armed <code>if</code> is what Lean has in its place.</p>
+<h2 id="return-returns">7.5.1. <code>return</code> Returns</h2>
+<p>In Haskell, <code>return</code> is another name for <code>pure</code>. In Lean, <code>pure x</code> is a value like any other and <code>return x</code> ends the enclosing <code>do</code>-block with result <code>x</code>, wherever it appears:</p>
+<code class="hl lean block"><span class="keyword token">def</span> find? (p : α → Bool) : List α → Option α
+  | [] =&gt; none
+  | x :: xs =&gt; <span class="keyword token">do</span>
+    <span class="keyword token">if</span> p x <span class="keyword token">then</span> <span class="keyword token">return</span> x
+    find? p xs</code>
+<p>As the last statement of a block the two coincide, and Lean code uses both there. The unit of exit is the <code>do</code>-block, not the function, which you can see when a block sits inside a larger expression:</p>
+<code class="hl lean block"><span class="keyword token">def</span> greet (name : String) : String :=
+  <span class="literal string token">"Hello, "</span> ++ Id.run <span class="keyword token">do</span> <span class="keyword token">return</span> name
+
+<span class="keyword token">#eval</span> greet <span class="literal string token">"David"</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">"Hello, David"</span></span></pre>
+<p><code>Id.run do …</code> is the idiom for <code>do</code>-notation in pure code: the block runs in the identity monad, and <code>Id.run</code> takes the result out.</p>
+<h2 id="for-loops">7.5.2. <code>for</code> Loops</h2>
+<p><code>for x in xs do …</code> works for any collection type with a <code>ForIn</code> instance, which includes lists, arrays, ranges, options, and the standard maps and sets. The body may <code>break</code>, <code>continue</code>, or <code>return</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> findFirst? (p : α → Bool) (xs : List α) : Option α := Id.run <span class="keyword token">do</span>
+  <span class="keyword token">for</span> x <span class="keyword token">in</span> xs <span class="keyword token">do</span>
+    <span class="keyword token">if</span> p x <span class="keyword token">then</span> <span class="keyword token">return</span> some x
+  <span class="keyword token">return</span> none</code>
+<p>Ranges are written with three dots. <code>a...b</code> includes <code>a</code> and excludes <code>b</code>, <code>a...=b</code> includes both, and <code>&lt;</code> after the lower bound excludes it:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> (<span class="literal number token">2</span>...<span class="literal number token">5</span>).toList
+<span class="keyword token">#eval</span> (<span class="literal number token">2</span>...=<span class="literal number token">5</span>).toList
+<span class="keyword token">#eval</span> ('a'...='e').toList</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">[2, 3, 4]
+[2, 3, 4, 5]
+['a', 'b', 'c', 'd', 'e']</span></span></pre>
+<p>These ranges work for any type with the needed instances, <code>Int</code> and <code>Fin n</code> among them, and a range whose lower bound exceeds its upper bound is empty. The older bracket form <code>[a:b]</code> and <code>[a:b:step]</code>, for <code>Nat</code> only, is common in existing code, and <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a> uses it. Lean 4.36 accepts it in a <code>for</code> loop without a deprecation warning, but its type is now named <code>Std.Legacy.Range</code> and it has no <code>toList</code>.</p>
+<p>Several collections can be traversed in step by separating the clauses with commas. The loop ends when the shortest runs out:</p>
+<code class="hl lean block"><span class="keyword token">def</span> dot (xs : List Nat) (ys : Array Nat) : Nat := Id.run <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> sum := <span class="literal number token">0</span>
+  <span class="keyword token">for</span> x <span class="keyword token">in</span> xs, y <span class="keyword token">in</span> ys <span class="keyword token">do</span>
+    sum := sum + x * y
+  <span class="keyword token">return</span> sum
+
+<span class="keyword token">#eval</span> dot [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>] #[<span class="literal number token">10</span>, <span class="literal number token">20</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">50</span></span></pre>
+<p>The form <code>for h : x in xs</code> also binds evidence that <code>x</code> came from <code>xs</code>. With a range over indices, that is the fact array indexing needs (see <a href="../../Propositions-Proofs-and-Indexing/"><em>Propositions, Proofs, and Indexing</em></a>), so <code>xs[i]</code> below is checked at compile time and has no bounds check at run time:</p>
+<code class="hl lean block"><span class="keyword token">def</span> printArray [ToString α] (xs : Array α) : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">for</span> h : i <span class="keyword token">in</span> <span class="literal number token">0</span>...xs.size <span class="keyword token">do</span>
+    IO.println <span class="literal string token">s!"{i}: {xs[i]}"</span>
+
+<span class="keyword token">#eval</span> printArray #[<span class="literal string token">"fir"</span>, <span class="literal string token">"spruce"</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">0: fir
+1: spruce</span></span></pre>
+<p>Here <code>h : i ∈ 0...xs.size</code>, and the tactic that discharges index obligations knows how to turn that into <code>i &lt; xs.size</code>. The bracket form binds evidence in the same way.</p>
+<h2 id="let-mut">7.5.3. <code>let mut</code></h2>
+<p><code>let mut</code> declares a variable that later statements may reassign with <code>:=</code>, or with <code>←</code> when the new value comes from an action. Patterns work on both sides.</p>
+<code class="hl lean block"><span class="keyword token">def</span> fib (n : Nat) : Nat := Id.run <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> (a, b) := (<span class="literal number token">0</span>, <span class="literal number token">1</span>)
+  <span class="keyword token">for</span> _ <span class="keyword token">in</span> <span class="literal number token">0</span>...n <span class="keyword token">do</span>
+    (a, b) := (b, a + b)
+  <span class="keyword token">return</span> a
+
+<span class="keyword token">def</span> evenSquares (limit : Nat) : Array Nat := Id.run <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> out := #[]
+  <span class="keyword token">for</span> i <span class="keyword token">in</span> <span class="literal number token">0</span>...=limit <span class="keyword token">do</span>
+    <span class="keyword token">if</span> i * i &gt; limit <span class="keyword token">then</span> <span class="keyword token">break</span>
+    <span class="keyword token">unless</span> i % <span class="literal number token">2</span> == <span class="literal number token">0</span> <span class="keyword token">do</span> <span class="keyword token">continue</span>
+    out := out.push (i * i)
+  <span class="keyword token">return</span> out
+
+<span class="keyword token">#eval</span> fib <span class="literal number token">10</span>
+<span class="keyword token">#eval</span> evenSquares <span class="literal number token">50</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">55
+#[0, 4, 16, 36]</span></span></pre>
+<p>Assignment targets are variables and patterns of variables, nothing else. Lean 4.36 has no <code>p.x := 5</code>, no <code>arr[i] := v</code>, and no <code>x += 1</code>. The first is rejected with the “cannot be mutated” error shown below, because <code>p.x</code> is read as a new variable name; the second is rejected as an invalid pattern; the third does not parse. Write <code>p := { p with x := 5 }</code>, <code>arr := arr.set! i v</code>, and <code>x := x + 1</code>. The line <code>out := out.push (i * i)</code> looks as if it copies an array per iteration. It does not: <code>out</code> is the only reference to the array, so <code>push</code> updates it in place, by the reference-counting rule that <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a> explains.</p>
+<h2 id="while-and-repeat">7.5.4. <code>while</code> and <code>repeat</code></h2>
+<p><code>while c do …</code> and the unconditional <code>repeat …</code> complete the set:</p>
+<code class="hl lean block"><span class="keyword token">def</span> collatzSteps (n : Nat) : Nat := Id.run <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> n := n
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> steps := <span class="literal number token">0</span>
+  <span class="keyword token">while</span> n != <span class="literal number token">1</span> <span class="keyword token">do</span>
+    n := <span class="keyword token">if</span> n % <span class="literal number token">2</span> == <span class="literal number token">0</span> <span class="keyword token">then</span> n / <span class="literal number token">2</span> <span class="keyword token">else</span> <span class="literal number token">3</span> * n + <span class="literal number token">1</span>
+    steps := steps + <span class="literal number token">1</span>
+  <span class="keyword token">return</span> steps
+
+<span class="keyword token">#eval</span> collatzSteps <span class="literal number token">27</span>
+
+<span class="keyword token">def</span> drain (stream : IO.FS.Stream) : IO Nat := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> bytes := <span class="literal number token">0</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> buf ← stream.read <span class="literal number token">1024</span>
+  <span class="keyword token">while</span> !buf.isEmpty <span class="keyword token">do</span>
+    bytes := bytes + buf.size
+    buf ← stream.read <span class="literal number token">1024</span>
+  <span class="keyword token">return</span> bytes</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">111</span></span></pre>
+<p>Nobody knows whether <code>collatzSteps</code> terminates on every input, and yet the definition is accepted without <code>partial</code>. The recursion is not in your function. <code>while</code> is <code>repeat</code> with a guarded <code>break</code>, and <code>repeat</code> is a <code>for</code> over a one-element type, <code>Lean.Loop</code>. Its <code>ForIn</code> instance calls a library function, <code>repeatM</code>, whose iteration is a <code>partial def</code>. Since <code>partial</code> is not contagious (see <a href="../../Programs-IO-and-Lake/"><em>Programs, IO, and Lake</em></a>), your definition stays an ordinary, non-recursive one. The cost comes due in proofs, in <em>Proofs Still Go Through</em> below.</p>
+<h2 id="what-the-compiler-does-with-it">7.5.5. What the Compiler Does with It</h2>
+<p>Here is a loop with one mutable variable, and what Lean made of it:</p>
+<code class="hl lean block"><span class="keyword token">def</span> sumList (xs : List Nat) : Nat := Id.run <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> total := <span class="literal number token">0</span>
+  <span class="keyword token">for</span> x <span class="keyword token">in</span> xs <span class="keyword token">do</span>
+    total := total + x
+  <span class="keyword token">return</span> total
+
+<span class="keyword token">#print</span> sumList</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">def sumList : List Nat → Nat :=
+fun xs =&gt;
+  (have total := 0;
+    do
+    let __s ←
+      forIn xs total fun x __s =&gt;
+          have total := __s;
+          have total := total + x;
+          pure (ForInStep.yield total)
+    have total : Nat := __s
+    pure total).run</span></span></pre>
+<p>No assignment is left. The loop became a call to <code>forIn</code>, the method of the <code>ForIn</code> class:</p>
+<code class="hl lean block"><span class="keyword token">class</span> ForIn (m : Type u₁ → Type u₂) (ρ : Type u) (α : outParam (Type v)) <span class="keyword token">where</span>
+  forIn {β} : ρ → β → (α → β → m (ForInStep β)) → m β
+
+<span class="keyword token">inductive</span> ForInStep (α : Type u) <span class="keyword token">where</span>
+  | <span class="keyword token">done</span>  : α → ForInStep α
+  | yield : α → ForInStep α</code>
+<p><code>forIn</code> is a monadic left fold with an exit. The accumulator <code>β</code> holds the mutable variables that the body assigns (a tuple when there are several). The body receives an element and the current accumulator, and answers <code>yield</code> with the new accumulator to go on, or <code>done</code> to stop: <code>continue</code> is an early <code>yield</code>, <code>break</code> is <code>done</code>. Each <code>total := …</code> turned into a shadowing <code>have</code>, and after the loop <code>total</code> is rebound to the fold’s result. Written by hand:</p>
+<code class="hl lean block"><span class="keyword token">def</span> sumList' (xs : List Nat) : Nat :=
+  Id.run (forIn xs <span class="literal number token">0</span> <span class="keyword token">fun</span> x total =&gt; pure (ForInStep.yield (total + x)))</code>
+<p>An early <code>return</code> inside a loop adds a slot to the accumulator. The <code>#print</code> of <code>findFirst?</code> shows <code>forIn xs (none, ())</code> with a body that answers <code>ForInStep.done (some (some x), ())</code> when it hits the <code>return</code>, and a <code>match</code> after the loop that returns the stored value if there is one and otherwise carries on.</p>
+<p>The design is easiest to remember in terms of this chapter’s transformers, which is how its authors present it (Sebastian Ullrich and Leonardo de Moura, “‘<code>do</code>’ Unchained: Embracing Local Imperativity in a Purely Functional Language”, ICFP 2022). A block with <code>let mut x : σ</code> runs in <code>StateT σ m</code>, where <code>m</code> is the block’s own monad: assignment is <code>set</code>, reading is <code>get</code>. A block with <code>return</code> runs in <code>ExceptT α m</code>, with <code>return</code> as <code>throw</code> and a handler around the block that turns the thrown value into the result. <code>break</code> and <code>continue</code> are two more exception layers around the loop and around its body. The existing actions of <code>m</code> are lifted into the temporary stack by the automatic lifting you have already seen. Here are both loops in that style:</p>
+<code class="hl lean block"><span class="keyword token">def</span> sumListT (xs : List Nat) : Nat :=
+  <span class="keyword token">let</span> loop : StateT Nat Id Unit := xs.forM <span class="keyword token">fun</span> x =&gt; modify (· + x)
+  (Id.run (loop.run <span class="literal number token">0</span>)).<span class="literal number token">2</span>
+
+<span class="keyword token">def</span> findFirstT? (p : α → Bool) (xs : List α) : Option α :=
+  <span class="keyword token">let</span> loop : ExceptT (Option α) Id Unit :=
+    xs.forM <span class="keyword token">fun</span> x =&gt; <span class="keyword token">if</span> p x <span class="keyword token">then</span> throw (some x) <span class="keyword token">else</span> pure ()
+  <span class="keyword token">match</span> Id.run loop.run <span class="keyword token">with</span>
+  | .error result =&gt; result
+  | .ok () =&gt; none</code>
+<p>The elaborator emits the fused, tuple-passing form because it is cheaper, but the transformer reading predicts its behavior. The library makes the reading literal in one place: <code>ForM.forIn</code> builds a <code>forIn</code> for any type whose <code>ForM</code> instance is generic in the monad, by running <code>forM</code> in <code>StateT β (ExceptT β m)</code>. One prediction deserves a test. The state layer for a mutable variable sits on top of the block’s monad, as <code>StateT</code> sits on top of <code>ExceptT</code> in <code>M1</code>, so an assignment made inside a <code>try</code> body is rolled back if the body throws:</p>
+<code class="hl lean block"><span class="keyword token">def</span> rolledBack : Except String Nat := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> x := <span class="literal number token">0</span>
+  <span class="keyword token">try</span>
+    x := <span class="literal number token">1</span>
+    throw <span class="literal string token">"oops"</span>
+  <span class="keyword token">catch</span> _ =&gt; pure ()
+  <span class="keyword token">return</span> x
+
+<span class="keyword token">#eval</span> rolledBack</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Except.ok 0</span></span></pre>
+<p>A Java or Python programmer would expect <code>1</code>. The same block in <code>IO</code>, throwing an <code>IO.Error</code>, also returns <code>0</code>. For a value that must survive the <code>throw</code>, use a state layer underneath the exceptions, or a reference (see <em>Real Mutable Cells</em> below).</p>
+<h2 id="where-mutation-stops">7.5.6. Where Mutation Stops</h2>
+<p>Since a mutable variable is a value threaded through one block, it cannot be assigned from anywhere the threading does not reach. A function passed to <code>forM</code> is such a place:</p>
+<code class="hl lean block"><span class="keyword token">def</span> sumBad (xs : List Nat) : Nat := Id.run <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> total := <span class="literal number token">0</span>
+  xs.forM <span class="keyword token">fun</span> x =&gt; <span class="keyword token">do</span>
+    total := total + x
+  <span class="keyword token">return</span> total</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Variable `total` cannot be mutated. Only variables declared using `let mut` can be mutated.
+      If you did not intend to mutate but define `total`, consider using `let total` instead</span></span></pre>
+<p>The inner <code>do</code> is a new block in a new scope: the body of a <code>fun</code> that <code>forM</code> will call, with no way to hand a new <code>total</code> back. The same goes for a <code>do</code> under a local <code>let f := …</code> or <code>let rec</code>, or passed as an argument to any function. The rule: a nested <code>do</code> belongs to the enclosing block when it is in statement position there, as the arm of an <code>if</code> or <code>match</code>, the body of <code>for</code>, <code>while</code> or <code>unless</code>, or the right-hand side of <code>let y ← do …</code>. Under a <code>fun</code> or as a function argument it stands alone, and both <code>return</code> and assignment stop at its edge.</p>
+<p>Reading a mutable variable from a closure is allowed, and it shows what “mutable” means here:</p>
+<code class="hl lean block"><span class="keyword token">def</span> snapshot : List Nat := Id.run <span class="keyword token">do</span>
+  <span class="keyword token">let</span> <span class="keyword token">mut</span> x := <span class="literal number token">1</span>
+  <span class="keyword token">let</span> f := <span class="keyword token">fun</span> y =&gt; x + y
+  x := <span class="literal number token">100</span>
+  <span class="keyword token">return</span> [f <span class="literal number token">1</span>, x]
+
+<span class="keyword token">#eval</span> snapshot</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">[2, 100]</span></span></pre>
+<p>The closure captured the value <code>1</code>, because at that point <code>x</code> <em>is</em> <code>1</code>; the later assignment introduces a new binding that shadows the old one. In Rust the corresponding program does not compile (the closure borrows <code>x</code>, then <code>x</code> is assigned), and in Scala or JavaScript <code>f 1</code> would be <code>101</code>. Lean’s <code>let mut</code> looks like Rust’s and means something else: there is no memory cell, no aliasing, and nothing for a borrow checker to check.</p>
+<h2 id="proofs-still-go-through">7.5.7. Proofs Still Go Through</h2>
+<p>Because <code>sumList</code> is a fold in disguise, the usual tools apply to it. The library’s simp lemmas about <code>forIn</code> on lists rewrite the loop to <code>List.foldl</code> (tactics are the subject of <a href="../../Tactics-Induction-and-Proofs/"><em>Tactics, Induction, and Proofs</em></a>):</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> sumList_eq (xs : List Nat) : sumList xs = xs.foldl (· + ·) <span class="literal number token">0</span> := <span class="keyword token">by</span>
+  <span class="keyword token">simp</span> [sumList]
+
+<span class="keyword token">example</span> : sumList [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>] = <span class="literal number token">6</span> := rfl</code>
+<p>That is the practical argument for the whole design. You can transcribe an algorithm from a textbook, with its indices and accumulators, and what you get is a pure function with an equational theory, not a program you must model before you can reason about it.</p>
+<p>Unbounded loops are harder. The <code>partial def</code> behind <code>while</code> and <code>repeat</code> is an opaque constant to the kernel, so even a closed instance does not compute inside a proof:</p>
+<code class="hl lean block"><span class="keyword token">example</span> : collatzSteps <span class="literal number token">1</span> = <span class="literal number token">0</span> := <span class="keyword token">by</span> <span class="keyword token">decide</span></code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Tactic `decide` failed to reduce
+  @decide (collatzSteps 1 = 0) (instDecidableEqNat (collatzSteps 1) 0)
+to `true` or `false`.
+…</span></span></pre>
+<p>Lean 4.36 does not leave the loop wholly opaque. <code>repeatM</code> is defined so that the library can prove its one-step unfolding equation for every monad with a <code>Lean.Order.MonadTail</code> instance, which covers <code>Id</code>, <code>Option</code>, <code>Except</code>, <code>IO</code>, and the transformers of this chapter over them. Rewriting with that equation peels off one iteration:</p>
+<code class="hl lean block"><span class="keyword token">example</span> : collatzSteps <span class="literal number token">1</span> = <span class="literal number token">0</span> := <span class="keyword token">by</span>
+  <span class="keyword token">unfold</span> collatzSteps
+  <span class="keyword token">simp</span> only [forIn]
+  <span class="keyword token">rw</span> [Lean.Loop.forIn_eq_of_monadTail]
+  <span class="keyword token">simp</span></code>
+<p>The lemma lives in a module under <code>Init.Internal</code>, so expect it to change, and a proof about all inputs still needs an induction that the loop does not supply.</p>
+<p>Range loops sit in between. They are total and the library has lemmas about them (<code>simp</code> turns a loop over <code>[0:n]</code> into a fold over <code>List.range' 0 n</code>), but a closed instance, such as a sum over <code>0...4</code>, is not proved by <code>rfl</code> or <code>decide</code> in either range syntax. If you intend to prove something about a loop, write it as a <code>for</code> over a list or an array, or as a recursive function with a termination argument (see <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>).</p>
+<p>For comparison: Haskell reaches for <code>forM_</code> with <code>State</code>, or <code>ST</code> with <code>STRef</code>s, and writes each <code>modify</code> or <code>modifySTRef</code> out; Scala permits a local <code>var</code> and trusts you to keep it local; Rust has real mutation, policed by ownership. Lean gives you the syntax of the last two with the semantics of the first.</p>
+<h2 id="exercises">7.5.8. Exercises</h2>
+<ol type="1">
+<li>Rewrite <code>dirTree</code> in <code>doug</code> with a <code>for</code> loop in place of <code>forM</code>. Does the loop need a lift?</li>
+<li>Write <code>def countWhere (p : α → Bool) (xs : Array α) : Nat</code> with <code>let mut</code> and <code>for</code>, then prove <code>countWhere p #[] = 0</code> by <code>rfl</code>.</li>
+<li>Translate <code>evenSquares</code> by hand into a single call of <code>forIn</code> with explicit <code>ForInStep.yield</code> and <code>ForInStep.done</code>. Compare with <code>#print evenSquares</code>.</li>
+<li>Give this type a <code>ForIn</code> instance that yields <code>num - 1</code> down to <code>0</code>, and use it in a <code>for</code> loop with <code>break</code>: <code>structure AllLessThan where num : Nat</code>.</li>
+<li>Predict the result of this block in <code>M1</code> and in <code>M2</code> from <em>Order Matters</em>, then check: <code>do try (do modify fun st =&gt; { st with vowels := 100 }; throw (.notALetter 'x')) catch _ =&gt; pure ()</code>.</li>
+</ol>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/Order-Matters/" rel="prev" title="7.4. Order Matters"><span class="arrow">←</span><span class="where">7.4. Order Matters</span></a><a class="local-button active" href="../../Monad-Transformers-and-Imperative-do/Real-Mutable-Cells/" rel="next" title="7.6. Real Mutable Cells"><span class="where">7.6. Real Mutable Cells</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

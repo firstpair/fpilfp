@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The universe design pattern</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent" checked="checked"/></label><span class="number">8.</span> <span><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></span></div><table><tr class="numbered"><td class="num">8.1.</td><td><a href="../../Programming-with-Dependent-Types/Types-that-depend-on-values/">Types that depend on values</a></td></tr><tr class="numbered"><td class="num">8.2.</td><td><a href="../../Programming-with-Dependent-Types/Indexed-families/">Indexed families</a></td></tr><tr class="numbered"><td class="num">8.3.</td><td><a href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/">Parameters, indices, and universe levels</a></td></tr><tr class="current numbered"><td class="num">8.4.</td><td><a href="../../Programming-with-Dependent-Types/The-universe-design-pattern/">The universe design pattern</a></td></tr><tr class="numbered"><td class="num">8.5.</td><td><a href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/">Worked example: typed queries</a></td></tr><tr class="numbered"><td class="num">8.6.</td><td><a href="../../Programming-with-Dependent-Types/Pitfalls-what-the-type-checker-can-see/">Pitfalls: what the type checker can see</a></td></tr><tr class="numbered"><td class="num">8.7.</td><td><a href="../../Programming-with-Dependent-Types/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent-4" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent-4" checked="checked"/></label><span class="number">8.4.</span> <span class="current"><a href="../../Programming-with-Dependent-Types/The-universe-design-pattern/">The universe design pattern</a></span></div><table><tr class="numbered"><td class="num">8.4.1.</td><td><a href="#universes-and-type-classes">Universes and type classes</a></td></tr><tr class="numbered"><td class="num">8.4.2.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/" rel="prev" title="8.3. Parameters, indices, and universe levels"><span class="arrow">←</span><span class="where">8.3. Parameters, indices, and universe levels</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/" rel="next" title="8.5. Worked example: typed queries"><span class="where">8.5. Worked example: typed queries</span><span class="arrow">→</span></a></nav><section><h1 id="the-universe-design-pattern">8.4. The universe design pattern</h1>
+<p>You cannot pattern match on a type. <code>Type</code> is open-ended, and a function <code>Type → String</code> has no cases to distinguish; this is what makes parametric polymorphism parametric. When a program needs to behave differently at different types, the usual tool is a type class. Dependent types supply a second tool, with different trade-offs: define a data type whose values <em>stand for</em> the types you care about, and a function that turns each value into the type it stands for.</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> NatOrBool <span class="keyword token">where</span>
+  | nat | bool
+
+<span class="keyword token">abbrev</span> NatOrBool.asType : NatOrBool → Type
+  | .nat =&gt; Nat
+  | .bool =&gt; Bool
+
+<span class="keyword token">def</span> decode (t : NatOrBool) (input : String) : Option t.asType :=
+  <span class="keyword token">match</span> t <span class="keyword token">with</span>
+  | .nat =&gt; input.toNat?
+  | .bool =&gt;
+    <span class="keyword token">match</span> input <span class="keyword token">with</span>
+    | <span class="literal string token">"true"</span> =&gt; some true
+    | <span class="literal string token">"false"</span> =&gt; some false
+    | _ =&gt; none
+
+<span class="keyword token">#eval</span> decode .nat <span class="literal string token">"42"</span>
+<span class="keyword token">#eval</span> decode .bool <span class="literal string token">"42"</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">some 42
+none</span></span></pre>
+<p>The values of <code>NatOrBool</code> are called <em>codes</em>, the function <code>asType</code> decodes them, and the pair is called a <em>universe</em> (in the literature, a universe à la Tarski, to distinguish it from built-in universes like <code>Type</code>). <code>decode</code> takes a code as a run-time argument, matches on it, and in each arm the result type <code>Option t.asType</code> has been refined to <code>Option Nat</code> or <code>Option Bool</code>. Its return type is chosen by a value that could have been read from a file.</p>
+<p>Codes are data, so they can be recursive, and functions over them can recurse over the structure of a type. Here is a universe of finite types, closed under pairs and functions:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Finite <span class="keyword token">where</span>
+  | unit : Finite
+  | bool : Finite
+  | pair : Finite → Finite → Finite
+  | arr : Finite → Finite → Finite
+
+<span class="keyword token">abbrev</span> Finite.asType : Finite → Type
+  | .unit =&gt; Unit
+  | .bool =&gt; Bool
+  | .pair t1 t2 =&gt; asType t1 × asType t2
+  | .arr dom cod =&gt; asType dom → asType cod</code>
+<p><code>Finite.asType (.arr .bool .bool)</code> is Lean’s real function type <code>Bool → Bool</code>, not a stand-in for it. Every type in this universe has finitely many values, which makes an operation possible that no type class could offer for functions in general: listing all of them, and from that, deciding equality of functions by trying every argument.</p>
+<code class="hl lean block"><span class="keyword token">def</span> pairs (xs : List α) (ys : List β) : List (α × β) :=
+  xs.flatMap <span class="keyword token">fun</span> x =&gt; ys.map (x, ·)
+
+<span class="keyword token">mutual</span>
+  <span class="keyword token">def</span> Finite.enumerate (t : Finite) : List t.asType :=
+    <span class="keyword token">match</span> t <span class="keyword token">with</span>
+    | .unit =&gt; [()]
+    | .bool =&gt; [true, false]
+    | .pair t1 t2 =&gt; pairs t1.enumerate t2.enumerate
+    | .arr dom cod =&gt; dom.functions cod.enumerate
+
+  <span class="keyword token">def</span> Finite.functions (t : Finite) (results : List α) : List (t.asType → α) :=
+    <span class="keyword token">match</span> t <span class="keyword token">with</span>
+    | .unit =&gt; results.map <span class="keyword token">fun</span> r =&gt; <span class="keyword token">fun</span> () =&gt; r
+    | .bool =&gt; (pairs results results).map <span class="keyword token">fun</span> (r1, r2) =&gt; <span class="keyword token">fun</span>
+        | true =&gt; r1
+        | false =&gt; r2
+    | .pair t1 t2 =&gt;
+      (t1.functions (t2.functions results)).map <span class="keyword token">fun</span> f =&gt; <span class="keyword token">fun</span> (x, y) =&gt; f x y
+    | .arr t1 t2 =&gt;
+      <span class="keyword token">let</span> base := results.map <span class="keyword token">fun</span> r =&gt; <span class="keyword token">fun</span> _ =&gt; r
+      t1.enumerate.foldr
+        (<span class="keyword token">fun</span> arg rest =&gt; (t2.functions rest).map <span class="keyword token">fun</span> more =&gt; <span class="keyword token">fun</span> f =&gt; more (f arg) f)
+        base
+<span class="keyword token">end</span>
+
+<span class="keyword token">def</span> Finite.beq (t : Finite) (x y : t.asType) : Bool :=
+  <span class="keyword token">match</span> t <span class="keyword token">with</span>
+  | .unit =&gt; true
+  | .bool =&gt; x == y
+  | .pair t1 t2 =&gt; beq t1 x.fst y.fst &amp;&amp; beq t2 x.snd y.snd
+  | .arr dom cod =&gt; dom.enumerate.all <span class="keyword token">fun</span> arg =&gt; beq cod (x arg) (y arg)</code>
+<p><code>enumerate t</code> lists the values of the type coded by <code>t</code>, and <code>functions t results</code> lists every function from that type into a given list of results; they call each other, hence the <code>mutual</code> block, and both are structurally recursive on the code. The <code>arr</code> arm builds each higher-order function as a decision procedure that applies its argument <code>f</code> to each possible <code>arg</code> in turn and continues according to what comes back. The part to study is <code>Finite.beq</code>. In the <code>.bool</code> arm <code>x</code> and <code>y</code> are <code>Bool</code>s and <code>==</code> is found by instance search. In the <code>.arr</code> arm they are functions, and applying them type-checks because <code>t.asType</code> has reduced to a function type.</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> Finite.beq (.arr .bool .bool) id (not ∘ not)
+<span class="keyword token">#eval</span> Finite.beq (.arr .bool .bool) (<span class="keyword token">fun</span> _ =&gt; true) not
+<span class="keyword token">#eval</span> (Finite.arr (.arr (.pair .bool .bool) .bool) .bool).enumerate.length</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">true
+false
+65536</span></span></pre>
+<p>The match on the code is necessary. Asking instance search to do the job without it fails:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Finite.beq (t : Finite) (x y : t.asType) : Bool := x == y</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">failed to synthesize instance of type class
+  BEq t.asType</span></span></pre>
+<p><code>t.asType</code> is stuck on the variable <code>t</code>, and instance search does not enumerate the constructors of <code>Finite</code> to see whether each would work. There could be infinitely many shapes, as there are here.</p>
+<h2 id="universes-and-type-classes">8.4.1. Universes and type classes</h2>
+<p>A type class is open: anyone can add an instance for a new type later, and dispatch happens by instance search at compile time. A universe is closed: the set of types is fixed by the inductive declaration, and dispatch is a <code>match</code> on a code that you pass explicitly. The code plays the part that the instance dictionary plays for a class, with the difference that you can inspect it.</p>
+<p>Reach for a universe when the set of types is fixed by something outside your program, such as a wire format or a database; when an operation makes sense only for that set, like <code>enumerate</code>; or when the choice of type is made at run time. Lean’s exhaustiveness check then guarantees that every function over the universe handles every type in it, where a missing instance would surface only at some caller. In all other situations a type class is less work for you and for your users.</p>
+<p>An instance declared as <code>instance {t : Finite} : BEq t.asType</code> is accepted and then does not fire where you want it: faced with <code>BEq (Bool → Bool)</code>, instance search would have to guess a <code>t</code> whose <code>asType</code> reduces to that, and it does not invert functions. Pass the code.</p>
+<h2 id="exercises">8.4.2. Exercises</h2>
+<ul>
+<li>Write <code>Finite.show : (t : Finite) → t.asType → String</code>. Print a function as its table of argument–result pairs, using <code>enumerate</code>.</li>
+<li>Add <code>Option</code> to <code>Finite</code>, and extend <code>asType</code>, <code>enumerate</code>, <code>functions</code> and <code>beq</code>. Lean’s missing-case errors will list what is left to do.</li>
+<li>Define a universe <code>Fmt</code> of <code>printf</code>-style formats, with constructors <code>done</code>, <code>int rest</code>, <code>str rest</code> and <code>lit text rest</code>, and a function <code>Fmt.Args : Fmt → Type</code> that computes the type of the matching formatting function, so that <code>sprintf : (f : Fmt) → f.Args</code> takes exactly the arguments the format calls for. (You will want a helper with an accumulator.)</li>
+</ul>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/" rel="prev" title="8.3. Parameters, indices, and universe levels"><span class="arrow">←</span><span class="where">8.3. Parameters, indices, and universe levels</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/" rel="next" title="8.5. Worked example: typed queries"><span class="where">8.5. Worked example: typed queries</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

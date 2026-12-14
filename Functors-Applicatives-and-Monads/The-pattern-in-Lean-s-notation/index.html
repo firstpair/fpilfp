@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The pattern, in Lean’s notation</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads" checked="checked"/></label><span class="number">6.</span> <span><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></span></div><table><tr class="current numbered"><td class="num">6.1.</td><td><a href="../../Functors-Applicatives-and-Monads/The-pattern-in-Lean-s-notation/">The pattern, in Lean’s notation</a></td></tr><tr class="numbered"><td class="num">6.2.</td><td><a href="../../Functors-Applicatives-and-Monads/How-do-translates/">How <code>do</code> translates</a></td></tr><tr class="numbered"><td class="num">6.3.</td><td><a href="../../Functors-Applicatives-and-Monads/One-evaluator-many-effects/">One evaluator, many effects</a></td></tr><tr class="numbered"><td class="num">6.4.</td><td><a href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/"><code>IO</code> is one of these</a></td></tr><tr class="numbered"><td class="num">6.5.</td><td><a href="../../Functors-Applicatives-and-Monads/Structures-that-extend-structures/">Structures that extend structures</a></td></tr><tr class="numbered"><td class="num">6.6.</td><td><a href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/">The hierarchy as it is</a></td></tr><tr class="numbered"><td class="num">6.7.</td><td><a href="../../Functors-Applicatives-and-Monads/An-applicative-that-is-not-a-monad/">An applicative that is not a monad</a></td></tr><tr class="numbered"><td class="num">6.8.</td><td><a href="../../Functors-Applicatives-and-Monads/Alternative-and/"><code>Alternative</code> and <code>&lt;|&gt;</code></a></td></tr><tr class="numbered"><td class="num">6.9.</td><td><a href="../../Functors-Applicatives-and-Monads/Universes/">Universes</a></td></tr><tr class="numbered"><td class="num">6.10.</td><td><a href="../../Functors-Applicatives-and-Monads/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads-1" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads-1" checked="checked"/></label><span class="number">6.1.</span> <span class="current"><a href="../../Functors-Applicatives-and-Monads/The-pattern-in-Lean-s-notation/">The pattern, in Lean’s notation</a></span></div><table><tr class="numbered"><td class="num">6.1.1.</td><td><a href="#names">Names</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/" rel="prev" title="6. Functors, Applicatives, and Monads"><span class="arrow">←</span><span class="where">6. Functors, Applicatives, and Monads</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/How-do-translates/" rel="next" title="6.2. How do translates"><span class="where">6.2. How <code>do</code> translates</span><span class="arrow">→</span></a></nav><section><h1 id="the-pattern-in-leans-notation">6.1. The pattern, in Lean’s notation</h1>
+<p>Four small programs, each with a different thing going on besides the value being computed.</p>
+<p><strong>Failure.</strong> Indexing a list with <code>xs[i]?</code> returns an <code>Option</code>. Getting two elements means checking twice, and the check can be factored into a function that takes the rest of the program as an argument:</p>
+<code class="hl lean block"><span class="keyword token">def</span> andThenO (x : Option α) (f : α → Option β) : Option β :=
+  <span class="keyword token">match</span> x <span class="keyword token">with</span>
+  | none =&gt; none
+  | some a =&gt; f a
+
+<span class="keyword token">def</span> firstThird (xs : List α) : Option (α × α) :=
+  andThenO xs[<span class="literal number token">0</span>]? <span class="keyword token">fun</span> a =&gt;
+  andThenO xs[<span class="literal number token">2</span>]? <span class="keyword token">fun</span> c =&gt;
+  some (a, c)
+
+<span class="keyword token">#eval</span> firstThird [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>]
+<span class="keyword token">#eval</span> firstThird [<span class="literal number token">1</span>, <span class="literal number token">2</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">some (1, 3)
+none</span></span></pre>
+<p>A <code>fun</code> extends as far to the right as it can, so the chain needs no parentheses and reads top to bottom. This is <code>Option::and_then</code> in Rust and <code>Option.bind</code> in OCaml.</p>
+<p><strong>Failure with a reason.</strong> <code>Except ε α</code> is Lean’s <code>Either</code>/<code>Result</code>, with constructors <code>Except.error</code> and <code>Except.ok</code>. The same function, with the error passed along:</p>
+<code class="hl lean block"><span class="keyword token">def</span> andThenE (x : Except ε α) (f : α → Except ε β) : Except ε β :=
+  <span class="keyword token">match</span> x <span class="keyword token">with</span>
+  | .error e =&gt; .error e
+  | .ok a =&gt; f a
+
+<span class="keyword token">def</span> at? (xs : List α) (i : Nat) : Except String α :=
+  <span class="keyword token">match</span> xs[i]? <span class="keyword token">with</span>
+  | none =&gt; .error <span class="literal string token">s!"index {i} out of range (length {xs.length})"</span>
+  | some a =&gt; .ok a
+
+<span class="keyword token">def</span> firstThirdE (xs : List α) : Except String (α × α) :=
+  andThenE (at? xs <span class="literal number token">0</span>) <span class="keyword token">fun</span> a =&gt;
+  andThenE (at? xs <span class="literal number token">2</span>) <span class="keyword token">fun</span> c =&gt;
+  .ok (a, c)
+
+<span class="keyword token">#eval</span> firstThirdE [<span class="literal number token">1</span>, <span class="literal number token">2</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Except.error "index 2 out of range (length 2)"</span></span></pre>
+<p><strong>Logging.</strong> A value paired with a list of things noted along the way. Here sequencing never stops early; it concatenates the logs.</p>
+<code class="hl lean block"><span class="keyword token">structure</span> WithLog (w : Type) (α : Type) <span class="keyword token">where</span>
+  log : List w
+  val : α
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> andThenL (x : WithLog w α) (f : α → WithLog w β) : WithLog w β :=
+  <span class="keyword token">let</span> y := f x.val
+  { log := x.log ++ y.log, val := y.val }
+
+<span class="keyword token">def</span> save (entry : w) : WithLog w Unit := { log := [entry], val := () }
+
+<span class="keyword token">def</span> sumAndFindEvens : List Int → WithLog Int Int
+  | [] =&gt; { log := [], val := <span class="literal number token">0</span> }
+  | i :: is =&gt;
+    andThenL (<span class="keyword token">if</span> i % <span class="literal number token">2</span> == <span class="literal number token">0</span> <span class="keyword token">then</span> save i <span class="keyword token">else</span> { log := [], val := () }) <span class="keyword token">fun</span> () =&gt;
+    andThenL (sumAndFindEvens is) <span class="keyword token">fun</span> sum =&gt;
+    { log := [], val := i + sum }
+
+<span class="keyword token">#eval</span> sumAndFindEvens [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">{ log := [2, 4], val := 10 }</span></span></pre>
+<p><strong>State.</strong> A function from a state to a new state and a result. Sequencing feeds the state that comes out of the first step into the second.</p>
+<code class="hl lean block"><span class="keyword token">def</span> State (σ : Type) (α : Type) : Type := σ → σ × α
+
+<span class="keyword token">def</span> andThenS (x : State σ α) (f : α → State σ β) : State σ β :=
+  <span class="keyword token">fun</span> s =&gt;
+    <span class="keyword token">let</span> (s', a) := x s
+    f a s'
+
+<span class="keyword token">def</span> State.get : State σ σ := <span class="keyword token">fun</span> s =&gt; (s, s)
+<span class="keyword token">def</span> State.set (s : σ) : State σ Unit := <span class="keyword token">fun</span> _ =&gt; (s, ())
+
+<span class="keyword token">def</span> tick : State Nat Nat :=
+  andThenS State.get <span class="keyword token">fun</span> n =&gt;
+  andThenS (State.set (n + <span class="literal number token">1</span>)) <span class="keyword token">fun</span> () =&gt;
+  <span class="keyword token">fun</span> s =&gt; (s, n)
+
+<span class="keyword token">#eval</span> tick <span class="literal number token">5</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">(6, 5)</span></span></pre>
+<p>Lean’s library has no type called <code>State</code>; its own version is <code>StateM</code>, a special case of the transformer <code>StateT</code> from <a href="../../Monad-Transformers-and-Imperative-do/"><em>Monad Transformers and Imperative <code>do</code></em></a>, and it puts the pair the other way round, <code>σ → α × σ</code>. The hand-made one here keeps the machinery visible.</p>
+<p>The four <code>andThen</code> functions have one shape, <code>t α → (α → t β) → t β</code>, where <code>t</code> is <code>Option</code>, <code>Except ε</code>, <code>WithLog w</code> or <code>State σ</code>. Each type also has a way to wrap a plain value that does nothing else: <code>some</code>, <code>.ok</code>, an empty log, an untouched state. A type constructor with those two operations is a monad, and Lean’s class says exactly that:</p>
+<code class="hl lean block"><span class="keyword token">class</span> Monad (m : Type → Type) <span class="keyword token">where</span>
+  pure : α → m α
+  bind : m α → (α → m β) → m β</code>
+<p>This is a simplification of the real declaration, which a later section reads in full, but instances may be written as if it were the real thing. <code>Option</code> and <code>Except ε</code> have library instances. The two home-made types need theirs:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> : Monad (WithLog w) <span class="keyword token">where</span>
+  pure a := { log := [], val := a }
+  bind x f :=
+    <span class="keyword token">let</span> y := f x.val
+    { log := x.log ++ y.log, val := y.val }
+
+<span class="keyword token">instance</span> : Monad (State σ) <span class="keyword token">where</span>
+  pure a := <span class="keyword token">fun</span> s =&gt; (s, a)
+  bind x f := <span class="keyword token">fun</span> s =&gt;
+    <span class="keyword token">let</span> (s', a) := x s
+    f a s'</code>
+<p><code>Monad</code> takes an argument of type <code>Type → Type</code>, so the instance for a two-parameter type fixes the first parameter: <code>State σ</code>, <code>Except ε</code>. Lean has higher-kinded types with no ceremony; a type constructor is a function on types and is passed like any other argument. Rust has no way to write this class, and its <code>?</code> is syntax the compiler provides for <code>Option</code> and <code>Result</code>, not a library function over all monads.</p>
+<h2 id="names">6.1.1. Names</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Lean</th>
+<th>Meaning</th>
+<th>Elsewhere</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pure</code></td>
+<td>wrap a value</td>
+<td>Haskell <code>pure</code>/<code>return</code>, cats <code>pure</code></td>
+</tr>
+<tr>
+<td><code>bind x f</code>, <code>x &gt;&gt;= f</code></td>
+<td>sequence</td>
+<td>Haskell <code>&gt;&gt;=</code>, Scala <code>flatMap</code>, Rust <code>and_then</code>, OCaml <code>bind</code>/<code>let*</code></td>
+</tr>
+<tr>
+<td><code>f &lt;$&gt; x</code>, <code>Functor.map</code></td>
+<td>map</td>
+<td><code>fmap</code>, <code>map</code>, OCaml <code>let+</code></td>
+</tr>
+<tr>
+<td><code>x &lt;&amp;&gt; f</code></td>
+<td>map, arguments flipped</td>
+<td></td>
+</tr>
+<tr>
+<td><code>f &lt;*&gt; x</code>, <code>Seq.seq</code></td>
+<td>apply</td>
+<td>Haskell <code>&lt;*&gt;</code>, cats <code>ap</code></td>
+</tr>
+<tr>
+<td><code>x &lt;* y</code>, <code>x *&gt; y</code></td>
+<td>run both, keep left or right result</td>
+<td>same in Haskell</td>
+</tr>
+<tr>
+<td><code>f &gt;=&gt; g</code></td>
+<td>Kleisli composition</td>
+<td>same in Haskell</td>
+</tr>
+<tr>
+<td><code>=&lt;&lt;</code>, <code>&lt;=&lt;</code></td>
+<td>the flipped forms</td>
+<td>same in Haskell</td>
+</tr>
+</tbody>
+</table>
+<p>There is no function called <code>return</code>. The word is a keyword of <code>do</code>-notation: <code>return e</code> leaves the enclosing <code>do</code> block at once with <code>pure e</code>, and <a href="../../Monad-Transformers-and-Imperative-do/"><em>Monad Transformers and Imperative <code>do</code></em></a> covers it with the other imperative forms. As the last statement of a block it coincides with <code>pure e</code>, which is why code written by Haskell programmers in Lean looks right and works. Outside a <code>do</code> block the function you want is <code>pure</code>.</p>
+<p><code>pure</code> and <code>bind</code> live in the root namespace, exported from their classes:</p>
+<code class="hl lean block"><span class="keyword token">#check</span> @bind
+<span class="keyword token">example</span> (xs : List Nat) : Option Nat := xs[<span class="literal number token">0</span>]? &gt;&gt;= <span class="keyword token">fun</span> a =&gt; xs[a]?</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">@bind : {m : Type u_1 → Type u_2} → [self : Bind m] → {α β : Type u_1} → m α → (α → m β) → m β</span></span></pre>
+<p>Two things in that signature are unexplained so far. The class is <code>Bind</code>, not <code>Monad</code>: the hierarchy is cut into one-method pieces. And <code>m</code> has type <code>Type u_1 → Type u_2</code>, where the simplified class said <code>Type → Type</code>. Both are dealt with below, the second in the section on universes.</p>
+<p>One absence will surprise Haskell and Scala readers: <code>List</code> has no <code>Monad</code> instance in Lean’s core library, and neither does <code>Array</code>. Lists are data, and nondeterminism by list comprehension is not an idiom here. <code>Option</code>, <code>Except</code>, <code>IO</code>, <code>Id</code>, the transformers, and the elaborator’s own monads are where <code>do</code> is used.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/" rel="prev" title="6. Functors, Applicatives, and Monads"><span class="arrow">←</span><span class="where">6. Functors, Applicatives, and Monads</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/How-do-translates/" rel="next" title="6.2. How do translates"><span class="where">6.2. How <code>do</code> translates</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The hierarchy as it is</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads" checked="checked"/></label><span class="number">6.</span> <span><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></span></div><table><tr class="numbered"><td class="num">6.1.</td><td><a href="../../Functors-Applicatives-and-Monads/The-pattern-in-Lean-s-notation/">The pattern, in Lean’s notation</a></td></tr><tr class="numbered"><td class="num">6.2.</td><td><a href="../../Functors-Applicatives-and-Monads/How-do-translates/">How <code>do</code> translates</a></td></tr><tr class="numbered"><td class="num">6.3.</td><td><a href="../../Functors-Applicatives-and-Monads/One-evaluator-many-effects/">One evaluator, many effects</a></td></tr><tr class="numbered"><td class="num">6.4.</td><td><a href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/"><code>IO</code> is one of these</a></td></tr><tr class="numbered"><td class="num">6.5.</td><td><a href="../../Functors-Applicatives-and-Monads/Structures-that-extend-structures/">Structures that extend structures</a></td></tr><tr class="current numbered"><td class="num">6.6.</td><td><a href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/">The hierarchy as it is</a></td></tr><tr class="numbered"><td class="num">6.7.</td><td><a href="../../Functors-Applicatives-and-Monads/An-applicative-that-is-not-a-monad/">An applicative that is not a monad</a></td></tr><tr class="numbered"><td class="num">6.8.</td><td><a href="../../Functors-Applicatives-and-Monads/Alternative-and/"><code>Alternative</code> and <code>&lt;|&gt;</code></a></td></tr><tr class="numbered"><td class="num">6.9.</td><td><a href="../../Functors-Applicatives-and-Monads/Universes/">Universes</a></td></tr><tr class="numbered"><td class="num">6.10.</td><td><a href="../../Functors-Applicatives-and-Monads/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads-6" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads-6" checked="checked"/></label><span class="number">6.6.</span> <span class="current"><a href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/">The hierarchy as it is</a></span></div><table><tr class="numbered"><td class="num">6.6.1.</td><td><a href="#why-seq-takes-a-thunk">Why <code>seq</code> takes a thunk</a></td></tr><tr class="numbered"><td class="num">6.6.2.</td><td><a href="#laws-and-classes-that-hold-proofs">Laws, and classes that hold proofs</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/Structures-that-extend-structures/" rel="prev" title="6.5. Structures that extend structures"><span class="arrow">←</span><span class="where">6.5. Structures that extend structures</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/An-applicative-that-is-not-a-monad/" rel="next" title="6.7. An applicative that is not a monad"><span class="where">6.7. An applicative that is not a monad</span><span class="arrow">→</span></a></nav><section><h1 id="the-hierarchy-as-it-is">6.6. The hierarchy as it is</h1>
+<p>With <code>extends</code> readable, here is the family. Universe annotations are omitted for now.</p>
+<code class="hl lean block"><span class="keyword token">class</span> Functor (f : Type → Type) <span class="keyword token">where</span>
+  map : (α → β) → f α → f β
+  mapConst : α → f β → f α := Function.comp map (Function.const _)
+
+<span class="keyword token">class</span> Pure (f : Type → Type) <span class="keyword token">where</span>
+  pure : α → f α
+
+<span class="keyword token">class</span> Seq (f : Type → Type) <span class="keyword token">where</span>
+  seq : f (α → β) → (Unit → f α) → f β
+
+<span class="keyword token">class</span> SeqLeft (f : Type → Type) <span class="keyword token">where</span>
+  seqLeft : f α → (Unit → f β) → f α
+
+<span class="keyword token">class</span> SeqRight (f : Type → Type) <span class="keyword token">where</span>
+  seqRight : f α → (Unit → f β) → f β
+
+<span class="keyword token">class</span> Bind (m : Type → Type) <span class="keyword token">where</span>
+  bind : m α → (α → m β) → m β
+
+<span class="keyword token">class</span> Applicative (f : Type → Type) <span class="keyword token">extends</span> Functor f, Pure f, Seq f, SeqLeft f, SeqRight f <span class="keyword token">where</span>
+  map      := <span class="keyword token">fun</span> x y =&gt; Seq.seq (pure x) <span class="keyword token">fun</span> _ =&gt; y
+  seqLeft  := <span class="keyword token">fun</span> a b =&gt; Seq.seq (Functor.map (Function.const _) a) b
+  seqRight := <span class="keyword token">fun</span> a b =&gt; Seq.seq (Functor.map (Function.const _ id) a) b
+
+<span class="keyword token">class</span> Monad (m : Type → Type) <span class="keyword token">extends</span> Applicative m, Bind m <span class="keyword token">where</span>
+  map      f x := bind x (Function.comp pure f)
+  seq      f x := bind f <span class="keyword token">fun</span> y =&gt; Functor.map y (x ())
+  seqLeft  x y := bind x <span class="keyword token">fun</span> a =&gt; bind (y ()) (<span class="keyword token">fun</span> _ =&gt; pure a)
+  seqRight x y := bind x <span class="keyword token">fun</span> _ =&gt; y ()</code>
+<p>Each operator has a class of its own, so that notation such as <code>&gt;&gt;=</code> or <code>&lt;*&gt;</code> can be given to a type that supports that operation and nothing else. <code>Applicative</code> and <code>Monad</code> add no methods. They bundle parents and supply defaults for inherited fields, the <code>SizedCreature</code> technique.</p>
+<p>Trace what an instance must provide. <code>Monad</code> has fields <code>map</code>, <code>mapConst</code>, <code>pure</code>, <code>seq</code>, <code>seqLeft</code>, <code>seqRight</code> and <code>bind</code>. Its own defaults cover <code>map</code>, <code>seq</code>, <code>seqLeft</code> and <code>seqRight</code> in terms of <code>bind</code> and <code>pure</code>; <code>Functor</code>’s default covers <code>mapConst</code> in terms of <code>map</code>. Two remain, which is why the instances for <code>State σ</code> and <code>WithLog w</code> earlier were complete. They received <code>&lt;$&gt;</code>, <code>&lt;*&gt;</code>, <code>&lt;*</code> and <code>*&gt;</code> without asking:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> (· + ·) &lt;$&gt; some <span class="literal number token">1</span> &lt;*&gt; some <span class="literal number token">2</span>
+<span class="keyword token">#eval</span> (increment *&gt; increment &lt;* increment) <span class="literal number token">0</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">some 3
+(3, 1)</span></span></pre>
+<p>An <code>Applicative</code> instance needs <code>pure</code> and <code>seq</code>, and gets <code>map</code> as <code>pure f &lt;*&gt; x</code>. In Haskell the superclass instances must be written out separately (<code>instance Functor</code>, <code>instance Applicative</code>, then <code>instance Monad</code>). In Lean one instance declaration fills the whole record, and the parent instances <code>Applicative m</code>, <code>Functor m</code> and the rest are found by instance search through the <code>toApplicative</code>, <code>toFunctor</code> projections. You override a default when you have something faster: <code>Functor.mapConst</code> exists only for that, and <code>seqRight</code> for a state monad can skip building the discarded result.</p>
+<p>When you do define <code>Functor</code> and <code>Monad</code> separately for one type, the two <code>map</code>s can differ, as a creature’s <code>size</code> and <code>large</code> can. The compiler will not object. The laws below say they must agree.</p>
+<h2 id="why-seq-takes-a-thunk">6.6.1. Why <code>seq</code> takes a thunk</h2>
+<code class="hl lean block">seq : f (α → β) → (Unit → f α) → f β</code>
+<p>The second argument is not an <code>f α</code> but a function producing one. Lean is a strict language: arguments are evaluated before the call. With a plain <code>f α</code> argument, <code>none &lt;*&gt; expensive</code> would compute <code>expensive</code> and then discard it, and for a parser or any other short-circuiting applicative “discard” could mean seconds of work or an infinite descent. The function delays the argument until <code>seq</code> decides it is needed. Haskell gets this from laziness without a mark in the type; OCaml and Scala programmers will recognize the manual thunk (<code>unit -&gt; 'a</code>, a by-name <code>=&gt; A</code>).</p>
+<p>You do not write the thunk. The operator is a macro, and <code>f &lt;*&gt; x</code> expands to <code>Seq.seq f fun _ : Unit =&gt; x</code>. The same holds for <code>&lt;*</code>, <code>*&gt;</code>, and for <code>&lt;|&gt;</code> below. <code>dbgTrace</code> prints when its result is evaluated, which makes the delay visible:</p>
+<code class="hl lean block"><span class="keyword token">def</span> loud (n : Nat) : Option Nat :=
+  dbgTrace <span class="literal string token">s!"evaluating argument {n}"</span> <span class="keyword token">fun</span> _ =&gt; some n
+
+<span class="keyword token">#eval</span> (none : Option (Nat → Nat)) &lt;*&gt; loud <span class="literal number token">1</span>
+<span class="keyword token">#eval</span> some (· + <span class="literal number token">1</span>) &lt;*&gt; loud <span class="literal number token">1</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">none
+evaluating argument 1
+some 2</span></span></pre>
+<p>The first call prints no trace line. <code>bind</code> needs no such treatment, since its second argument is already a function, and this is one reason <code>do</code> blocks behave the way a strict programmer expects with no annotations. The price is at instance definitions: when you implement <code>seq</code> yourself, the parameter is a function and you call it with <code>x ()</code> at the moment you want the effects.</p>
+<h2 id="laws-and-classes-that-hold-proofs">6.6.2. Laws, and classes that hold proofs</h2>
+<p>The laws are the standard ones. For a functor:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">id &lt;$&gt; x = x
+(h ∘ g) &lt;$&gt; x = h &lt;$&gt; g &lt;$&gt; x</span></span></pre>
+<p>For an applicative:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">pure id &lt;*&gt; v = v
+pure (· ∘ ·) &lt;*&gt; u &lt;*&gt; v &lt;*&gt; w = u &lt;*&gt; (v &lt;*&gt; w)
+pure f &lt;*&gt; pure x = pure (f x)
+u &lt;*&gt; pure x = pure (fun f =&gt; f x) &lt;*&gt; u</span></span></pre>
+<p>For a monad:</p>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">pure a &gt;&gt;= f = f a
+m &gt;&gt;= pure = m
+m &gt;&gt;= f &gt;&gt;= g = m &gt;&gt;= fun x =&gt; f x &gt;&gt;= g</span></span></pre>
+<p>(<code>∘</code>, typed <code>\o</code>, is function composition.) The <code>Functor</code>, <code>Applicative</code> and <code>Monad</code> classes do not mention them. An instance that breaks every law is accepted, as in any language with these classes.</p>
+<p>Lean differs in what comes next. An equation between programs is a proposition, a proposition is a type, and so a law can be a field. The library has a second family of classes, parallel to the first, whose fields are proofs:</p>
+<code class="hl lean block"><span class="keyword token">class</span> LawfulFunctor (f : Type u → Type v) [Functor f] : Prop <span class="keyword token">where</span>
+  map_const : (Functor.mapConst : α → f β → f α) = Functor.map ∘ Function.const β
+  id_map (x : f α) : id &lt;$&gt; x = x
+  comp_map (g : α → β) (h : β → γ) (x : f α) : (h ∘ g) &lt;$&gt; x = h &lt;$&gt; g &lt;$&gt; x</code>
+<p><code>LawfulFunctor f</code> takes the <code>Functor f</code> instance as an instance-implicit argument, and an instance of it is a bundle of three proofs about that functor. <code>LawfulApplicative</code> extends <code>LawfulFunctor</code>, and <code>LawfulMonad</code> extends <code>LawfulApplicative</code>:</p>
+<code class="hl lean block"><span class="keyword token">#print</span> LawfulMonad</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">class LawfulMonad.{u, v} (m : Type u → Type v) [Monad m] : Prop
+number of parameters: 2
+parents:
+  LawfulMonad.toLawfulApplicative : LawfulApplicative m
+fields:
+  …
+  LawfulFunctor.id_map : ∀ {α : Type u} (x : m α), id &lt;$&gt; x = x
+  …
+  LawfulMonad.bind_pure_comp : ∀ {α β : Type u} (f : α → β) (x : m α),
+      (do
+          let a ← x
+          pure (f a)) =
+        f &lt;$&gt; x
+  LawfulMonad.bind_map : ∀ {α β : Type u} (f : m (α → β)) (x : m α),
+      (do
+          let x_1 ← f
+          x_1 &lt;$&gt; x) =
+        f &lt;*&gt; x
+  LawfulMonad.pure_bind : ∀ {α β : Type u} (x : α) (f : α → m β), pure x &gt;&gt;= f = f x
+  LawfulMonad.bind_assoc : ∀ {α β γ : Type u} (x : m α) (f : α → m β) (g : β → m γ),
+      x &gt;&gt;= f &gt;&gt;= g = x &gt;&gt;= fun x =&gt; f x &gt;&gt;= g
+…</span></span></pre>
+<p>Beyond the textbook laws, the fields pin down the redundancy in the hierarchy. <code>bind_pure_comp</code> says <code>map</code> is what <code>bind</code> and <code>pure</code> would make it, and <code>bind_map</code> says the same of <code>seq</code>. These are the “the two <code>map</code>s must agree” obligations, written down. The right-identity law is absent as a field because it follows from <code>bind_pure_comp</code> and <code>id_map</code>.</p>
+<p>For the function-shaped monads of this chapter every law holds by unfolding definitions, so <code>rfl</code> proves each. The helper constructor <code>LawfulMonad.mk'</code> asks for three laws and derives the remaining fields when the instance used the default methods:</p>
+<code class="hl lean block"><span class="keyword token">instance</span> : LawfulMonad (Reader ρ) := LawfulMonad.mk' _
+  (id_map := <span class="keyword token">fun</span> _ =&gt; <span class="keyword token">rfl</span>)
+  (pure_bind := <span class="keyword token">fun</span> _ _ =&gt; <span class="keyword token">rfl</span>)
+  (bind_assoc := <span class="keyword token">fun</span> _ _ _ =&gt; <span class="keyword token">rfl</span>)
+
+<span class="keyword token">instance</span> : LawfulMonad (State σ) := LawfulMonad.mk' _
+  (id_map := <span class="keyword token">fun</span> _ =&gt; <span class="keyword token">rfl</span>)
+  (pure_bind := <span class="keyword token">fun</span> _ _ =&gt; <span class="keyword token">rfl</span>)
+  (bind_assoc := <span class="keyword token">fun</span> _ _ _ =&gt; <span class="keyword token">rfl</span>)</code>
+<p>For <code>Option</code> or <code>Except</code> the proofs need a case split on the argument, a tactic from <a href="../../Tactics-Induction-and-Proofs/"><em>Tactics, Induction, and Proofs</em></a>; the library already contains them, along with instances for the transformers.</p>
+<p>Proofs are what use a <code>LawfulMonad</code> instance. A theorem about a function generic in <code>m</code> assumes <code>[Monad m] [LawfulMonad m]</code> and may then rewrite with <code>bind_assoc</code>, and <code>simp</code> knows the laws as rewrite rules under that assumption. Programs never need the instance and the compiler erases it. <a href="../../Type-Classes/"><em>Type Classes</em></a> met this split with <code>LawfulBEq</code>, and the last third of the book relies on it: the specification of an interface is one more class, stated in the language of the code, optional for running and required for reasoning.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/Structures-that-extend-structures/" rel="prev" title="6.5. Structures that extend structures"><span class="arrow">←</span><span class="where">6.5. Structures that extend structures</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/An-applicative-that-is-not-a-monad/" rel="next" title="6.7. An applicative that is not a monad"><span class="where">6.7. An applicative that is not a monad</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

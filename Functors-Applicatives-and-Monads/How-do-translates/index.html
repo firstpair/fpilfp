@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>How do translates</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads" checked="checked"/></label><span class="number">6.</span> <span><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></span></div><table><tr class="numbered"><td class="num">6.1.</td><td><a href="../../Functors-Applicatives-and-Monads/The-pattern-in-Lean-s-notation/">The pattern, in Lean’s notation</a></td></tr><tr class="current numbered"><td class="num">6.2.</td><td><a href="../../Functors-Applicatives-and-Monads/How-do-translates/">How <code>do</code> translates</a></td></tr><tr class="numbered"><td class="num">6.3.</td><td><a href="../../Functors-Applicatives-and-Monads/One-evaluator-many-effects/">One evaluator, many effects</a></td></tr><tr class="numbered"><td class="num">6.4.</td><td><a href="../../Functors-Applicatives-and-Monads/IO-is-one-of-these/"><code>IO</code> is one of these</a></td></tr><tr class="numbered"><td class="num">6.5.</td><td><a href="../../Functors-Applicatives-and-Monads/Structures-that-extend-structures/">Structures that extend structures</a></td></tr><tr class="numbered"><td class="num">6.6.</td><td><a href="../../Functors-Applicatives-and-Monads/The-hierarchy-as-it-is/">The hierarchy as it is</a></td></tr><tr class="numbered"><td class="num">6.7.</td><td><a href="../../Functors-Applicatives-and-Monads/An-applicative-that-is-not-a-monad/">An applicative that is not a monad</a></td></tr><tr class="numbered"><td class="num">6.8.</td><td><a href="../../Functors-Applicatives-and-Monads/Alternative-and/"><code>Alternative</code> and <code>&lt;|&gt;</code></a></td></tr><tr class="numbered"><td class="num">6.9.</td><td><a href="../../Functors-Applicatives-and-Monads/Universes/">Universes</a></td></tr><tr class="numbered"><td class="num">6.10.</td><td><a href="../../Functors-Applicatives-and-Monads/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-06-monads-2" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-06-monads-2" checked="checked"/></label><span class="number">6.2.</span> <span class="current"><a href="../../Functors-Applicatives-and-Monads/How-do-translates/">How <code>do</code> translates</a></span></div><table><tr class="numbered"><td class="num">6.2.1.</td><td><a href="#a-worked-example-in-state">A worked example in <code>State</code></a></td></tr><tr class="numbered"><td class="num">6.2.2.</td><td><a href="#functions-generic-in-the-monad">Functions generic in the monad</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/The-pattern-in-Lean-s-notation/" rel="prev" title="6.1. The pattern, in Lean’s notation"><span class="arrow">←</span><span class="where">6.1. The pattern, in Lean’s notation</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/One-evaluator-many-effects/" rel="next" title="6.3. One evaluator, many effects"><span class="where">6.3. One evaluator, many effects</span><span class="arrow">→</span></a></nav><section><h1 id="how-do-translates">6.2. How <code>do</code> translates</h1>
+<p><a href="../../Programs-IO-and-Lake/"><em>Programs, IO, and Lake</em></a> used <code>do</code> for <code>IO</code> and described what each statement does. The notation works for every <code>Monad</code> instance, and its core is four rewriting rules. Write a block as a first statement followed by the remaining ones, <code>es</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Translation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>do e</code></td>
+<td><code>e</code></td>
+</tr>
+<tr>
+<td><code>do let x ← e₁; es</code></td>
+<td><code>e₁ &gt;&gt;= fun x =&gt; do es</code></td>
+</tr>
+<tr>
+<td><code>do e₁; es</code></td>
+<td><code>e₁ &gt;&gt;= fun () =&gt; do es</code></td>
+</tr>
+<tr>
+<td><code>do let x := e₁; es</code></td>
+<td><code>let x := e₁; do es</code></td>
+</tr>
+</tbody>
+</table>
+<p>(The subscripts are typed <code>\1</code>, <code>\2</code>.) Lean can confirm each row, because both sides elaborate to the same term and <code>rfl</code> proves equalities that hold by unfolding definitions:</p>
+<code class="hl lean block"><span class="keyword token">example</span> [Monad m] (e : m α) : (<span class="keyword token">do</span> e) = e := rfl
+
+<span class="keyword token">example</span> [Monad m] (e₁ : m α) (f : α → m β) :
+    (<span class="keyword token">do</span> <span class="keyword token">let</span> x ← e₁; f x) = (e₁ &gt;&gt;= <span class="keyword token">fun</span> x =&gt; f x) := rfl
+
+<span class="keyword token">example</span> [Monad m] (e₁ : m Unit) (e₂ : m β) :
+    (<span class="keyword token">do</span> e₁; e₂) = (e₁ &gt;&gt;= <span class="keyword token">fun</span> () =&gt; e₂) := rfl
+
+<span class="keyword token">example</span> [Monad m] (v : α) (f : α → m β) :
+    (<span class="keyword token">do</span> <span class="keyword token">let</span> x := v; f x) = (<span class="keyword token">let</span> x := v; f x) := rfl</code>
+<p>The third rule explains a restriction that <a href="../../Programs-IO-and-Lake/"><em>Programs, IO, and Lake</em></a> stated for <code>IO</code> and that Haskell does not have. A statement that is not the last one must have type <code>m Unit</code>, because the continuation matches on <code>()</code>. Dropping a result silently is a type error in every monad:</p>
+<code class="hl lean block"><span class="keyword token">def</span> firstOf (xs : List Nat) : Option Nat := xs[<span class="literal number token">0</span>]?
+
+<span class="keyword token">def</span> bad (xs : List Nat) : Option Nat := <span class="keyword token">do</span>
+  firstOf xs
+  xs[<span class="literal number token">1</span>]?</code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Type mismatch
+  firstOf xs
+has type
+  Option Nat
+but is expected to have type
+  Option Unit</span></span></pre>
+<p><code>let _ ← firstOf xs</code> or <code>discard (firstOf xs)</code> says that you meant it.</p>
+<p>The left of <code>←</code> may be any pattern, <code>let (a, b) ← e</code> included, and <code>let some x ← e | alternative</code> gives a fallback for a refutable one. Nested actions add no rule of their own. As <a href="../../Programs-IO-and-Lake/"><em>Programs, IO, and Lake</em></a> described, each <code>(← e)</code> becomes a <code>let … ←</code> with a fresh name, inserted immediately before the statement that contains it, and the four rules take over from there.</p>
+<p>Here is a function written against the class alone:</p>
+<code class="hl lean block"><span class="keyword token">def</span> firstThirdFifth [Monad m] (lookup : List α → Nat → m α) (xs : List α) : m (List α) := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> first ← lookup xs <span class="literal number token">0</span>
+  <span class="keyword token">let</span> third ← lookup xs <span class="literal number token">2</span>
+  <span class="keyword token">let</span> fifth ← lookup xs <span class="literal number token">4</span>
+  pure [first, third, fifth]
+
+<span class="keyword token">#eval</span> firstThirdFifth (<span class="keyword token">fun</span> xs i =&gt; xs[i]?) [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>, <span class="literal number token">5</span>]
+<span class="keyword token">#eval</span> firstThirdFifth at? [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>, <span class="literal number token">4</span>]
+<span class="keyword token">#eval</span> firstThirdFifth (m := Id) (<span class="keyword token">fun</span> xs i =&gt; xs[i]!) [<span class="literal string token">"a"</span>, <span class="literal string token">"b"</span>, <span class="literal string token">"c"</span>, <span class="literal string token">"d"</span>, <span class="literal string token">"e"</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">some [1, 3, 5]
+Except.error "index 4 out of range (length 4)"
+["a", "c", "e"]</span></span></pre>
+<p><code>[Monad m]</code> is an instance-implicit argument, and <code>m</code> itself is bound automatically as an implicit one. The caller chooses the monad by the lookup function passed in. The third call uses <code>Id</code>, the identity monad: <code>Id α</code> is <code>α</code>, <code>pure</code> is the identity and <code>bind</code> is application. It exists so that code generic in <code>m</code> can be run with no effects, and <code>Id.run</code> is the identity function with a type that states the intent. Because <code>Id α</code> unfolds to <code>α</code>, Lean cannot guess <code>m</code> from the lookup function’s type, hence the named argument <code>(m := Id)</code>.</p>
+<h2 id="a-worked-example-in-state">6.2.1. A worked example in <code>State</code></h2>
+<p>The original book’s example numbers the nodes of a binary tree in an in-order traversal. The counter is the state.</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> BinTree (α : Type) <span class="keyword token">where</span>
+  | leaf : BinTree α
+  | branch : BinTree α → α → BinTree α → BinTree α
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> number (t : BinTree α) : BinTree (Nat × α) :=
+  <span class="keyword token">let</span> rec helper : BinTree α → State Nat (BinTree (Nat × α))
+    | .leaf =&gt; pure .leaf
+    | .branch left x right =&gt; <span class="keyword token">do</span>
+      <span class="keyword token">let</span> numberedLeft ← helper left
+      <span class="keyword token">let</span> n ← State.get
+      State.set (n + <span class="literal number token">1</span>)
+      <span class="keyword token">let</span> numberedRight ← helper right
+      pure (.branch numberedLeft (n, x) numberedRight)
+  (helper t <span class="literal number token">0</span>).snd
+
+<span class="keyword token">open</span> BinTree <span class="keyword token">in</span>
+<span class="keyword token">#eval</span> number (branch (branch leaf <span class="literal string token">"a"</span> leaf) <span class="literal string token">"b"</span> (branch leaf <span class="literal string token">"c"</span> leaf))</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">BinTree.branch
+  (BinTree.branch (BinTree.leaf) (0, "a") (BinTree.leaf))
+  (1, "b")
+  (BinTree.branch (BinTree.leaf) (2, "c") (BinTree.leaf))</span></span></pre>
+<p><code>helper t</code> is a <code>State Nat …</code>, which is a function, so it is applied to the initial counter <code>0</code> and the result’s second component is kept. With nested actions and a small combinator the traversal shrinks to its shape:</p>
+<code class="hl lean block"><span class="keyword token">def</span> increment : State Nat Nat := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> n ← State.get
+  State.set (n + <span class="literal number token">1</span>)
+  pure n
+
+<span class="keyword token">def</span> number' (t : BinTree α) : BinTree (Nat × α) :=
+  <span class="keyword token">let</span> rec helper : BinTree α → State Nat (BinTree (Nat × α))
+    | .leaf =&gt; pure .leaf
+    | .branch left x right =&gt; <span class="keyword token">do</span>
+      pure (.branch (← helper left) ((← increment), x) (← helper right))
+  (helper t <span class="literal number token">0</span>).snd</code>
+<p>The three arrows are lifted in the order written, which is the in-order traversal.</p>
+<h2 id="functions-generic-in-the-monad">6.2.2. Functions generic in the monad</h2>
+<p><code>mapM</code> is the usual first example. With nested actions it is nearly <code>map</code>:</p>
+<code class="hl lean block"><span class="keyword token">def</span> mapM' [Monad m] (f : α → m β) : List α → m (List β)
+  | [] =&gt; pure []
+  | x :: xs =&gt; <span class="keyword token">do</span> pure ((← f x) :: (← mapM' f xs))
+
+<span class="keyword token">#eval</span> mapM' (<span class="keyword token">fun</span> x =&gt; <span class="keyword token">if</span> x &gt; <span class="literal number token">0</span> <span class="keyword token">then</span> some (x * <span class="literal number token">2</span>) <span class="keyword token">else</span> none) [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>]
+<span class="keyword token">#eval</span> mapM' (<span class="keyword token">fun</span> x =&gt; <span class="keyword token">if</span> x &gt; <span class="literal number token">0</span> <span class="keyword token">then</span> some (x * <span class="literal number token">2</span>) <span class="keyword token">else</span> none) [<span class="literal number token">1</span>, <span class="literal number token">0</span>, <span class="literal number token">3</span>]
+<span class="keyword token">#eval</span> (mapM' (m := State Nat) (<span class="keyword token">fun</span> x =&gt; <span class="keyword token">do</span> pure ((← increment), x)) [<span class="literal string token">"a"</span>, <span class="literal string token">"b"</span>, <span class="literal string token">"c"</span>]) <span class="literal number token">10</span></code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">some [2, 4, 6]
+none
+(13, [(10, "a"), (11, "b"), (12, "c")])</span></span></pre>
+<p>The library versions are namespaced by collection rather than global: <code>List.mapM</code>, <code>Array.mapM</code>, <code>List.filterM</code>, <code>List.foldlM</code>, <code>Option.mapM</code>, used through dot notation as <code>xs.mapM f</code>. <code>forM</code> takes the collection first, and besides <code>List.forM</code> there is a class <code>ForM</code> whose method serves any collection with an instance:</p>
+<code class="hl lean block"><span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>].mapM (<span class="keyword token">fun</span> x =&gt; <span class="keyword token">if</span> x &gt; <span class="literal number token">0</span> <span class="keyword token">then</span> some (x * <span class="literal number token">2</span>) <span class="keyword token">else</span> none)
+<span class="keyword token">#eval</span> [<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>].forM (<span class="keyword token">fun</span> x =&gt; IO.println x)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">some [2, 4, 6]
+1
+2
+3</span></span></pre>
+<p>Haskell generalizes <code>mapM</code> to <code>traverse</code> in a class <code>Traversable</code>. Core Lean has no such class (Mathlib does): <code>List.mapM</code> asks for <code>Monad</code>, and a separate <code>List.mapA</code> asks for <code>Applicative</code>.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Functors-Applicatives-and-Monads/The-pattern-in-Lean-s-notation/" rel="prev" title="6.1. The pattern, in Lean’s notation"><span class="arrow">←</span><span class="where">6.1. The pattern, in Lean’s notation</span></a><a class="local-button active" href="../../Functors-Applicatives-and-Monads/One-evaluator-many-effects/" rel="next" title="6.3. One evaluator, many effects"><span class="where">6.3. One evaluator, many effects</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

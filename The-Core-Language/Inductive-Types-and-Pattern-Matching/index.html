@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Inductive Types and Pattern Matching</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core" checked="checked"/></label><span class="number">2.</span> <span><a href="../../The-Core-Language/">The Core Language</a></span></div><table><tr class="numbered"><td class="num">2.1.</td><td><a href="../../The-Core-Language/Asking-Lean-Questions/">Asking Lean Questions</a></td></tr><tr class="numbered"><td class="num">2.2.</td><td><a href="../../The-Core-Language/Numbers/">Numbers</a></td></tr><tr class="numbered"><td class="num">2.3.</td><td><a href="../../The-Core-Language/Definitions/">Definitions</a></td></tr><tr class="numbered"><td class="num">2.4.</td><td><a href="../../The-Core-Language/Structures/">Structures</a></td></tr><tr class="current numbered"><td class="num">2.5.</td><td><a href="../../The-Core-Language/Inductive-Types-and-Pattern-Matching/">Inductive Types and Pattern Matching</a></td></tr><tr class="numbered"><td class="num">2.6.</td><td><a href="../../The-Core-Language/Recursion-Must-Terminate/">Recursion Must Terminate</a></td></tr><tr class="numbered"><td class="num">2.7.</td><td><a href="../../The-Core-Language/Polymorphism/">Polymorphism</a></td></tr><tr class="numbered"><td class="num">2.8.</td><td><a href="../../The-Core-Language/The-Standard-Small-Types/">The Standard Small Types</a></td></tr><tr class="numbered"><td class="num">2.9.</td><td><a href="../../The-Core-Language/Strings-and-Characters/">Strings and Characters</a></td></tr><tr class="numbered"><td class="num">2.10.</td><td><a href="../../The-Core-Language/Conveniences/">Conveniences</a></td></tr><tr class="numbered"><td class="num">2.11.</td><td><a href="../../The-Core-Language/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-02-core-5" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-02-core-5" checked="checked"/></label><span class="number">2.5.</span> <span class="current"><a href="../../The-Core-Language/Inductive-Types-and-Pattern-Matching/">Inductive Types and Pattern Matching</a></span></div><table><tr class="numbered"><td class="num">2.5.1.</td><td><a href="#a-function-that-returns-a-type">A Function That Returns a Type</a></td></tr><tr class="numbered"><td class="num">2.5.2.</td><td><a href="#recursive-types">Recursive Types</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Structures/" rel="prev" title="2.4. Structures"><span class="arrow">←</span><span class="where">2.4. Structures</span></a><a class="local-button active" href="../../The-Core-Language/Recursion-Must-Terminate/" rel="next" title="2.6. Recursion Must Terminate"><span class="where">2.6. Recursion Must Terminate</span><span class="arrow">→</span></a></nav><section><h1 id="inductive-types-and-pattern-matching">2.5. Inductive Types and Pattern Matching</h1>
+<p>Sum types and recursive types are declared with <code>inductive</code>:</p>
+<code class="hl lean block"><span class="keyword token">inductive</span> Sign <span class="keyword token">where</span>
+  | pos
+  | neg
+<span class="keyword token">deriving</span> Repr
+
+<span class="keyword token">def</span> Sign.flip (s : Sign) : Sign :=
+  <span class="keyword token">match</span> s <span class="keyword token">with</span>
+  | .pos =&gt; .neg
+  | .neg =&gt; .pos
+
+<span class="keyword token">#eval</span> Sign.pos.flip</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Sign.neg</span></span></pre>
+<p>The constructors live in the type’s namespace: they are <code>Sign.pos</code> and <code>Sign.neg</code>, and a bare <code>pos</code> is an unknown identifier unless you <code>open Sign</code>. That keeps two types with a <code>none</code> or a <code>leaf</code> constructor from colliding, at the cost of longer names. The leading-dot form <code>.pos</code> recovers the brevity. Wherever the expected type is known to be <code>Sign</code>, in a pattern or in an expression, <code>.pos</code> means <code>Sign.pos</code>.</p>
+<p>A <code>match</code> must cover every case, and Lean names the ones you missed:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Sign.toInt (s : Sign) : Int :=
+  <span class="keyword token">match</span> s <span class="keyword token">with</span>
+  | .pos =&gt; <span class="literal number token">1</span></code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Missing cases:
+Sign.neg</span></span></pre>
+<p>This is an error, not a warning, for the same reason <code>1 / 0</code> returns a value: a function of type <code>Sign → Int</code> has to produce an <code>Int</code> for every <code>Sign</code>.</p>
+<h2 id="a-function-that-returns-a-type">2.5.1. A Function That Returns a Type</h2>
+<p>Since types are expressions, a <code>match</code> can produce one. Here is a function from signs to types, and a second function whose return type is computed by the first:</p>
+<code class="hl lean block"><span class="keyword token">def</span> SignedThree (s : Sign) : Type :=
+  <span class="keyword token">match</span> s <span class="keyword token">with</span>
+  | .pos =&gt; Nat
+  | .neg =&gt; Int
+
+<span class="keyword token">def</span> three (s : Sign) : SignedThree s :=
+  <span class="keyword token">match</span> s <span class="keyword token">with</span>
+  | .pos =&gt; (<span class="literal number token">3</span> : Nat)
+  | .neg =&gt; (-<span class="literal number token">3</span> : Int)
+
+<span class="keyword token">#check</span> three
+<span class="keyword token">#check</span> three .neg
+<span class="keyword token">#eval</span> (three .neg : Int)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">three (s : Sign) : SignedThree s
+three Sign.neg : SignedThree Sign.neg
+-3</span></span></pre>
+<p>The signature of <code>three</code> uses the name <code>s</code> of its parameter in the result type. This is the reason parameters are named in signatures: later types may depend on earlier values. Inside each arm of the <code>match</code>, Lean knows which constructor <code>s</code> is, reduces <code>SignedThree s</code> to <code>Nat</code> or to <code>Int</code>, and checks the arm against that. The ascription in the last line succeeds because <code>SignedThree .neg</code> computes to <code>Int</code> during type checking. This is <code>#reduce</code>’s evaluator at work inside the elaborator.</p>
+<p>No type class, GADT, or type family was involved; it is a function and a <code>match</code>. <a href="../../Programming-with-Dependent-Types/"><em>Programming with Dependent Types</em></a> builds on this.</p>
+<h2 id="recursive-types">2.5.2. Recursive Types</h2>
+<p>Constructors may take arguments, including values of the type being defined. The library’s natural numbers are declared this way, shown here in a namespace so as not to shadow the real ones:</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Peano
+
+<span class="keyword token">inductive</span> Nat <span class="keyword token">where</span>
+  | zero : Nat
+  | succ (n : Nat) : Nat
+
+<span class="keyword token">end</span> Peano
+
+<span class="keyword token">#check</span> Peano.Nat.succ</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Peano.Nat.succ (n : Peano.Nat) : Peano.Nat</span></span></pre>
+<p>A constructor’s arguments can be written as named binders, as a function type after a colon (<code>| succ : Nat → Nat</code>), or omitted when there are none. The built-in <code>Nat</code> has this definition as far as the logic is concerned. The compiler replaces it with machine integers and bignums, so the unary representation costs nothing at run time.</p>
+<p>Patterns on <code>Nat</code> may use the constructors or the friendlier literal and <code>+</code> forms:</p>
+<code class="hl lean block"><span class="keyword token">def</span> isZero (n : Nat) : Bool :=
+  <span class="keyword token">match</span> n <span class="keyword token">with</span>
+  | Nat.zero =&gt; true
+  | Nat.succ _ =&gt; false
+
+<span class="keyword token">def</span> pred (n : Nat) : Nat :=
+  <span class="keyword token">match</span> n <span class="keyword token">with</span>
+  | <span class="literal number token">0</span> =&gt; <span class="literal number token">0</span>
+  | k + <span class="literal number token">1</span> =&gt; k</code>
+<p><code>k + 1</code> as a pattern means <code>Nat.succ k</code>. Haskell removed <code>n + k</code> patterns; in Lean they are the normal way to write recursion on numbers. The literal must be on the right, because <code>k + 1</code> unfolds to <code>succ k</code> by the definition of addition, while <code>1 + k</code> is a function call that pattern matching cannot invert.</p>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../The-Core-Language/Structures/" rel="prev" title="2.4. Structures"><span class="arrow">←</span><span class="where">2.4. Structures</span></a><a class="local-button active" href="../../The-Core-Language/Recursion-Must-Terminate/" rel="next" title="2.6. Recursion Must Terminate"><span class="where">2.6. Recursion Must Terminate</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

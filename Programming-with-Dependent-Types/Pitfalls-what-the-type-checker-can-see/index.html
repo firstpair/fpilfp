@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Pitfalls: what the type checker can see</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent" checked="checked"/></label><span class="number">8.</span> <span><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></span></div><table><tr class="numbered"><td class="num">8.1.</td><td><a href="../../Programming-with-Dependent-Types/Types-that-depend-on-values/">Types that depend on values</a></td></tr><tr class="numbered"><td class="num">8.2.</td><td><a href="../../Programming-with-Dependent-Types/Indexed-families/">Indexed families</a></td></tr><tr class="numbered"><td class="num">8.3.</td><td><a href="../../Programming-with-Dependent-Types/Parameters-indices-and-universe-levels/">Parameters, indices, and universe levels</a></td></tr><tr class="numbered"><td class="num">8.4.</td><td><a href="../../Programming-with-Dependent-Types/The-universe-design-pattern/">The universe design pattern</a></td></tr><tr class="numbered"><td class="num">8.5.</td><td><a href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/">Worked example: typed queries</a></td></tr><tr class="current numbered"><td class="num">8.6.</td><td><a href="../../Programming-with-Dependent-Types/Pitfalls-what-the-type-checker-can-see/">Pitfalls: what the type checker can see</a></td></tr><tr class="numbered"><td class="num">8.7.</td><td><a href="../../Programming-with-Dependent-Types/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-08-dependent-6" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-08-dependent-6" checked="checked"/></label><span class="number">8.6.</span> <span class="current"><a href="../../Programming-with-Dependent-Types/Pitfalls-what-the-type-checker-can-see/">Pitfalls: what the type checker can see</a></span></div><table><tr class="numbered"><td class="num">8.6.1.</td><td><a href="#definitional-equality">Definitional equality</a></td></tr><tr class="numbered"><td class="num">8.6.2.</td><td><a href="#implementation-details-leak-into-types">Implementation details leak into types</a></td></tr><tr class="numbered"><td class="num">8.6.3.</td><td><a href="#propositional-equality">Propositional equality</a></td></tr><tr class="numbered"><td class="num">8.6.4.</td><td><a href="#intrinsic-or-extrinsic">Intrinsic or extrinsic</a></td></tr><tr class="numbered"><td class="num">8.6.5.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/" rel="prev" title="8.5. Worked example: typed queries"><span class="arrow">←</span><span class="where">8.5. Worked example: typed queries</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/What-to-keep/" rel="next" title="8.7. What to keep"><span class="where">8.7. What to keep</span><span class="arrow">→</span></a></nav><section><h1 id="pitfalls-what-the-type-checker-can-see">8.6. Pitfalls: what the type checker can see</h1>
+<p>Everything above rests on Lean deciding whether two types are the same, where the types contain programs. The way it decides is the main constraint on dependently typed programming, and the source of most of the frustration.</p>
+<h2 id="definitional-equality">8.6.1. Definitional equality</h2>
+<p>Two expressions are <em>definitionally equal</em> when they compute to the same thing: unfold definitions, apply functions to arguments, reduce a <code>match</code> whose scrutinee is a constructor, and compare what is left up to renaming of bound variables. (The full relation adds a few rules that are not computation, among them η for functions and structures and the equality of any two proofs of one proposition.) The elaborator and the kernel check this automatically, wherever a type is expected and another is found, and it needs no proof. <code>Vect Nat (2 + 3)</code> and <code>Vect Nat 5</code> are the same type because <code>2 + 3</code> evaluates to <code>5</code>.</p>
+<p>The check knows no algebra. Whether an equation that is true is also definitional depends on how the functions in it were written, as two additions show:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Nat.plusL : Nat → Nat → Nat
+  | <span class="literal number token">0</span>, k =&gt; k
+  | n + <span class="literal number token">1</span>, k =&gt; plusL n k + <span class="literal number token">1</span>
+
+<span class="keyword token">def</span> Nat.plusR : Nat → Nat → Nat
+  | n, <span class="literal number token">0</span> =&gt; n
+  | n, k + <span class="literal number token">1</span> =&gt; plusR n k + <span class="literal number token">1</span>
+
+<span class="keyword token">example</span> (k : Nat) : Nat.plusL <span class="literal number token">0</span> k = k := rfl
+<span class="keyword token">example</span> (n : Nat) : Nat.plusR n <span class="literal number token">0</span> = n := rfl</code>
+<p><code>rfl</code> proves an equation exactly when its sides are definitionally equal, so it is a convenient probe. <code>plusL</code> matches on its first argument: given <code>0</code> there, it reduces, whatever <code>k</code> is. <code>plusR</code> matches on its second. Swap the probes and both fail: <code>Nat.plusR 0 k = k</code> is not provable by <code>rfl</code>, because <code>Nat.plusR 0 k</code> is <em>stuck</em>. Its <code>match</code> is waiting for a constructor in the second position and finds the variable <code>k</code>. The equation holds for every <code>k</code>, and for any particular numeral <code>rfl</code> would prove it, but for a variable there is nothing to compute.</p>
+<p>Lean’s built-in <code>+</code> on <code>Nat</code> is defined like <code>plusR</code>, by recursion on the second argument. So <code>n + 0</code> is definitionally <code>n</code>, and <code>n + (k + 1)</code> is definitionally <code>(n + k) + 1</code>, while <code>0 + n</code> and <code>(n + 1) + k</code> are stuck:</p>
+<code class="hl lean block"><span class="keyword token">example</span> (n : Nat) : n + <span class="literal number token">0</span> = n := rfl
+<span class="keyword token">example</span> (n k : Nat) : n + (k + <span class="literal number token">1</span>) = (n + k) + <span class="literal number token">1</span> := rfl</code>
+<code class="hl lean block"><span class="keyword token">example</span> (n : Nat) : <span class="literal number token">0</span> + n = n := rfl</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Type mismatch
+  rfl
+has type
+  ?m.9 = ?m.9
+but is expected to have type
+  0 + n = n</span></span></pre>
+<h2 id="implementation-details-leak-into-types">8.6.2. Implementation details leak into types</h2>
+<p>Now put addition in an index. Appending vectors, by the usual recursion on the first one:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.append : Vect α n → Vect α k → Vect α (n + k)
+  | .nil, ys =&gt; ys
+  | .cons x xs, ys =&gt; .cons x (append xs ys)</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Type mismatch
+  ys
+has type
+  Vect α k
+but is expected to have type
+  Vect α (0 + k)</span></span></pre>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Type mismatch
+  cons x (append xs ys)
+has type
+  Vect α (n✝ + k + 1)
+but is expected to have type
+  Vect α (n✝ + 1 + k)</span></span></pre>
+<p>Both arms are correct and both are rejected. (The <code>n✝</code> is a name Lean invented for the length of <code>xs</code>; the dagger marks it as inaccessible to your code.) The function recurses on its first argument and <code>+</code> recurses on its second, so the index never reduces where the program needs it to. Either change gets a definition through without further work:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.appendL : Vect α n → Vect α k → Vect α (n.plusL k)
+  | .nil, ys =&gt; ys
+  | .cons x xs, ys =&gt; .cons x (appendL xs ys)
+
+<span class="keyword token">def</span> Vect.appendFlip : Vect α n → Vect α k → Vect α (k + n)
+  | .nil, ys =&gt; ys
+  | .cons x xs, ys =&gt; .cons x (appendFlip xs ys)</code>
+<p>In <code>appendFlip</code> the <code>nil</code> arm needs <code>Vect α (k + 0)</code>, which is <code>Vect α k</code>, and the <code>cons</code> arm needs <code>Vect α (k + (n' + 1))</code>, which is <code>Vect α ((k + n') + 1)</code>. This is the reason <code>Vect.drop</code> in the earlier exercise was given the type <code>Vect α (k + n) → Vect α k</code>.</p>
+<p>In ordinary programming, <code>plusL</code>, <code>plusR</code> and <code>+</code> are interchangeable: same inputs, same outputs. Used in a type, they are three different interfaces, and a client’s code compiles or fails according to which argument the implementation inspects first. Refactoring a function that appears in types can break every caller without changing a single result. <code>Row</code> showed the same effect: its special case for one-column schemas forced a three-way split on every function over rows. And <code>Vect.ofList</code> compiled only because <code>List.length</code> is defined by the obvious recursion.</p>
+<p>Patterns are subject to the same limit, since matching works by unifying indices. A signature whose index is stuck cannot be matched against at all:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.head' : Vect α (<span class="literal number token">1</span> + n) → α
+  | .cons x _ =&gt; x</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Type mismatch
+  cons x ?m.13
+has type
+  Vect ?m.10 (?m.12 + 1)
+but is expected to have type
+  Vect α (1 + n)</span></span></pre>
+<h2 id="propositional-equality">8.6.3. Propositional equality</h2>
+<p>When computation is not enough, you supply a proof. The proposition <code>a = b</code> is <em>propositional equality</em>: a type, whose values are proofs, built by any reasoning you like, including induction. A proof <code>h : a = b</code> can then be used to move a value from a type mentioning <code>a</code> to the same type mentioning <code>b</code>. The operator is <code>▸</code> (<code>\t</code>). Given <code>h : a = b</code>, the term <code>h ▸ e</code> takes an <code>e</code> whose type mentions <code>a</code> and gives it the type that mentions <code>b</code> instead. The elaborator works backward from the expected type: it replaces the occurrences of <code>b</code> there by <code>a</code> to find the type <code>e</code> must have, and when <code>b</code> does not occur it tries the equation in the other direction.</p>
+<p>The equations needed for <code>append</code> are in the library, <code>Nat.zero_add (n : Nat) : 0 + n = n</code> and <code>Nat.succ_add (n m : Nat) : n.succ + m = (n + m).succ</code>, and with them the natural definition goes through:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.append : Vect α n → Vect α k → Vect α (n + k)
+  | .nil, ys =&gt; (Nat.zero_add k).symm ▸ ys
+  | .cons x xs, ys =&gt; Nat.succ_add .. ▸ .cons x (append xs ys)
+
+<span class="keyword token">#eval</span> (Vect.ofList [<span class="literal number token">1</span>, <span class="literal number token">2</span>]).append (Vect.ofList [<span class="literal number token">3</span>])</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Vect.cons 1 (Vect.cons 2 (Vect.cons 3 (Vect.nil)))</span></span></pre>
+<p>The <code>.symm</code> in the first arm is needed because <code>Nat.zero_add k : 0 + k = k</code> has a bare <code>k</code> on its right. Without it, <code>▸</code> replaces the <code>k</code> in the expected <code>Vect α (0 + k)</code> and asks for a <code>Vect α (0 + (0 + k))</code>. The second arm uses <code>Nat.succ_add</code> right to left and gets away with it, because the right side of that equation does not occur in the expected type. Such fiddling is typical of <code>▸</code>. A more predictable style names the cast and lets a tactic find the arithmetic:</p>
+<code class="hl lean block"><span class="keyword token">def</span> Vect.cast (h : n = k) (xs : Vect α n) : Vect α k := h ▸ xs
+
+<span class="keyword token">def</span> Vect.append' : Vect α n → Vect α k → Vect α (n + k)
+  | .nil, ys =&gt; ys.cast (<span class="keyword token">by</span> <span class="keyword token">omega</span>)
+  | .cons x xs, ys =&gt; (Vect.cons x (append' xs ys)).cast (<span class="keyword token">by</span> <span class="keyword token">omega</span>)</code>
+<p><code>omega</code> decides linear arithmetic over <code>Nat</code> and <code>Int</code>, and takes care of nearly every index equation that arises in practice. The cast changes the type and nothing else: the proof is erased, and the compiled <code>Vect.cast</code> returns its argument as it received it.</p>
+<p>Facts like <code>Nat.zero_add</code> are proved by recursion. Since <code>0 + n</code> reduces once <code>n</code> is a constructor, the proof matches on <code>n</code> and calls itself. Here is the analogous fact for <code>plusR</code>:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> plusR_zero_left : (k : Nat) → k = Nat.plusR <span class="literal number token">0</span> k
+  | <span class="literal number token">0</span> =&gt; <span class="keyword token">rfl</span>
+  | k + <span class="literal number token">1</span> =&gt; congrArg (· + <span class="literal number token">1</span>) (plusR_zero_left k)</code>
+<p>In the first arm the goal is <code>0 = Nat.plusR 0 0</code>, which computes. In the second it is <code>k + 1 = Nat.plusR 0 (k + 1)</code>, whose right side reduces to <code>Nat.plusR 0 k + 1</code>; the recursive call proves <code>k = Nat.plusR 0 k</code>, and <code>congrArg</code> applies <code>(· + 1)</code> to both sides. A proof by induction is a structurally recursive function that returns evidence: the recursive call is the induction hypothesis, and Lean’s termination check is what makes the induction sound. <a href="../../Tactics-Induction-and-Proofs/"><em>Tactics, Induction, and Proofs</em></a> writes such proofs with tactics, and a term like this one is what the tactics produce.</p>
+<p>Casts solve the immediate problem and create a later one. Try to state that <code>append</code> is associative:</p>
+<code class="hl lean block"><span class="keyword token">theorem</span> Vect.append_assoc (xs : Vect α n) (ys : Vect α k) (zs : Vect α m) :
+    (xs.append ys).append zs = xs.append (ys.append zs) := sorry</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">Type mismatch
+  xs.append (ys.append zs)
+has type
+  Vect α (n + (k + m))
+but is expected to have type
+  Vect α (n + k + m)</span></span></pre>
+<p>The two sides have different types, so the theorem cannot even be written down until one side is cast, and then the proof must reason about the cast. Every index equation that is true without being definitional reappears as a cast in every statement that crosses it.</p>
+<h2 id="intrinsic-or-extrinsic">8.6.4. Intrinsic or extrinsic</h2>
+<p>There are two ways to attach an invariant to data. The <em>intrinsic</em> way builds it into an indexed family, as <code>Vect</code> does, so that ill-formed values cannot be constructed. The <em>extrinsic</em> way keeps a plain type and states the invariant as a separate proposition, bundled as a subtype or passed as an argument where needed.</p>
+<p>Lean’s library and most Lean code prefer the extrinsic way. The fixed-length array in the core library is not an indexed family:</p>
+<code class="hl lean block"><span class="keyword token">#print</span> Vector
+<span class="keyword token">#check</span> <span class="keyword token">#v</span>[<span class="literal number token">1</span>, <span class="literal number token">2</span>, <span class="literal number token">3</span>] ++ <span class="keyword token">#v</span>[<span class="literal number token">4</span>]</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">structure Vector.{u} (α : Type u) (n : Nat) : Type u
+number of parameters: 2
+fields:
+  Vector.toArray : Array α
+  Vector.size_toArray : self.toArray.size = n
+constructor:
+  Vector.mk.{u} {α : Type u} {n : Nat} (toArray : Array α) (size_toArray : toArray.size = n) : Vector α n
+#v[1, 2, 3] ++ #v[4] : Vector Nat (3 + 1)</span></span></pre>
+<p><code>Vector α n</code> is an <code>Array α</code> with a proof about its size: a subtype with a better name. Note “number of parameters: 2”. The length is a parameter, no constructor pins it, and pattern matching on a <code>Vector</code> refines nothing: it hands you the array and the proof. In exchange, the run-time representation is a flat array, every <code>Array</code> function and theorem is one projection away, and the length obligation is an ordinary proposition that <code>omega</code> or <code>simp</code> discharges and that definitional equality never sees. <code>Vector Nat (n + k)</code> and <code>Vector Nat (k + n)</code> are still different types, and the library still needs <code>Vector.cast</code> to state associativity of <code>++</code>. What changes is that those are the only places where the index intrudes.</p>
+<p>The intrinsic style keeps one real advantage: matching on the data refines the index for free, with no proofs to write, as in <code>Vect.zip</code>. It pays for itself when the index is determined by the constructors and is consumed by matching: well-typed syntax trees like <code>DBExpr</code>, evidence like <code>HasCol</code>, inductive propositions such as the <code>≤</code> of <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>. It pays badly when the index is arithmetic that you will want to rearrange, when the data should be stored efficiently, or when the same data must satisfy several invariants at once, each wanting its own family and its own copies of <code>map</code> and <code>zip</code>.</p>
+<p>A workable default: plain data plus propositions, with <code>Subtype</code> or a structure when the two travel together. Use an indexed family when the type’s constructors are the rules of a small language or the cases of a relation. And when you do put a function in a type, treat its definition as published interface, and choose the one whose recursion follows the constructors of the data it will sit beside.</p>
+<h2 id="exercises">8.6.5. Exercises</h2>
+<ul>
+<li>Prove <code>plusR_succ_left (n : Nat) : (k : Nat) → Nat.plusR (n + 1) k = Nat.plusR n k + 1</code> as a recursive function, and use it with <code>plusR_zero_left</code> to define <code>Vect.appendR : Vect α n → Vect α k → Vect α (n.plusR k)</code>.</li>
+<li>Write tail-recursive <code>Vect.reverse</code> with an accumulator. Choose the index of the helper’s result so that it needs no cast; then choose it the other way and repair it with <code>Vect.cast</code>.</li>
+<li>Rewrite <code>zip</code> for the library’s <code>Vector α n</code>. You get no impossible cases to lean on; find where the equal-length evidence is used instead. (<code>Vector.zip</code> exists; look at how it is defined after you try.)</li>
+</ul>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programming-with-Dependent-Types/Worked-example-typed-queries/" rel="prev" title="8.5. Worked example: typed queries"><span class="arrow">←</span><span class="where">8.5. Worked example: typed queries</span></a><a class="local-button active" href="../../Programming-with-Dependent-Types/What-to-keep/" rel="next" title="8.7. What to keep"><span class="where">8.7. What to keep</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>

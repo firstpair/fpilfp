@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Worked example: feline</title><link rel="stylesheet" href="../../assets/fonts.css"/><link rel="stylesheet" href="../../assets/book.css"/><link rel="stylesheet" href="../../assets/verso-vars.css"/><link rel="stylesheet" href="../../assets/verso-inline.css"/><link rel="stylesheet" href="../../assets/theme.css"/><link rel="stylesheet" href="../../assets/site.css"/>
+<script>(function(){try{var w=Number(localStorage.getItem("verso-toc-width"));if(isFinite(w)&&w>0)document.documentElement.style.setProperty("--verso-toc-user-width",w+"px");}catch(_){}})();</script>
+<script src="../../assets/toc-resize.js" defer="defer"></script></head>
+<body><header><div class="header-logo-wrapper"></div><div class="header-title-wrapper"><a href="../../" class="header-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a></div></header>
+<label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label>
+<div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div>
+<nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href="../../" class="toc-title"><h1>Functional Programming in Lean for Functional Programmers</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="toc-book" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-book"/></label><span>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="../../Preface/">Preface</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="../../Lean-from-Where-You-Stand/">Lean from Where You Stand</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="../../The-Core-Language/">The Core Language</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="../../Propositions-Proofs-and-Indexing/">Propositions, Proofs, and Indexing</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="../../Type-Classes/">Type Classes</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="../../Functors-Applicatives-and-Monads/">Functors, Applicatives, and Monads</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="../../Monad-Transformers-and-Imperative-do/">Monad Transformers and Imperative <code>do</code></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="../../Programming-with-Dependent-Types/">Programming with Dependent Types</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="../../Tactics-Induction-and-Proofs/">Tactics, Induction, and Proofs</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="../../Programs-Proofs-and-Performance/">Programs, Proofs, and Performance</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="../../Next-Steps/">Next Steps</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="../../Acknowledgments/">Acknowledgments</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-03-programs" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-03-programs" checked="checked"/></label><span class="number">3.</span> <span><a href="../../Programs-IO-and-Lake/">Programs, IO, and Lake</a></span></div><table><tr class="numbered"><td class="num">3.1.</td><td><a href="../../Programs-IO-and-Lake/Actions-are-values/">Actions are values</a></td></tr><tr class="numbered"><td class="num">3.2.</td><td><a href="../../Programs-IO-and-Lake/do-notation/"><code>do</code>-notation</a></td></tr><tr class="numbered"><td class="num">3.3.</td><td><a href="../../Programs-IO-and-Lake/Lake/">Lake</a></td></tr><tr class="current numbered"><td class="num">3.4.</td><td><a href="../../Programs-IO-and-Lake/Worked-example-feline/">Worked example: <code>feline</code></a></td></tr><tr class="numbered"><td class="num">3.5.</td><td><a href="../../Programs-IO-and-Lake/What-to-keep/">What to keep</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="toc-03-programs-4" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="toc-03-programs-4" checked="checked"/></label><span class="number">3.4.</span> <span class="current"><a href="../../Programs-IO-and-Lake/Worked-example-feline/">Worked example: <code>feline</code></a></span></div><table><tr class="numbered"><td class="num">3.4.1.</td><td><a href="#copying-a-stream">Copying a stream</a></td></tr><tr class="numbered"><td class="num">3.4.2.</td><td><a href="#why-dump-is-partial">Why <code>dump</code> is <code>partial</code></a></td></tr><tr class="numbered"><td class="num">3.4.3.</td><td><a href="#opening-files">Opening files</a></td></tr><tr class="numbered"><td class="num">3.4.4.</td><td><a href="#processing-the-arguments">Processing the arguments</a></td></tr><tr class="numbered"><td class="num">3.4.5.</td><td><a href="#running-it">Running it</a></td></tr><tr class="numbered"><td class="num">3.4.6.</td><td><a href="#tightening-with-nested-actions">Tightening with nested actions</a></td></tr><tr class="numbered"><td class="num">3.4.7.</td><td><a href="#exercises">Exercises</a></td></tr></table></div></div></div>
+<div class="last"><ul id="meta-links"><li><a href="https://github.com/firstpair/fpilfp">Source Code</a></li><li><a href="https://github.com/firstpair/fpilfp/issues">Report Issues</a></li></ul></div></nav>
+<div class="toc-resize-handle"></div>
+<main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-IO-and-Lake/Lake/" rel="prev" title="3.3. Lake"><span class="arrow">←</span><span class="where">3.3. Lake</span></a><a class="local-button active" href="../../Programs-IO-and-Lake/What-to-keep/" rel="next" title="3.5. What to keep"><span class="where">3.5. What to keep</span><span class="arrow">→</span></a></nav><section><h1 id="worked-example-feline">3.4. Worked example: <code>feline</code></h1>
+<p><code>cat</code> copies each file named on its command line to standard output, in order. A <code>-</code> among the arguments, or no arguments at all, means standard input. A file that does not exist is reported on standard error, the remaining files are still processed, and the exit code is non-zero. <code>feline</code> does that much and no more. The finished project is in <code>examples/feline/</code>.</p>
+<p>Start from the executable-only template:</p>
+<div class="shell-commands"><code class="command">lake new feline exe</code></div>
+<p>which gives this <code>lakefile.toml</code>:</p>
+<pre class="text"><code>name = "feline"
+version = "0.1.0"
+defaultTargets = ["feline"]
+
+[[lean_exe]]
+name = "feline"
+root = "Main"</code></pre>
+<p>All the code goes in <code>Main.lean</code>. It has four definitions, built bottom-up.</p>
+<h2 id="copying-a-stream">3.4.1. Copying a stream</h2>
+<p><code>cat</code> must not read a whole file into memory, and must not assume its input is text. So the central loop reads a block of bytes and writes it out, until a read returns nothing:</p>
+<code class="hl lean block"><span class="keyword token">def</span> bufsize : USize := <span class="literal number token">20</span> * <span class="literal number token">1024</span>
+
+<span class="comment token">/-- Copy a stream to standard output, one buffer at a time. -/</span>
+<span class="keyword token">partial</span> <span class="keyword token">def</span> dump (stream : IO.FS.Stream) : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> buf ← stream.read bufsize
+  <span class="keyword token">if</span> buf.isEmpty <span class="keyword token">then</span>
+    pure ()
+  <span class="keyword token">else</span>
+    <span class="keyword token">let</span> stdout ← IO.getStdout
+    stdout.write buf
+    dump stream</code>
+<p><code>IO.FS.Stream</code> is the type of things that can be read from and written to. It is a structure whose fields are functions:</p>
+<code class="hl lean block"><span class="keyword token">#print</span> IO.FS.Stream</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">structure IO.FS.Stream : Type
+number of parameters: 0
+fields:
+  IO.FS.Stream.flush : IO Unit
+  IO.FS.Stream.read : USize → IO ByteArray
+  IO.FS.Stream.write : ByteArray → IO Unit
+  IO.FS.Stream.getLine : IO String
+  IO.FS.Stream.putStr : String → IO Unit
+  IO.FS.Stream.isTty : BaseIO Bool
+constructor:
+  IO.FS.Stream.mk (flush : IO Unit) (read : USize → IO ByteArray) (write : ByteArray → IO Unit) (getLine : IO String)
+    (putStr : String → IO Unit) (isTty : BaseIO Bool) : IO.FS.Stream</span></span></pre>
+<p>A structure of closures, then, used the way other languages use an object or Rust a trait object. The standard streams are values of this type, a file handle (<code>IO.FS.Handle</code>, a wrapper around the operating system’s handle) is converted to one with <code>IO.FS.Stream.ofHandle</code>, and you can build your own from six functions, which is handy for tests.</p>
+<p><code>read</code> takes the maximum number of bytes as a <code>USize</code>, the platform’s unsigned word (C’s <code>size_t</code>), which is why <code>bufsize</code> has that type; the 20 kB figure is arbitrary. It returns a <code>ByteArray</code>, a packed array of <code>UInt8</code>, and an empty array means end of input.</p>
+<h2 id="why-dump-is-partial">3.4.2. Why <code>dump</code> is <code>partial</code></h2>
+<p>Remove the <code>partial</code> keyword and Lean rejects the definition:</p>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: fail to show termination for
+  dump
+with errors
+failed to infer structural recursion:
+Not considering parameter stream of dump:
+  it is unchanged in the recursive calls
+no parameters suitable for structural recursion
+
+well-founded recursion cannot be used, `dump` does not take any (non-fixed) arguments</span></span></pre>
+<p><a href="../../The-Core-Language/"><em>The Core Language</em></a> explained that Lean accepts a recursive definition only when it can see that the recursion terminates, and that the usual evidence is an argument that gets structurally smaller with each call. <code>dump</code> has no such argument. It calls itself on the same <code>stream</code>, and whether it stops depends on the world: on a file it stops at the end, but point it at <code>/dev/zero</code>, or at the output of <code>yes</code>, and it runs forever. No termination proof exists because the function does not always terminate.</p>
+<p><code>partial</code> tells Lean to accept the definition anyway. The compiler generates the same code it would for any recursive function. Since the recursive call is the last thing <code>dump</code> does, that code is a loop: a variant with a one-byte buffer gets through 30 million iterations without growing the stack.</p>
+<p>The cost is paid on the logical side. The kernel must never unfold a function that might not terminate, since unfolding is how it decides definitional equality and a non-terminating unfolding would hang type checking, or worse, allow a proof of something false. So a <code>partial</code> definition is presented to the kernel as an <em>opaque</em> constant: a name with a type and no body.</p>
+<code class="hl lean block"><span class="keyword token">partial</span> <span class="keyword token">def</span> loop (n : Nat) : Nat :=
+  <span class="keyword token">if</span> n == <span class="literal number token">0</span> <span class="keyword token">then</span> <span class="literal number token">0</span> <span class="keyword token">else</span> loop (n - <span class="literal number token">1</span>)
+
+<span class="keyword token">#eval</span> loop <span class="literal number token">5</span>
+
+<span class="keyword token">#print</span> loop</code>
+<pre class="hl lean lean-output information"><span class="verso-message"><span class="text">0
+opaque loop : Nat → Nat</span></span></pre>
+<p><code>loop</code> runs, and here it even terminates on every input, but as far as proofs are concerned nothing is known about it beyond its type:</p>
+<code class="hl lean block"><span class="keyword token">example</span> : loop <span class="literal number token">0</span> = <span class="literal number token">0</span> := <span class="keyword token">by</span> <span class="keyword token">rfl</span></code>
+<pre class="hl lean lean-output error"><span class="verso-message"><span class="text">error: Tactic `rfl` failed: The left-hand side
+  loop 0
+is not definitionally equal to the right-hand side
+  0</span></span></pre>
+<p>Two consequences follow. First, <code>partial</code> is a decision to give up proving things about that function, and about any property of its callers that depends on what it computes. Use it where termination is false or beside the point, as in a read loop or a server’s main loop, and prefer a real termination argument (see <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>) for functions you will want to reason about. Second, for an opaque constant to be consistent, its type must have at least one value, so Lean requires that the type of a <code>partial</code> function be provably nonempty. It is whenever the result type has a known value, as <code>IO Unit</code> and <code>Nat</code> do. A partial function of type <code>(n : Nat) → Fin n</code> is refused, because <code>Fin 0</code> is empty.</p>
+<p>Unlike <code>unsafe</code>, <code>partial</code> is not contagious. Callers of <code>dump</code> are ordinary definitions.</p>
+<h2 id="opening-files">3.4.3. Opening files</h2>
+<code class="hl lean block"><span class="comment token">/-- Open a file for reading, or report on stderr that it is missing. -/</span>
+<span class="keyword token">def</span> fileStream (filename : System.FilePath) : IO (Option IO.FS.Stream) := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> fileExists ← filename.pathExists
+  <span class="keyword token">if</span> not fileExists <span class="keyword token">then</span>
+    <span class="keyword token">let</span> stderr ← IO.getStderr
+    stderr.putStrLn <span class="literal string token">s!"File not found: {filename}"</span>
+    pure none
+  <span class="keyword token">else</span>
+    <span class="keyword token">let</span> handle ← IO.FS.Handle.mk filename IO.FS.Mode.read
+    pure (some (IO.FS.Stream.ofHandle handle))</code>
+<p><code>System.FilePath</code> is a one-field structure around <code>String</code> with path operations attached, so that paths and other strings stay distinct types. The return type <code>IO (Option IO.FS.Stream)</code> says that executing the action may or may not produce a stream, and that absence is an expected outcome the caller must match on, not an exception. <code>IO.FS.Handle.mk</code> opens the file; the name is unfortunate, since <code>mk</code> is conventionally a structure’s constructor and this is an action that makes a system call. There is no <code>close</code>. A handle is closed when its last reference is dropped, and since Lean manages memory by reference counting (see <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>), that moment is deterministic.</p>
+<p>The check-then-open sequence has the usual race: the file can vanish between the two steps, in which case <code>Handle.mk</code> throws. The exercises return to this.</p>
+<h2 id="processing-the-arguments">3.4.4. Processing the arguments</h2>
+<code class="hl lean block"><span class="comment token">/-- Dump each argument in turn, carrying the exit code along. -/</span>
+<span class="keyword token">def</span> process (exitCode : UInt32) (args : List String) : IO UInt32 := <span class="keyword token">do</span>
+  <span class="keyword token">match</span> args <span class="keyword token">with</span>
+  | [] =&gt; pure exitCode
+  | <span class="literal string token">"-"</span> :: args =&gt;
+    <span class="keyword token">let</span> stdin ← IO.getStdin
+    dump stdin
+    process exitCode args
+  | filename :: args =&gt;
+    <span class="keyword token">let</span> stream ← fileStream ⟨filename⟩
+    <span class="keyword token">match</span> stream <span class="keyword token">with</span>
+    | none =&gt;
+      process <span class="literal number token">1</span> args
+    | some stream =&gt;
+      dump stream
+      process exitCode args
+
+<span class="keyword token">def</span> main (args : List String) : IO UInt32 :=
+  <span class="keyword token">match</span> args <span class="keyword token">with</span>
+  | [] =&gt; process <span class="literal number token">0</span> [<span class="literal string token">"-"</span>]
+  | _ =&gt; process <span class="literal number token">0</span> args</code>
+<p><code>process</code> is an accumulator-passing loop over the argument list. The exit code starts at 0, becomes 1 when a file is missing, and is returned when the list is exhausted. This function is not <code>partial</code>: each recursive call is on the tail of <code>args</code>, so the recursion is structural and Lean accepts it without comment, even though it calls the partial <code>dump</code>. The string literal <code>"-"</code> is a pattern like any other. <code>⟨filename⟩</code> is the anonymous constructor from <a href="../../The-Core-Language/"><em>The Core Language</em></a>, here building a <code>System.FilePath</code>. <code>main</code> maps the no-argument case onto the <code>-</code> case.</p>
+<h2 id="running-it">3.4.5. Running it</h2>
+<p>Build, and make two test files (they are already present in <code>examples/feline/</code>):</p>
+<div class="shell-commands"><code class="command">lake build</code><code class="command">echo "It's time to find a warm spot" &gt; test1.txt</code><code class="command">echo "and curl up!" &gt; test2.txt</code></div>
+<pre class="text"><code>✔ [2/5] Built Main (293ms)
+✔ [4/5] Built Main:c.o (104ms)
+✔ [5/5] Built feline:exe (136ms)
+Build completed successfully (5 jobs).</code></pre>
+<p>Files are concatenated in order:</p>
+<div class="shell-commands"><code class="command">lake exe feline test1.txt test2.txt</code></div>
+<pre class="text"><code>It's time to find a warm spot
+and curl up!</code></pre>
+<p>A dash splices in standard input:</p>
+<div class="shell-commands"><code class="command">echo "and purr" | ./.lake/build/bin/feline test1.txt - test2.txt</code></div>
+<pre class="text"><code>It's time to find a warm spot
+and purr
+and curl up!</code></pre>
+<p>No arguments means standard input alone:</p>
+<div class="shell-commands"><code class="command">echo "It works!" | ./.lake/build/bin/feline</code></div>
+<pre class="text"><code>It works!</code></pre>
+<p>A missing file is reported, the rest are still printed, and the exit code records the failure:</p>
+<div class="shell-commands"><code class="command">./.lake/build/bin/feline nope.txt test2.txt; echo "exit=$?"</code></div>
+<pre class="text"><code>File not found: nope.txt
+and curl up!
+exit=1</code></pre>
+<p>And a path that exists but cannot be read shows what an uncaught <code>IO.Error</code> looks like, with the exit code the run-time system assigns:</p>
+<div class="shell-commands"><code class="command">./.lake/build/bin/feline .; echo "exit=$?"</code></div>
+<pre class="text"><code>uncaught exception: inappropriate type (error code: 21, illegal operation on a directory)
+exit=1</code></pre>
+<h2 id="tightening-with-nested-actions">3.4.6. Tightening with nested actions</h2>
+<p><code>dump</code> and <code>fileStream</code> each bind names that are used once. With nested actions they shrink:</p>
+<code class="hl lean block"><span class="keyword token">namespace</span> Feline
+
+<span class="keyword token">def</span> bufsize : USize := <span class="literal number token">20</span> * <span class="literal number token">1024</span>
+
+<span class="keyword token">partial</span> <span class="keyword token">def</span> dump (stream : IO.FS.Stream) : IO Unit := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> buf ← stream.read bufsize
+  <span class="keyword token">if</span> buf.isEmpty <span class="keyword token">then</span>
+    pure ()
+  <span class="keyword token">else</span>
+    (← IO.getStdout).write buf
+    dump stream
+
+<span class="keyword token">def</span> fileStream (filename : System.FilePath) : IO (Option IO.FS.Stream) := <span class="keyword token">do</span>
+  <span class="keyword token">if</span> not (← filename.pathExists) <span class="keyword token">then</span>
+    (← IO.getStderr).putStrLn <span class="literal string token">s!"File not found: {filename}"</span>
+    pure none
+  <span class="keyword token">else</span>
+    <span class="keyword token">let</span> handle ← IO.FS.Handle.mk filename IO.FS.Mode.read
+    pure (some (IO.FS.Stream.ofHandle handle))
+
+<span class="keyword token">end</span> Feline</code>
+<p>Both uses are safe under the lifting rule. <code>(← IO.getStdout)</code> sits in a statement inside the <code>else</code> arm of a statement-level <code>if</code>, so it lifts to that arm and runs only when there is something to write. <code>(← filename.pathExists)</code> is the condition of the <code>if</code> and must run first in any case. <code>handle</code> could be inlined as well, but the resulting line is harder to read than the two it replaces.</p>
+<h2 id="exercises">3.4.7. Exercises</h2>
+<ol type="1">
+<li><p>Without running it, write out the <code>let x ← …</code> form that the elaborator produces for the body of <code>(← IO.getStdout).putStrLn s!"{(← getNumB) - (← getNumA)}"</code>. Predict the order of the printed letters, then check with <code>#eval</code>.</p></li>
+<li><p>This definition is rejected. Say why, in terms of where the nested action would be lifted to, and fix it so that <code>getNumB</code> is executed only for the <code>none</code> case.</p>
+<code class="hl lean block"><span class="keyword token">def</span> orB (x : Option Nat) : IO Nat := <span class="keyword token">do</span>
+  <span class="keyword token">let</span> n := <span class="keyword token">match</span> x <span class="keyword token">with</span>
+    | some k =&gt; k
+    | none =&gt; (← getNumB)
+  pure n</code></li>
+<li><p>Add a <code>--help</code> argument to <code>feline</code> that prints a usage message to standard output and exits with code 0 without reading anything. Decide what <code>feline --help test1.txt</code> should do and make <code>process</code> or <code>main</code> agree with you.</p></li>
+<li><p><code>process</code> is structurally recursive and <code>dump</code> is <code>partial</code>. Rewrite <code>dump</code> to take a <code>fuel : Nat</code> argument that decreases on each read, so that <code>partial</code> can be dropped. What does the function now do on <code>/dev/zero</code>, and what have you gained and lost? Keep this version in mind when you reach <a href="../../Programs-Proofs-and-Performance/"><em>Programs, Proofs, and Performance</em></a>.</p></li>
+<li><p>Build an <code>IO.FS.Stream</code> by hand, with <code>IO.FS.Stream.mk</code>, whose <code>read</code> returns the bytes of <code>"meow\n"</code> forever (<code>String.toUTF8</code> gives a <code>ByteArray</code>) and whose other fields do nothing. Test the fuelled <code>dump</code> from the previous exercise on it under <code>#eval</code>. Passing the same stream to <code>Feline.dump</code> would hang the editor; explain why Lean could not have warned you.</p></li>
+<li><p>Extract <code>bufsize</code>, <code>dump</code>, and <code>fileStream</code> into a library <code>Feline</code> in the same package: add a <code>[[lean_lib]]</code> entry, create <code>Feline.lean</code> and <code>Feline/Stream.lean</code>, and import the library from <code>Main.lean</code>. Confirm with <code>lake build</code> that touching <code>Main.lean</code> no longer recompiles the stream code.</p></li>
+</ol>
+</section><nav class="prev-next-buttons"><a class="local-button active" href="../../Programs-IO-and-Lake/Lake/" rel="prev" title="3.3. Lake"><span class="arrow">←</span><span class="where">3.3. Lake</span></a><a class="local-button active" href="../../Programs-IO-and-Lake/What-to-keep/" rel="next" title="3.5. What to keep"><span class="where">3.5. What to keep</span><span class="arrow">→</span></a></nav><footer class="page-credit"><p>Functional Programming in Lean for Functional Programmers, compiled by Alexy Khrabrov, adapted from <a href="https://lean-lang.org/functional_programming_in_lean/"><em>Functional Programming in Lean</em></a> by David Thrane Christiansen (copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026). Both are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Page design from <a href="https://github.com/leanprover/verso">Verso</a> and the original book’s theme.</p></footer></div></main></div></body></html>
