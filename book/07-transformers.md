@@ -1,6 +1,6 @@
 # Monad Transformers and Imperative `do`
 
-[*Functors, Applicatives, and Monads*](06-monads.md) built `Except`, `State` and `Reader` one at a time. Real programs want several effects at once: a configuration, a counter, failure, and `IO` underneath. Lean composes them with monad transformers, as Haskell's mtl and Scala's cats do, and then goes somewhere neither of those goes. The compiler inserts every lift for you, and `do`-notation grows `let mut`, `for`, `while`, `break`, and early `return`, all of which compile to the same transformers. The second half of this chapter is about that, and it is the half that surprises Haskell programmers as much as anyone else.
+[*Functors, Applicatives, and Monads*](06-monads.md) built `Except`, `State` and `Reader` one at a time. Real programs want several effects at once: a configuration, a counter, failure, and `IO` underneath. Lean composes them with monad transformers, as Haskell's mtl and Scala's cats do, and then goes somewhere neither of those goes. The compiler inserts every lift for you, and `do`-notation grows `let mut`, `for`, `while`, `break`, and early `return`, all of which compile to the same transformers. The second half of this chapter covers that translation, which is as new to Haskell programmers as to anyone.
 
 ## Transformers in One Page
 
@@ -15,7 +15,7 @@ A monad transformer is a function on monads. It takes a monad `m` and returns a 
 
 (The Greek letters are Lean's habit for these roles: `ρ` is `\rho`, `σ` is `\sigma`, `ε` is `\epsilon` or `\eps`. They are ordinary type variables.)
 
-Each row needs three things to be usable. First, the type itself, which in Lean is a plain `def`, not a newtype. Second, an instance `[Monad m] : Monad (T m)`, so that the result is again a monad and can be transformed further. Third, a way to run an `m` action inside `T m`, called lifting. Stack the rows on a base monad and you have an application monad: `StateT Nat (ReaderT Config IO)` is `IO` with a configuration and a counter. When the stack should be pure, the base is `Id`, the monad with no effects, and `StateT σ Id` is the `State σ` of the previous chapter (the library calls it `StateM σ`).
+Each row needs three things to be usable. First, the type itself, which in Lean is a plain `def`, not a newtype. Second, an instance `[Monad m] : Monad (T m)`, so that the result is again a monad and can be transformed further. Third, a way to run an `m` action inside `T m`, called lifting. Stack the rows on a base monad and you have an application monad: `StateT Nat (ReaderT Config IO)` is `IO` with a configuration and a counter. When the stack should be pure, the base is `Id`, the monad with no effects, and `StateT σ Id` is the `State σ` of [*Functors, Applicatives, and Monads*](06-monads.md) (the library calls it `StateM σ`).
 
 If you have used transformers before, the rest of the kit will look familiar, and you can read the next two sections for the differences: transformers are transparent function types with no `runReaderT` wrapper, lifting is a type class that the elaborator applies without being asked, and the effect classes (`MonadState` and friends) use out-params where mtl uses functional dependencies. If you have not, the running example shows why anyone wants this.
 
@@ -92,11 +92,11 @@ end Explicit
 
 `dirTree` is `partial` because nothing tells Lean that a directory tree is finite, and with symbolic links it need not be. The entries are sorted so the output is deterministic.
 
-The code works, and it has the usual weakness of explicit plumbing. Two configurations are in scope in the directory arm, `cfg` and `newConfig`, both of type `Config`, and passing the wrong one to the recursive call type-checks. Every function between `main` and the leaves must mention a parameter it only forwards.
+The code works, and it has the usual weakness of explicit plumbing. Two configurations are in scope in the directory arm, `cfg` and `newConfig`, both of type `Config`, and passing the wrong one to the recursive call type-checks.
 
 ### `ReaderT`, Defined
 
-The `Reader ρ` monad of the previous chapter was the function type `ρ → α`. To combine it with `IO`, let the function return an `IO` action, or an action in any monad at all:
+The `Reader ρ` monad of [*Functors, Applicatives, and Monads*](06-monads.md) was the function type `ρ → α`. To combine it with `IO`, let the function return an `IO` action, or an action in any monad at all:
 
 ```lean
 namespace Kit
@@ -355,7 +355,7 @@ instance [Monad m] : MonadLift m (OptionT m) where
 
 The argument of `OptionT.mk` has expected type `m (Option α)`, so everything inside it elaborates in `m`. The library defines its transformers this way, and `mk`/`run` are the idiom whenever you need to step between a transformed monad and its representation.
 
-`OptionT m` also gets an `Alternative` instance, with `failure` and the `<|>` operator of the previous chapter. The second argument of `orElse` is a thunk, so the alternative runs only if the first action fails:
+`OptionT m` also gets an `Alternative` instance, with `failure` and the `<|>` operator from [*Functors, Applicatives, and Monads*](06-monads.md). The second argument of `orElse` is a thunk, so the alternative runs only if the first action fails:
 
 ```lean
 instance [Monad m] : Alternative (OptionT m) where
@@ -474,7 +474,7 @@ def divFrontend [Monad m] [MonadExcept DivError m] (n k : String) : m String :=
     | .notANumber s => pure s!"Not a number: \"{s}\""
 ```
 
-`try … catch` is syntax for `tryCatch`, as `+` is syntax for `HAdd.hAdd`; there is also `finally`. Because `ε` is an out-param, `.divByZero` and the patterns after `catch` resolve against `DivError` without annotation. The same three functions run in a pure monad, over `IO`, or under a state layer that has nothing to do with them:
+`try … catch`, which [*Functors, Applicatives, and Monads*](06-monads.md) used in `IO`, is syntax for `tryCatch` and so works in every monad with a `MonadExcept` instance. Because `ε` is an out-param, `.divByZero` and the patterns after `catch` resolve against `DivError` without annotation. The same three functions run in a pure monad, over `IO`, or under a state layer that has nothing to do with them:
 
 ```lean
 #eval (divide "8" "0" : Except DivError Int)
@@ -518,7 +518,7 @@ checking 4
 ((), 2)
 ```
 
-`count` knows nothing about `IO`. Its predicate runs in whatever `m` the caller picks, and in the second call that `m` prints. (The `if` without an `else` is explained below.)
+`count` knows nothing about `IO`. Its predicate runs in whatever `m` the caller picks, and in the second call that `m` prints. (The `if` without an `else` is the statement form from [*Programs, IO, and Lake*](03-programs.md); the missing arm is `pure ()`.)
 
 ### The `…Of` Classes
 
@@ -543,7 +543,7 @@ def useTwo : Two Unit := do
 (((), 6), "s5!")
 ```
 
-Plain `get` commits to the outermost state, so `let s : String ← get` fails here with "failed to synthesize instance of type class `MonadState String Two`". `getThe String` asks the `Of` class directly, and the instance that lifts state through a `StateT` layer finds the inner one. The same pairing exists for the other effects: `MonadExceptOf` with `throwThe` and `tryCatchThe`, `MonadReaderOf` with `readThe`. Write programs against the plain classes, and reach for the `Of` forms when a stack has two layers of one kind.
+(`|>.run` is the pipeline with method lookup from [*The Core Language*](02-core.md); it saves the parentheses around `useTwo.run 5`.) Plain `get` commits to the outermost state, so `let s : String ← get` fails here with "failed to synthesize instance of type class `MonadState String Two`". `getThe String` asks the `Of` class directly, and the instance that lifts state through a `StateT` layer finds the inner one. The same pairing exists for the other effects: `MonadExceptOf` with `throwThe` and `tryCatchThe`, `MonadReaderOf` with `readThe`. Write programs against the plain classes, and reach for the `Of` forms when a stack has two layers of one kind.
 
 ### Exercises
 
@@ -638,9 +638,7 @@ Two transformers commute when swapping them changes only the packaging. Two `Sta
 
 A Lean `do`-block can contain mutable variables, loops, `break`, `continue`, and `return` that returns. Haskell programmers will suspect an `ST` monad or an `IORef` behind this, and programmers coming from Rust or Scala will assume real assignment. It is neither. Every construct in this section is rewritten, at elaboration time, into the pure monadic code of the first half of the chapter, and the result is an ordinary term that the kernel checks and that you can prove things about. First the surface, then the translation.
 
-### `if` without `else`, and `unless`
-
-A statement-position `if` may omit its `else`, which is then `pure ()`. `count` above used it. `unless c do …` is `if !c then …`. There is no `when` function, because one-armed `if` covers it.
+The one-armed `if` and `unless c do …` of [*Programs, IO, and Lake*](03-programs.md) belong to the same family and work in every monad. The library has no `when` function; the one-armed `if` is what Lean has in its place.
 
 ### `return` Returns
 
@@ -667,7 +665,7 @@ def greet (name : String) : String :=
 "Hello, David"
 ```
 
-`Id.run do …` is the idiom for using `do`-notation in pure code: the block is in the identity monad, and `Id.run` (the identity function) takes the result out.
+`Id.run do …` is the idiom for `do`-notation in pure code: the block runs in the identity monad, and `Id.run` takes the result out.
 
 ### `for` Loops
 
@@ -694,7 +692,7 @@ Ranges are written with three dots. `a...b` includes `a` and excludes `b`, `a...
 ['a', 'b', 'c', 'd', 'e']
 ```
 
-You will also meet the older bracket form `[a:b]` and `[a:b:step]`, for `Nat` only, in existing code. In Lean 4.36 it still works and its type is named `Std.Legacy.Range`.
+These ranges work for any type with the needed instances, `Int` and `Fin n` among them, and a range whose lower bound exceeds its upper bound is empty. The older bracket form `[a:b]` and `[a:b:step]`, for `Nat` only, is common in existing code, and [*Programs, Proofs, and Performance*](10-performance.md) uses it. Lean 4.36 accepts it in a `for` loop without a deprecation warning, but its type is now named `Std.Legacy.Range` and it has no `toList`.
 
 Several collections can be traversed in step by separating the clauses with commas. The loop ends when the shortest runs out:
 
@@ -727,7 +725,7 @@ def printArray [ToString α] (xs : Array α) : IO Unit := do
 1: spruce
 ```
 
-Here `h : i ∈ 0...xs.size`, and the tactic that discharges index obligations knows how to turn that into `i < xs.size`.
+Here `h : i ∈ 0...xs.size`, and the tactic that discharges index obligations knows how to turn that into `i < xs.size`. The bracket form binds evidence in the same way.
 
 ### `let mut`
 
@@ -757,7 +755,7 @@ def evenSquares (limit : Nat) : Array Nat := Id.run do
 #[0, 4, 16, 36]
 ```
 
-Assignment targets are variables and patterns of variables, nothing else. Lean 4.36 has no `p.x := 5` or `arr[i] := v`; they are rejected (the first with the "cannot be mutated" error shown below, because `p.x` is read as a new variable name). Write `p := { p with x := 5 }` and `arr := arr.set! i v`. The line `out := out.push (i * i)` looks as if it copies an array per iteration. It does not: `out` is the only reference to the array, so `push` updates it in place, a guarantee of Lean's runtime that [*Programs, Proofs, and Performance*](10-performance.md) explains.
+Assignment targets are variables and patterns of variables, nothing else. Lean 4.36 has no `p.x := 5`, no `arr[i] := v`, and no `x += 1`. The first is rejected with the "cannot be mutated" error shown below, because `p.x` is read as a new variable name; the second is rejected as an invalid pattern; the third does not parse. Write `p := { p with x := 5 }`, `arr := arr.set! i v`, and `x := x + 1`. The line `out := out.push (i * i)` looks as if it copies an array per iteration. It does not: `out` is the only reference to the array, so `push` updates it in place, by the reference-counting rule that [*Programs, Proofs, and Performance*](10-performance.md) explains.
 
 ### `while` and `repeat`
 
@@ -787,7 +785,7 @@ def drain (stream : IO.FS.Stream) : IO Nat := do
 111
 ```
 
-Nobody knows whether `collatzSteps` terminates on every input, and yet the definition is accepted without `partial`. The recursion is not in your function. `while` is `repeat` with a guarded `break`, and `repeat` is a `for` over a one-element type, `Lean.Loop`, whose `ForIn` instance does the unbounded iteration in the library. Your definition calls it and stays an ordinary, non-recursive one. The cost comes due in proofs, a few pages on.
+Nobody knows whether `collatzSteps` terminates on every input, and yet the definition is accepted without `partial`. The recursion is not in your function. `while` is `repeat` with a guarded `break`, and `repeat` is a `for` over a one-element type, `Lean.Loop`. Its `ForIn` instance calls a library function, `repeatM`, whose iteration is a `partial def`. Since `partial` is not contagious (see [*Programs, IO, and Lake*](03-programs.md)), your definition stays an ordinary, non-recursive one. The cost comes due in proofs, in *Proofs Still Go Through* below.
 
 ### What the Compiler Does with It
 
@@ -837,7 +835,7 @@ def sumList' (xs : List Nat) : Nat :=
 
 An early `return` inside a loop adds a slot to the accumulator. The `#print` of `findFirst?` shows `forIn xs (none, ())` with a body that answers `ForInStep.done (some (some x), ())` when it hits the `return`, and a `match` after the loop that returns the stored value if there is one and otherwise carries on.
 
-The design is easiest to remember in terms of this chapter's transformers, which is how its authors present it (Ullrich and de Moura, "`do` Unchained", ICFP 2022). A block with `let mut x : σ` runs in `StateT σ m`, where `m` is the block's own monad: assignment is `set`, reading is `get`. A block with `return` runs in `ExceptT α m`, with `return` as `throw` and a handler around the block that turns the thrown value into the result. `break` and `continue` are two more exception layers around the loop and around its body. The existing actions of `m` are lifted into the temporary stack by the automatic lifting you have already seen. Here are both loops in that style:
+The design is easiest to remember in terms of this chapter's transformers, which is how its authors present it (Sebastian Ullrich and Leonardo de Moura, "'`do`' Unchained: Embracing Local Imperativity in a Purely Functional Language", ICFP 2022). A block with `let mut x : σ` runs in `StateT σ m`, where `m` is the block's own monad: assignment is `set`, reading is `get`. A block with `return` runs in `ExceptT α m`, with `return` as `throw` and a handler around the block that turns the thrown value into the result. `break` and `continue` are two more exception layers around the loop and around its body. The existing actions of `m` are lifted into the temporary stack by the automatic lifting you have already seen. Here are both loops in that style:
 
 ```lean
 def sumListT (xs : List Nat) : Nat :=
@@ -852,7 +850,7 @@ def findFirstT? (p : α → Bool) (xs : List α) : Option α :=
   | .ok () => none
 ```
 
-The elaborator emits the fused, tuple-passing form because it is cheaper, but the transformer reading predicts its behavior. One prediction is worth testing. The state layer for a mutable variable sits on top of the block's monad, as `StateT` sits on top of `ExceptT` in `M1`, so an assignment made inside a `try` body is rolled back if the body throws:
+The elaborator emits the fused, tuple-passing form because it is cheaper, but the transformer reading predicts its behavior. The library makes the reading literal in one place: `ForM.forIn` builds a `forIn` for any type whose `ForM` instance is generic in the monad, by running `forM` in `StateT β (ExceptT β m)`. One prediction deserves a test. The state layer for a mutable variable sits on top of the block's monad, as `StateT` sits on top of `ExceptT` in `M1`, so an assignment made inside a `try` body is rolled back if the body throws:
 
 ```lean
 def rolledBack : Except String Nat := do
@@ -870,7 +868,7 @@ def rolledBack : Except String Nat := do
 Except.ok 0
 ```
 
-A Java or Python programmer would expect `1`. If the variable must keep its value across the `throw`, assign it before the `try`, or keep it in a state layer underneath the exceptions.
+A Java or Python programmer would expect `1`. The same block in `IO`, throwing an `IO.Error`, also returns `0`. For a value that must survive the `throw`, use a state layer underneath the exceptions, or a reference (see *Real Mutable Cells* below).
 
 ### Where Mutation Stops
 
@@ -922,7 +920,7 @@ example : sumList [1, 2, 3] = 6 := rfl
 
 That is the practical argument for the whole design. You can transcribe an algorithm from a textbook, with its indices and accumulators, and what you get is a pure function with an equational theory, not a program you must model before you can reason about it.
 
-Unbounded loops are the exception. The iteration behind `while` and `repeat` is opaque to the kernel, so even a closed instance does not compute inside a proof:
+Unbounded loops are harder. The `partial def` behind `while` and `repeat` is an opaque constant to the kernel, so even a closed instance does not compute inside a proof:
 
 ```lean,nocheck
 example : collatzSteps 1 = 0 := by decide
@@ -935,9 +933,21 @@ to `true` or `false`.
 …
 ```
 
-If you intend to prove something about a loop, write it as a `for` over a range or collection, or as a recursive function with a termination argument (see [*Programs, Proofs, and Performance*](10-performance.md)).
+Lean 4.36 does not leave the loop wholly opaque. `repeatM` is defined so that the library can prove its one-step unfolding equation for every monad with a `Lean.Order.MonadTail` instance, which covers `Id`, `Option`, `Except`, `IO`, and the transformers of this chapter over them. Rewriting with that equation peels off one iteration:
 
-For comparison: Haskell reaches for `forM_` with `State`, or `ST` with `STRef`s, and writes the lifts and the `modifySTRef` calls out; Scala permits a local `var` and trusts you to keep it local; Rust has real mutation, policed by ownership. Lean gives you the syntax of the last two with the semantics of the first.
+```lean
+example : collatzSteps 1 = 0 := by
+  unfold collatzSteps
+  simp only [forIn]
+  rw [Lean.Loop.forIn_eq_of_monadTail]
+  simp
+```
+
+The lemma lives in a module under `Init.Internal`, so expect it to change, and a proof about all inputs still needs an induction that the loop does not supply.
+
+Range loops sit in between. They are total and the library has lemmas about them (`simp` turns a loop over `[0:n]` into a fold over `List.range' 0 n`), but a closed instance, such as a sum over `0...4`, is not proved by `rfl` or `decide` in either range syntax. If you intend to prove something about a loop, write it as a `for` over a list or an array, or as a recursive function with a termination argument (see [*Programs, Proofs, and Performance*](10-performance.md)).
+
+For comparison: Haskell reaches for `forM_` with `State`, or `ST` with `STRef`s, and writes each `modify` or `modifySTRef` out; Scala permits a local `var` and trusts you to keep it local; Rust has real mutation, policed by ownership. Lean gives you the syntax of the last two with the semantics of the first.
 
 ### Exercises
 
@@ -947,21 +957,7 @@ For comparison: Haskell reaches for `forM_` with `State`, or `ST` with `STRef`s,
 4. Give this type a `ForIn` instance that yields `num - 1` down to `0`, and use it in a `for` loop with `break`: `structure AllLessThan where num : Nat`.
 5. Predict the result of this block in `M1` and in `M2` from *Order Matters*, then check: `do try (do modify fun st => { st with vowels := 100 }; throw (.notALetter 'x')) catch _ => pure ()`.
 
-## Other Conveniences
-
-### Pipelines and `do`
-
-The pipeline operators of [*The Core Language*](02-core.md) earn their keep around monadic code. `f <| x` is `f x` with low precedence, the `$` of Haskell, though a trailing `do` or `fun` needs neither. `x |> f` is the F# and Elixir direction, and `x |>.f args` is the same with method lookup on the type of `x`, which saves parentheses in chains like the one that ran a two-layer state above:
-
-```lean
-#eval [3, 1, 2] |>.reverse |>.drop 1 |>.map (· * 10)
-```
-
-```text
-[10, 30]
-```
-
-### Real Mutable Cells
+## Real Mutable Cells
 
 Sometimes you do want a reference: state shared between closures, or state that must survive an exception regardless of the stack. Lean has three forms, all built on one primitive.
 
@@ -998,7 +994,7 @@ def sumTo (n : Nat) : Nat := runST fun σ => do
 5050
 ```
 
-`StateRefT σ m` is a state transformer implemented with a reference. It unfolds to a `ReaderT` whose environment is an `ST.Ref`, and it has the same `MonadState` instance as `StateT`, so code written against `get`, `set` and `modify` runs unchanged. It needs a base monad that can host references, in practice `IO` or something over it. Lean's own elaborator monads are built this way. Use it for the state of a long-running `IO` application; note that, being a reference, its state always survives exceptions, whatever the order of the layers.
+`StateRefT σ m` is a state transformer implemented with a reference. It unfolds to a `ReaderT` whose environment is an `ST.Ref`, and it has the same `MonadState` instance as `StateT`, so code written against `get`, `set` and `modify` runs unchanged. It needs a base monad that can host references: `IO`, `ST σ`, or a stack over one of them. Lean's own elaborator monads are built this way. Use it for the state of a long-running `IO` application. Being a reference, its state survives exceptions whatever the order of the layers.
 
 ```lean
 def tick : StateRefT Nat IO Unit := do
@@ -1021,6 +1017,7 @@ state is 42
 - Order is semantics: `StateT σ (ExceptT ε m)` rolls state back on error, `ExceptT ε (StateT σ m)` keeps it. Unfold the types to see which you have.
 - `return` exits the nearest `do`-block; `pure` does not exit anything.
 - `let mut`, `:=`, `for`, `while`, `repeat`, `break`, and `continue` are syntax for a pure state-and-exit-passing translation built on `ForIn.forIn` and `ForInStep`. A mutable variable can be assigned only within its own `do`-block, not from a closure, and a closure that reads one captures its current value.
-- `for h : i in 0...xs.size` gives the evidence that makes `xs[i]` safe. Ranges are `a...b` and `a...=b`; `[a:b]` is the legacy form.
-- `for` loops over lists, arrays, and ranges can be reasoned about with `simp` and `rfl`. `while` and `repeat` need no `partial`, and are opaque in proofs.
+- `for h : i in 0...xs.size` gives the evidence that makes `xs[i]` safe. Ranges are `a...b` and `a...=b`; `[a:b]` is the legacy form, still accepted. Assignment targets are variables only: no `p.x := v`, `arr[i] := v`, or `x += 1`.
+- `for` loops over lists and arrays simplify to folds with `simp`, and closed instances reduce by `rfl`. Range loops have lemmas but do not reduce by `rfl`. `while` and `repeat` need no `partial` because the library's `repeatM` holds it; the kernel cannot evaluate them, and proofs go through a one-step unfolding lemma.
+- An assignment inside a `try` body is undone when the body throws, in `IO` as in any other monad.
 - For a real mutable cell use `IO.Ref`, `ST` with `runST`, or `StateRefT`.

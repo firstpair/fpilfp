@@ -1,8 +1,8 @@
 # Type Classes
 
-You have met this feature under another name. Haskell calls it a type class, Rust a trait, Scala a `given` (formerly an implicit), and OCaml or SML programmers get the same effect by passing modules to functors by hand. Clojure protocols and Erlang behaviours are the dynamically typed relatives: a named set of operations that several types implement, with the implementation picked at run time from the value in hand. Lean's version picks the implementation at compile time, from types, and it can pick on the *result* type as well as on the arguments, which is how a bare `0` or `default` gets a meaning.
+You have met this feature under another name. Haskell calls it a type class and Rust a trait; Scala writes a trait with `given` instances (implicits before Scala 3); OCaml and SML programmers get the same effect by passing modules to functors by hand. Clojure and Elixir protocols are the dynamically typed relatives: a named set of operations that several types implement, with the implementation picked at run time from the value in hand. An Erlang behaviour is the same contract with the implementing module named explicitly. Lean's version picks the implementation at compile time, from types, and it can pick on the *result* type as well as on the arguments, which is how a bare `0` or `default` gets a meaning.
 
-Four facts place Lean among its neighbours.
+Four facts place Lean among its neighbors.
 
 A class is a structure. Declaring `class Add (α : Type)` declares a structure type whose fields are the methods. This is the dictionary that Haskell compilers build behind the scenes, except that in Lean it is an ordinary type you can name, inspect with `#print`, and construct with `{ … }` or `⟨…⟩`.
 
@@ -10,9 +10,9 @@ An instance is a value of that structure, registered in a table. `instance : Add
 
 An *instance-implicit argument*, written in square brackets as in `[Add α]`, is an argument the elaborator fills in by searching that table. The search is a small logic program: instances may themselves take instance-implicit arguments, and the search recurses and backtracks.
 
-A class can take any arguments at all: several types, type constructors, other instances, and ordinary values such as the number `3` or a particular list. Classes indexed by values have no direct counterpart in Haskell or Rust, and the chapter leans on them twice: for numeric literals and for coercions.
+A class can take any arguments at all: several types, type constructors, other instances, and ordinary values such as the number `3` or a particular list. Haskell's type-level literals and Rust's const generics come nearest to a class indexed by a value, but in Lean the argument is an ordinary term. The chapter leans on such classes twice: for numeric literals and for coercions.
 
-What Lean does not give you is global coherence. Haskell promises at most one instance per class and type in a whole program, and Rust's orphan rule enforces the same thing for traits; libraries such as ordered maps depend on the promise. Lean, like Scala, makes no such promise. Two instances of `Ord Nat` may coexist, instances can be local to a section, scoped to a namespace, or given priorities, and which one a call site uses depends on what is visible there. In practice the standard library declares one canonical instance per class and type and everybody uses it, but the guarantee is social. When the choice of instance matters to the meaning of a type, Lean's answer is to put the instance in the type, or to prove that the choice does not matter. Dependent types make both options available.
+What Lean does not give you is global coherence. Haskell expects at most one instance per class and type in a whole program, and Rust's coherence and orphan rules enforce the same thing for traits; libraries such as ordered maps depend on it. Lean, like Scala, makes no such promise. Two instances of `Ord Nat` may coexist, instances can be local to a section, scoped to a namespace, or given priorities, and which one a call site uses depends on what is visible there. In practice the standard library declares one canonical instance per class and type and everybody uses it, but that is a convention and not a guarantee. When the choice of instance matters to the meaning of a type, Lean's answer is to put the instance in the type, or to prove that the choice does not matter. Dependent types make both possible.
 
 ## Classes Are Structures, Instances Are Values
 
@@ -149,7 +149,7 @@ class OfNat (α : Type) (_ : Nat) where
   ofNat : α
 ```
 
-`OfNat α n` says "the literal `n` has a meaning at type `α`", and the method `ofNat` is that meaning. It is a constant, not a function, because the number arrived as an argument to the class. When the elaborator sees `7` where a `Pos` is expected, it looks for an instance of `OfNat Pos 7`. An instance can therefore exist for some numbers and not for others.
+`OfNat α n` says "the literal `n` has a meaning at type `α`", and the method `ofNat` is that meaning. It is a constant, not a function, because the number arrived as an argument to the class. When the elaborator sees `7` where a `Pos` is expected, it looks for an instance of `OfNat Pos 7`, and an instance can exist for some numbers and not for others.
 
 For `Pos`, the numbers that should work are those of the form `n + 1`:
 
@@ -192,7 +192,7 @@ due to the absence of the instance above
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
-This is a compile-time rejection of a particular literal at a particular type, obtained with a class and no special compiler support. The same mechanism lets a library accept only in-range literals for a bounded type, or offer `0` and `1` but nothing else for a type that has only those.
+This is a compile-time rejection of a particular literal at a particular type, obtained with a class and no special compiler support. A type for which only `0` or `1` makes sense can offer those and nothing else. The library has classes `Zero` and `One` for that case, and instances connect them to `OfNat α 0` and `OfNat α 1` in both directions.
 
 The signature of the method shows how a value-indexed class is called:
 
@@ -226,7 +226,7 @@ def List.sumOfContents [Add α] [OfNat α 0] : List α → α
 @List.sumOfContents : {α : Type u_1} → [Add α] → [OfNat α 0] → List α → α
 ```
 
-A Haskell signature would read `(Add a, OfNat a 0) => [a] -> a`, with constraints set apart from arguments. In Lean they are arguments like the others, in sequence with them, distinguished only by the bracket that says how they get filled in. There are three kinds of binder to keep straight: `(x : T)` is supplied by the caller, `{x : T}` is solved by unification, and `[T]` or `[x : T]` is solved by instance search. The requirement `OfNat α 0` asks for exactly one literal, and `Pos` cannot meet it:
+A Haskell signature would read `(Add a, OfNat a 0) => [a] -> a`, with constraints set apart from arguments. In Lean they are arguments like the others, in sequence with them, and the bracket says how each gets filled in: `(x : T)` is supplied by the caller, `{x : T}` is solved by unification, and `[T]` or `[x : T]` is solved by instance search. The requirement `OfNat α 0` (which could equally be written `Zero α`) asks for exactly one literal, and `Pos` cannot meet it:
 
 ```lean,nocheck
 #eval [(1 : Pos), 2].sumOfContents
@@ -260,7 +260,7 @@ instance [Add α] : Add (PPoint α) where
 
 This is Haskell's `instance Add a => Add (PPoint a)` or Rust's `impl<T: Add> Add for PPoint<T>`. In dictionary terms it is a function from `Add α` to `Add (PPoint α)`, and the instance used above is that function applied to the `Add Pos` instance.
 
-Look again at where the instance argument sits in a method's type:
+The position of the instance argument in a method's type is deliberate:
 
 ```lean
 #check @Add.add
@@ -270,7 +270,7 @@ Look again at where the instance argument sits in a method's type:
 @Add.add : {α : Type u_1} → [self : Add α] → α → α → α
 ```
 
-`α` is implicit, found by unification from the explicit arguments or the expected type, and only then does the search for `Add α` run. `OfNat.ofNat` had the literal explicit instead, because an instance cannot be found until the number is known and there is no later argument from which to infer it. When you design a class, the same reasoning tells you which class parameters callers will have to write down.
+`α` is implicit, found by unification from the explicit arguments or the expected type, and only then does the search for `Add α` run. `OfNat.ofNat` had the literal explicit instead, because an instance cannot be found until the number is known and there is no later argument from which to infer it. When you design a class, the same reasoning tells you which of its parameters callers will have to write down.
 
 ### Exercises
 
@@ -368,9 +368,9 @@ instance : HPlus Pos Nat Pos where
 "8"
 ```
 
-Haskell programmers will recognize a functional dependency, `class HPlus a b c | a b -> c`, and Rust programmers an associated type: Rust's own `Add<Rhs>` trait has `type Output`. The difference is that `outParam` is a directive to the search procedure and not a checked property. Nothing stops you from declaring `HPlus Nat Pos Pos` and `HPlus Nat Pos Nat` together; search will take whichever it tries first. An out-param is a promise that the inputs determine the output, and keeping it is your job.
+Haskell programmers will recognize a functional dependency, `class HPlus a b c | a b -> c`, and Rust programmers an associated type: Rust's own `Add<Rhs>` trait has `type Output`. The difference is that `outParam` is a directive to the search procedure and not a checked property. Nothing stops you from declaring `HPlus Nat Pos Pos` and `HPlus Nat Pos Nat` together, and search will take whichever it tries first. That the inputs determine the output is a promise you make and Lean does not check.
 
-Out-params are the mechanism behind several classes later in the book. In `GetElem` the collection and index types determine the element type. In `MonadState σ m` the monad determines its state type (see [*Monad Transformers and Imperative `do`*](07-transformers.md)).
+Several classes later in the book rely on out-params. In `GetElem`, below, the collection and index types determine the element type. In `MonadState σ m` the monad determines its state type (see [*Monad Transformers and Imperative `do`*](07-transformers.md)).
 
 ### Default Instances
 
@@ -405,7 +405,7 @@ end Defaulted
 HPlus.hPlus 5 : Nat → Nat
 ```
 
-Default instances are a last resort. The elaborator first does everything it can with unification and ordinary search, postponing the problems that are stuck, and only when no further progress is possible does it try default instances on what remains. They never override information that is present.
+Default instances are a last resort. The elaborator first does everything it can with unification and ordinary search, postponing the problems that are stuck, and only when no further progress is possible does it try default instances on what remains. They never override information that is present. They can still surprise you: a default that fires where you did not expect it gives an expression a type you did not intend, and the error appears somewhere else.
 
 The standard library uses them in two places you depend on constantly. The homogeneous instances for the arithmetic operators are defaults, so `fun x => x + 1` has a type without annotations. And the instance `OfNat Nat n` is a default at a lower priority, so a literal with no other constraint is a `Nat`:
 
@@ -417,7 +417,7 @@ The standard library uses them in two places you depend on constantly. The homog
 fun x => x + 1 : Nat → Nat
 ```
 
-This is the job that Haskell's `default (Integer, Double)` declaration does for numeric classes, generalized to any class and declared per instance.
+Haskell's `default (Integer, Double)` declaration does this job for numeric classes. Lean's version works for any class and is declared per instance, with an optional priority.
 
 A heterogeneous instance earns its keep on scaling, where the operands differ in kind:
 
@@ -432,7 +432,7 @@ instance [Mul α] : HMul (PPoint α) α (PPoint α) where
 { x := 5.000000, y := 7.400000 }
 ```
 
-The literal `2.0` gets its type from the instance: the left operand is a `PPoint Float`, the only `HMul (PPoint Float) β γ` instance that unifies has `β := Float`, and so the literal is elaborated as a `Float`.
+The literal `2.0` does not get its type from this instance, because the right operand's type is an input and search will not guess it. Defaults settle it. The homogeneous default for `*` does not apply, since there is no `Mul (PPoint Float)`; the default instance for decimal literals then makes `2.0` a `Float`, and only at that point does the search for `HMul (PPoint Float) Float γ` run. Write `* 2` and the literal defaults to `Nat`, and the error asks for `HMul (PPoint Float) Nat ?m.1`.
 
 ## How Instance Search Works
 
@@ -443,7 +443,7 @@ When the elaborator needs a value of type `C a b`, where `C` is a class, it runs
 3. Try each candidate by unifying its conclusion with the goal. On success, the candidate's own instance-implicit arguments become new goals, solved the same way.
 4. If a subgoal fails, backtrack to the next candidate. The first complete solution wins.
 
-Haskell commits to an instance by looking at the instance head alone and never backtracks; Lean's search does backtrack, and it tables solved subgoals so that diamond-shaped class hierarchies do not cause exponential work. Scala's implicit resolution is the nearest relative.
+Haskell commits to an instance by looking at the instance head alone and never backtracks. Lean's search does backtrack, and it tables solved subgoals so that diamond-shaped class hierarchies do not cause exponential work. Where two candidates both succeed, Lean takes the first and reports no ambiguity.
 
 `#synth` runs the search for a given class application and prints the result. Turning on the trace option shows the steps:
 
@@ -455,6 +455,7 @@ set_option trace.Meta.synthInstance true in
 ```
 
 ```text
+instAddPPoint
 instAddPPoint
 [Meta.synthInstance] ✅️ Add (PPoint Pos)
   [Meta.synthInstance] ✅️ new goal Add (PPoint Pos)
@@ -468,7 +469,7 @@ instAddPPoint
   [Meta.synthInstance] result instAddPPoint
 ```
 
-Each `instances` line lists the candidates for a goal, to be tried from the right. The two `Lean.Grind` entries are library instances that derive `Add` from richer algebraic classes; they come last here and are never reached. `apply @instAddPPoint` succeeds and leaves the subgoal `Add Pos`, which `instAddPos` closes.
+Both commands answer `instAddPPoint`, and the trace of the second follows. Each `instances` line lists the candidates for a goal, to be tried from the right. The two `Lean.Grind` entries are library instances that derive `Add` from richer algebraic classes; they come last here and are never reached. `apply @instAddPPoint` succeeds and leaves the subgoal `Add Pos`, which `instAddPos` closes.
 
 In a term, `inferInstance` is the function that asks for an instance of whatever type is expected. Its definition is the identity on an instance-implicit argument:
 
@@ -484,7 +485,7 @@ example : Add (PPoint Pos) := inferInstance
 
 ### Choosing Among Instances
 
-Because instances are definitions, the tools that control definitions control instances. A `local instance` disappears at the end of the enclosing section or file. A `scoped instance` is active only while its namespace is open. `instance (priority := low)` and `(priority := high)` reorder candidates. And any instance-implicit argument can be supplied by hand, by name or with `@`:
+Because instances are definitions, the tools that control definitions control instances. A `local instance` disappears at the end of the enclosing section or namespace. A `scoped instance` is active only while its namespace is open. `instance (priority := low)` and `(priority := high)` reorder candidates. And any instance-implicit argument can be supplied by hand, by name or with `@`:
 
 ```lean
 namespace Tropical
@@ -510,11 +511,11 @@ def List.sumWith [inst : Add α] [OfNat α 0] : List α → α
 7
 ```
 
-The same list at the same type has two sums, depending on which instance of `Add Nat` the call site sees. This is the incoherence that Haskell and Rust rule out, and in exchange you never need a newtype wrapper to get a second instance. The risk is the familiar one from Scala: a structure built with one instance and consumed with another. Lean's libraries deal with it by restraint (one global instance per class and type, alternatives scoped or passed explicitly) and, where it matters, by stating lemmas about a specific instance.
+The same list at the same type has two sums, depending on which instance of `Add Nat` the call site sees. This is the incoherence that Haskell and Rust rule out, and in exchange you never need a newtype wrapper to get a second instance. The risk is the one Scala programmers know: a data structure built with one instance and consumed with another. Lean's libraries deal with it by restraint (one global instance per class and type, alternatives scoped or passed explicitly) and, where it matters, by stating lemmas about a specific instance.
 
 ### Reading Search Failures
 
-Three messages account for nearly every instance problem.
+Nearly every instance problem takes one of three forms.
 
 `failed to synthesize instance of type class`, followed by a class application with no metavariables in its inputs, means the search ran and found nothing. Read the displayed goal literally: it tells you which type, after all elaboration, the instance was wanted at, and that type is often not the one you had in mind.
 
@@ -544,9 +545,9 @@ Note: Lean will not try to resolve this typeclass instance problem because the t
 …
 ```
 
-Haskell would generalize this binding to `ToString a => a -> String`. Lean never infers a class constraint for you. Either `x` gets a type, or you write the `[ToString α]` binder yourself.
+For the function binding `describe x = show x`, Haskell infers `Show a => a -> String`. Lean never infers a class constraint for you. Either `x` gets a type, or you write the `[ToString α]` binder yourself.
 
-The third is not a message but its absence: the program compiles and uses an instance you did not expect. `#synth`, or hovering over the operator in your editor, shows which one was chosen.
+The third problem produces no message: the program compiles and uses an instance you did not expect. `#synth`, or hovering over the operator in your editor, shows which one was chosen.
 
 ## Indexing Is a Class
 
@@ -559,12 +560,12 @@ class GetElem (coll : Type) (idx : Type)
   getElem : (xs : coll) → (i : idx) → valid xs i → elem
 ```
 
-The collection and index types select the instance. The instance then determines the element type and a predicate `valid` stating what it means for an index to be in bounds for a given collection. The method's third argument is a proof of `valid xs i`. A class method that demands evidence is unremarkable in Lean, since a proof is one more argument, and it is what lets a single notation be total for arrays, lists, strings, maps and anything you define. `xs[i]` expands to a call of `getElem` whose proof argument is found by a tactic that tries the hypotheses in scope and some arithmetic.
+The collection and index types select the instance. The instance then determines the element type and a predicate `valid` that says which indices each collection accepts. The method's third argument is a proof of `valid xs i`. A class method that demands evidence is unremarkable in Lean, since a proof is one more argument, and it is what lets a single notation be total for arrays, lists, maps and anything you define. `xs[i]` expands to a call of `getElem` whose proof argument is found by a tactic that tries the hypotheses in scope and some arithmetic.
 
 A list that cannot be empty makes a small test case:
 
 ```lean
-structure NonEmptyList (α : Type) : Type where
+structure NonEmptyList (α : Type) where
   head : α
   tail : List α
 deriving Repr
@@ -593,7 +594,7 @@ def NonEmptyList.get (xs : NonEmptyList α) (i : Nat)
   | n + 1 => xs.tail[n]
 ```
 
-The inner `xs.tail[n]` is itself a bounds-checked access, into a `List`. Its obligation is `n < xs.tail.length`, and the tactic discharges it from `ok`, which in the second arm reads `n + 1 ≤ xs.tail.length`. `inBounds` is an `abbrev` and not a `def` so that tactics see through it to the inequality.
+The inner `xs.tail[n]` is itself a bounds-checked access, into a `List`. Its obligation is `n < xs.tail.length`, and the tactic discharges it from `ok`, which in the second arm reads `n + 1 ≤ xs.tail.length`. `inBounds` is an `abbrev` and not a `def` so that the tactic sees through the name to the inequality it knows how to solve.
 
 The instance hands the pieces to the class:
 
@@ -625,7 +626,7 @@ error: failed to prove index is valid, possible solutions:
 ⊢ idahoSpiders.inBounds 9
 ```
 
-Since the index type is an input, a new index type for an old collection is another instance. `Pos` can index a `List`, with the understanding that it cannot reach element zero:
+Since the index type is an input, a new index type for an old collection is another instance. `Pos` can index a `List`, though it cannot reach element zero:
 
 ```lean
 instance : GetElem (List α) Pos α (fun xs i => i.toNat < xs.length) where
@@ -638,13 +639,15 @@ instance : GetElem (List α) Pos α (fun xs i => i.toNat < xs.length) where
 "c"
 ```
 
+The index need not be a number, and `valid` need not exclude anything: an instance `GetElem (PPoint α) Bool α (fun _ _ => True)` could select a coordinate, with every index in bounds.
+
 ## The Standard Classes
 
-Most of the classes you already expect exist under predictable names. The table lists the ones this book uses, and the notes after it cover what is particular to Lean.
+The classes you expect exist under predictable names. The table lists the ones this book uses, and the notes after it cover what is particular to Lean.
 
 | Class | Methods and notation | Remarks |
 |---|---|---|
-| `Add`, `Sub`, `Mul`, `Div`, `Mod`, `Neg` | `+ - * / %`, prefix `-` | each binary one has an `H`-prefixed heterogeneous form with an out-param |
+| `Add`, `Sub`, `Mul`, `Div`, `Mod`, `Pow`, `Neg` | `+ - * / % ^`, prefix `-` | each binary one has an `H`-prefixed heterogeneous form with an out-param |
 | `OfNat α n` | numeric literals | indexed by the literal |
 | `BEq` | `==`, `!=` | returns `Bool` |
 | `DecidableEq` | `=` in `if`, `decide` | a decision procedure for the proposition `a = b` |
@@ -658,9 +661,11 @@ Most of the classes you already expect exist under predictable names. The table 
 | `GetElem` | `xs[i]` | previous section |
 | `Functor` | `<$>`, `Functor.map` | [*Functors, Applicatives, and Monads*](06-monads.md) continues from here |
 
+The bitwise operators `&&&`, `|||`, `^^^`, `<<<`, `>>>` and prefix `~~~` follow the arithmetic pattern, with instances for the fixed-width integer types. Their homogeneous classes are `AndOp`, `OrOp`, `XorOp`, `ShiftLeft`, `ShiftRight` and `Complement`; `And` and `Or` were already taken by the logical connectives.
+
 ### Two Equalities
 
-`x == y` is `BEq.beq x y`, a function returning `Bool` that someone wrote or derived. `x = y` is a proposition, a type in `Prop` as in [*Propositions, Proofs, and Indexing*](04-evidence.md), and it exists for every type whether or not anything can compute it.
+`x == y` is `BEq.beq x y`, a function returning `Bool` that someone wrote or derived. `x = y` is a proposition, a type in `Prop` as in [*Propositions, Proofs, and Indexing*](04-evidence.md), and it can be stated at every type whether or not anything can compute it.
 
 ```lean
 #check 2 == 3
@@ -672,7 +677,7 @@ Most of the classes you already expect exist under predictable names. The table 
 2 = 3 : Prop
 ```
 
-`if` takes a proposition, and it compiles only when instance search finds a `Decidable` instance for that proposition: a procedure that returns either a proof or a refutation. `Decidable` is a class indexed by a proposition, and `DecidableEq α` abbreviates "`Decidable (a = b)` for all `a b : α`". For types with decidable equality, `if x = y then … else …` works and is idiomatic. For functions it cannot:
+`if` takes a proposition, and it compiles only when instance search finds a `Decidable` instance for that proposition, as [*Propositions, Proofs, and Indexing*](04-evidence.md) described. `Decidable` is a class indexed by a proposition, and `DecidableEq α` abbreviates "`Decidable (a = b)` for all `a b : α`". For types with decidable equality, `if x = y then … else …` works and is idiomatic. For functions it cannot:
 
 ```lean,nocheck
 #eval if (fun (x : Nat) => 1 + x) = Nat.succ then "yes" else "no"
@@ -686,13 +691,13 @@ error(lean.synthInstanceFailed): failed to synthesize instance of type class
 
 The proposition is well-formed, and it happens to be provable. What is missing is an algorithm, and the error says so in the language of instances.
 
-`BEq` carries no laws. A `BEq` instance may be any function to `Bool`, and separate classes (`ReflBEq`, `LawfulBEq`) state that it is reflexive or that it agrees with `=`. `DecidableEq` agrees with `=` by construction, so prefer it when you have the choice, and derive both when a library wants `==`.
+`BEq` carries no laws. A `BEq` instance may be any function to `Bool`, and separate classes (`ReflBEq`, `LawfulBEq`) state that it is reflexive or that it agrees with `=`. `DecidableEq` agrees with `=` by construction, and a library instance turns it into a lawful `==`, so prefer it when you have the choice.
 
 ### Ordering
 
 `<` and `≤` work the same way as `=`: `LT.lt` and `LE.le` return propositions, and `x < y` is usable in an `if` because an instance such as `Nat.decLt` decides it. `>` and `≥` are notations that flip their arguments. The `≤` is typed `\le`, or spelled `<=`.
 
-`Ord` is the computational class: `compare` returns an `Ordering`, and it is what sorting functions and ordered maps take. An `Ord` instance does not by itself give you `<`. If you want the operators, say so:
+`Ord` is the computational class: `compare` returns an `Ordering` in one traversal, and it is what ordered maps such as `Std.TreeMap` take. An `Ord` instance does not by itself give you `<`. If you want the operators, say so:
 
 ```lean
 structure Version where
@@ -711,11 +716,29 @@ Ordering.gt
 false
 ```
 
-`ltOfOrd` defines `a < b` as `compare a b = .lt`, a proposition about a computed value, and is therefore decidable.
+`ltOfOrd` defines `a < b` as `compare a b = .lt`, an equation between computed values, and the library has a `Decidable` instance for it.
+
+When you define `<` yourself, decidability does not come along, even if the definition is an obviously decidable proposition:
+
+```lean
+instance : LT Pos where
+  lt x y := x.toNat < y.toNat
+
+instance {x y : Pos} : Decidable (x < y) :=
+  inferInstanceAs (Decidable (x.toNat < y.toNat))
+
+#eval (3 : Pos) < 5
+```
+
+```text
+true
+```
+
+Without the second instance the `#eval` fails for want of `Decidable (3 < 5)`. Instance search does not unfold `x < y` to its definition while it looks for a `Decidable` instance, so it never sees the `Nat` comparison underneath. `inferInstanceAs` runs the search at the type you name and lets the elaborator, which does unfold, check that the two types agree.
 
 ### Deriving
 
-The `deriving` clause after a declaration asks the compiler to write instances. The derivable classes you will use most are `BEq`, `DecidableEq`, `Hashable`, `Ord`, `Repr` and `Inhabited`. For a type that already exists, including one from another library, there is a standalone command:
+The `deriving` clause after a declaration asks the compiler to write instances. The derivable classes you will use most are `BEq`, `DecidableEq`, `Hashable`, `Ord`, `Repr` and `Inhabited`. For a type that already exists, including one from another library (Lean has no orphan rule to object), there is a standalone command:
 
 ```lean
 deriving instance BEq, Hashable for Pos
@@ -732,7 +755,7 @@ true
 
 Derived structural instances are for types whose representation is canonical. If two different values of your type should count as equal, write `BEq` and `Hashable` by hand and keep them consistent.
 
-Lean has no deriving for `Functor`. Derive handlers are compiler plugins written in Lean, so libraries can add their own.
+Asking for a class that has no handler, such as `ToString` or `Functor`, is an error: `No deriving handlers have been implemented for class`. Derive handlers are compiler plugins written in Lean, so libraries can add their own.
 
 ### Display
 
@@ -758,7 +781,7 @@ instance : HAppend (NonEmptyList α) (List α) (NonEmptyList α) where
 
 ### Functors
 
-`Functor` is a class over a type constructor, `f : Type → Type` up to universe levels:
+`Functor` is a class over a type constructor, `f : Type → Type` up to universe levels. The instance is therefore for `NonEmptyList` and not for `NonEmptyList α`:
 
 ```lean
 #check @Functor.map
@@ -774,21 +797,21 @@ instance : Functor NonEmptyList where
 { head := 2, tail := [3, 4] }
 ```
 
-Two details differ from Haskell. The class has a second method, `mapConst` (Haskell's `<$`), with a default definition in terms of `map`; class fields may have defaults, written `field : T := value`, and an instance overrides one only for efficiency. And the functor laws are not a comment in the documentation. They are a second class, `LawfulFunctor f`, whose fields are proofs of `id <$> x = x` and of the composition law. `Functor` itself demands no proofs, so an unlawful instance compiles; a theorem that needs the laws asks for `[LawfulFunctor f]` and cannot be applied to it. The next chapter returns to this split between operations and laws.
+Two details differ from Haskell, and [*Functors, Applicatives, and Monads*](06-monads.md) treats both, along with the two universe levels in the type above. The class has a second method, `mapConst` (Haskell's `<$`), with a default definition in terms of `map`; class fields may have defaults, written `field : T := value`. And the functor laws are a second class, `LawfulFunctor f`, whose fields are proofs. `Functor` itself demands none, so an unlawful instance compiles.
 
 ### `Inhabited`
 
-`Inhabited α` supplies one element, `default`, and no promise about which. It is how Lean keeps partial-looking operations total: `xs[i]!` and `partial def` both require the result type to be inhabited, so that there is a value for the logic to assign when the run-time behavior is a panic or a loop. The method takes no arguments, so the instance is selected purely by the expected type, the dispatch on result type that protocols in Clojure or Erlang cannot do.
+`Inhabited α` supplies one element, `default`, and no promise about which. It is how Lean keeps partial-looking operations total: `xs[i]!` and `partial def` both require the result type to be inhabited, so that there is a value for the logic to assign when the run-time behavior is a panic or a loop. The method takes no arguments, so the instance is selected by the expected type alone, a dispatch on result type that Clojure and Elixir protocols cannot perform.
 
 ### Exercises
 
 1. Given `inductive BinTree (α : Type) | leaf | branch (l : BinTree α) (x : α) (r : BinTree α)`, write its `Functor` instance. Then state the identity law for it as an `example` with a concrete tree and prove it by `rfl`.
-2. Write an instance `HAppend (List α) (NonEmptyList α) (NonEmptyList α)`. The match on the left list decides where the head comes from. Confirm with `#check` that `["x"] ++ idahoSpiders` is a `NonEmptyList String`. Then try `[] ++ idahoSpiders`, read the "stuck" error, and find the smallest annotation that repairs it.
+2. Write an instance `HAppend (List α) (NonEmptyList α) (NonEmptyList α)`. The match on the left list decides where the head comes from. Confirm with `#check` that `["x"] ++ idahoSpiders` is a `NonEmptyList String`. Then `#check [] ++ idahoSpiders`, explain the metavariable in the result, and find the smallest annotation that removes it.
 3. Derive `Ord` for `Pos` and compare the result of `compare (2 : Pos) 10` with what `compare` on `toNat` gives. Is the derived order the numeric one? Why?
 
 ## Coercions
 
-A coercion is a function the elaborator inserts by itself when a term has one type and its context wants another. Haskell has none, which is why Haskell code is full of `fromIntegral`. Rust's `From` and `Into` must be called, though `Deref` and a few built-in conversions apply silently. Scala's implicit conversions are the closest thing, and Lean's coercions have the same benefits and the same hazards. They exist in Lean mainly for mathematics, where a natural number is used as an integer and a subgroup as a set without comment, but the standard library uses them in programs too: a `String` is accepted where a `System.FilePath` is wanted.
+A coercion is a function the elaborator inserts by itself when a term has one type and its context wants another. Haskell has none, which is why Haskell code is full of `fromIntegral`. Rust's `From` and `Into` must be called, though `Deref` and a few built-in conversions apply silently. Scala's implicit conversions are the closest relative, with the same benefits and the same hazards. Coercions exist in Lean mainly for mathematics, where a natural number is used as an integer and a subgroup as a set without comment, but the standard library uses them in programs too: a `String` is accepted where a `System.FilePath` is wanted.
 
 ### `Coe`
 
@@ -827,7 +850,7 @@ def deep : Option (Option (Option String)) :=
 some (some (some "nested"))
 ```
 
-The chaining is why coercion is spread over a family of classes (`Coe`, `CoeTail`, `CoeHead`, `CoeOut` and others) that fix which coercions may appear where in a chain and keep search from looping. Declare your own with `Coe` unless a library's documentation tells you otherwise.
+The chaining is why coercion is spread over a family of classes (`Coe`, `CoeTail`, `CoeHead`, `CoeOut` and others) that fix which coercions may appear where in a chain and keep search from looping. Declare your own with `Coe` unless a library's documentation says otherwise.
 
 ### When a Coercion Fires
 
@@ -921,15 +944,7 @@ def foldMap (M : Monoid) (f : α → M) (xs : List α) : M :=
 
 In `f : α → M` and `soFar : M`, the value `M` stands where a type must be, and the coercion turns it into `M.Carrier`. OCaml and SML readers will see a first-class module with an abstract type member, and a function whose result type depends on which module it was given.
 
-The library has one `CoeSort` instance that every program uses: from `Bool` to `Prop`, sending `b` to `b = true`. It is what lets `if` take a `Bool` although it is defined on decidable propositions:
-
-```lean
-#check fun (b : Bool) => if b then 1 else 2
-```
-
-```text
-fun b => if b = true then 1 else 2 : Bool → Nat
-```
+The library has one `CoeSort` instance that every program uses: from `Bool` to `Prop`, sending `b` to `b = true`. It is the coercion that [*Propositions, Proofs, and Indexing*](04-evidence.md) showed letting `if` take a `Bool`.
 
 `CoeFun` applies where a term is in function position and is not a function. Its second parameter is an out-param computing the function type, possibly from the value:
 
@@ -988,9 +1003,9 @@ Pos.toNat 3 + 5 : Nat
 idahoSpiders.head :: idahoSpiders.tail ++ ["Trapdoor Spider"] : List String
 ```
 
-The elaborator for arithmetic operators looks at all the operand types first and, if coercions can bring them to a common type, inserts them before it ever searches for a heterogeneous instance. The sum is the same number at a different type, and the appended list has quietly stopped being non-empty: the `HAppend (NonEmptyList α) (List α) (NonEmptyList α)` instance from the previous section is no longer consulted. Nothing warned you. If you did the `HAppend` exercise above, your instance has met the same fate.
+The elaborator for arithmetic operators looks at all the operand types first and, if coercions can bring them to a common type, inserts them before it ever searches for a heterogeneous instance. The sum is the same number at a different type, and the appended list has quietly stopped being non-empty: the `HAppend (NonEmptyList α) (List α) (NonEmptyList α)` instance defined under *Appending* is no longer consulted. Nothing warned you. If you did the `HAppend` exercise above, your instance has met the same fate.
 
-Error messages also get harder to read, since a failed coercion is reported as the original mismatch, with no record of the conversions that were considered. And a `Coe` instance is global to everything that imports its module. Reserve coercions for conversions that lose nothing and surprise nobody: an embedding of a smaller type in a larger one, a wrapper to its contents. For anything else, a named function such as `Pos.toNat` costs the reader less.
+Error messages also get harder to read, since a failed coercion is reported as the original mismatch, with no record of the conversions that were considered. And a `Coe` instance, unless declared `local` or `scoped`, reaches everything that imports its module. Reserve coercions for conversions that lose nothing and surprise nobody: an embedding of a smaller type in a larger one, a wrapper to its contents. For anything else, a named function such as `Pos.toNat` costs the reader less.
 
 ### Exercise
 
@@ -998,9 +1013,9 @@ Write a `CoeDep` instance that coerces a `Nat` of the form `n + 1` to `Pos`. Con
 
 ## A Structure or a Class?
 
-`Monoid` above is a structure passed explicitly; `Add` is a class found by search. The two are the same kind of object, and `class` versus `structure` is a decision about call sites. You can go either way after the fact: an instance-implicit argument can be given by hand, as `sumWith (inst := …)` showed, and a structure value can be made available to search with a `let` or `have` whose type is a class.
+`Monoid` above is a structure passed explicitly; `Add` is a class found by search. The two are the same kind of object, and `class` versus `structure` is a decision about call sites. You can go either way after the fact: an instance-implicit argument can be given by hand, as `sumWith (inst := …)` showed, and a local `let` or `have` whose type is a class puts a hand-built value within reach of search.
 
-Use a class when a type has one implementation that every caller means, when the argument would otherwise be threaded through many layers, or when notation depends on it. Use an explicit structure when a type has several equally good implementations (`Nat` is a monoid under both `+` and `*`, and `foldMap` asks you to say which), when the implementation is chosen at run time, or when a reader of the call site needs to see the choice. OCaml's habit of passing modules explicitly and Haskell's habit of newtypes such as `Sum` and `Product` are two responses to the second situation. In Lean the explicit argument is usually the simpler one.
+Use a class when a type has one implementation that every caller means, when the argument would otherwise be threaded through many layers, or when notation depends on it. Use an explicit structure when a type has several equally good implementations (`Nat` is a monoid under both `+` and `*`, and `foldMap` asks you to say which), when the implementation is chosen at run time, or when a reader of the call site needs to see the choice. OCaml's habit of passing modules explicitly and Haskell's newtypes such as `Sum` and `Product` are two responses to the second situation. In Lean the explicit argument is usually the simpler one.
 
 A few conveniences shorten work with either:
 
