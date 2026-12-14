@@ -1,0 +1,7 @@
+name = "insertionSort"
+version = "0.1.0"
+defaultTargets = ["sort"]
+
+[[lean_exe]]
+name = "sort"
+root = "Main"
