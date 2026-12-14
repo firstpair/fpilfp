@@ -1,7 +1,7 @@
 # FirstPair Library Contract
 
 slug: fpilfp
-shelf: howto
+shelf: querygraph
 default_edition: full
 
 This file is the library deployment contract read by the centralized FirstPair
