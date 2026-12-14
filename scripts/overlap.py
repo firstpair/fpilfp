@@ -16,8 +16,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CODE = re.compile(r"^```.*?^```[ \t]*$", re.S | re.M)
 
 
+# The credit line the license requires, book titles, and URLs are verbatim by
+# necessity; they are not prose and are left out of the comparison.
+REQUIRED = re.compile(
+    r"https?://\S+|David Thrane Christiansen|Functional Programming in Lean"
+    r"|Microsoft Corporation 2023|Lean FRO,? LLC 2023\S*", re.I)
+
+
 def prose(path: pathlib.Path) -> str:
-    return re.sub(r"`[^`\n]*`", " ", CODE.sub("\n", path.read_text(encoding="utf-8")))
+    text = CODE.sub("\n", path.read_text(encoding="utf-8"))
+    text = re.sub(r"`[^`\n]*`", " ", text)
+    return REQUIRED.sub(" | ", re.sub(r"\s+", " ", text))
 
 
 def main() -> int:

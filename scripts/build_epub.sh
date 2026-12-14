@@ -8,7 +8,9 @@ mkdir -p build/pandoc
 for f in book/*.md; do
   sed -e 's/^```lean,nocheck/```lean/' \
       -e 's/](\([0-9][0-9]-[a-z-]*\)\.md)/](#\1)/g' "$f" |
-  awk -v id="$(basename "$f" .md)" 'NR==1 && /^# / { print $0 " {#" id "}"; next } { print }' \
+  awk -v id="$(basename "$f" .md)" 'NR==1 && /^# / {
+        un = (id ~ /^(00|12)-/) ? " .unnumbered" : ""
+        print $0 " {#" id un "}"; next } { print }' \
       > "build/pandoc/$(basename "$f")"
 done
 common="--from=markdown+smart --toc --toc-depth=2 --number-sections --syntax-highlighting=tango
