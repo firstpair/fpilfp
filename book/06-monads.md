@@ -271,7 +271,7 @@ but is expected to have type
 
 The left of `←` may be any pattern, `let (a, b) ← e` included, and
 `let some x ← e | alternative` gives a fallback for a refutable one. Nested
-actions add no rule of their own. As the earlier chapter described, each
+actions add no rule of their own. As [*Programs, IO, and Lake*](03-programs.md) described, each
 `(← e)` becomes a `let … ←` with a fresh name, inserted immediately before
 the statement that contains it, and the four rules take over from there.
 
@@ -517,7 +517,8 @@ open Expr Prim in
 
 The evaluator's result is a function awaiting the environment, and the last
 line of the `#eval` supplies it. In real code the library's `ReaderT` and
-its `read`, both in the next chapter, play these roles.
+its `read` play these roles; both are in [*Monad Transformers and
+Imperative `do`*](07-transformers.md).
 
 **Nondeterminism.** With no `Monad List`, the original defines a lazy stream of
 results. Lean is strict, so laziness is spelled out as a function from `Unit`:

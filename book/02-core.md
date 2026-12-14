@@ -123,7 +123,7 @@ true
 
 In `1.2 - 2` the literal `1.2` forces `Float`, and `2` is then read as a `Float` too. Nothing was converted at run time. Had the operands been variables of types `Nat` and `Float`, the expression would not type check; Lean inserts a few coercions on its own (a `Nat` where an `Int` is expected, for one), and `Nat` to `Float` is not among them. Fixed-width types `UInt8` through `UInt64`, `Int8` through `Int64`, and `USize` exist for the cases where you want wrapping arithmetic.
 
-Comparison has a wrinkle that belongs to a later chapter but shows up immediately:
+Comparison has a wrinkle that belongs to [*Propositions, Proofs, and Indexing*](04-evidence.md) but shows up immediately:
 
 ```lean
 #check 1 == 2

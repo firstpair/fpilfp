@@ -10,7 +10,7 @@ This chapter is a working vocabulary of tactics, then induction, then an account
 
 ## A script that writes a term
 
-Here is one small theorem, proved twice. The first proof is a term, as in the earlier chapter: a function that takes a pair apart and builds the swapped pair.
+Here is one small theorem, proved twice. The first proof is a term, as in [*Propositions, Proofs, and Indexing*](04-evidence.md): a function that takes a pair apart and builds the swapped pair.
 
 ```lean
 theorem and_swap_term (p q : Prop) : p ∧ q → q ∧ p :=
