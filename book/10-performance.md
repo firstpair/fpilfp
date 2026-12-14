@@ -25,7 +25,7 @@ def Tail.sum (xs : List Nat) : Nat :=
 
 Inside `def NonTail.sum`, the recursive call can be written `sum`, because a definition's namespace is open in its own body.
 
-Lean's compiler turns a self-recursive tail call into a jump, so `Tail.sumHelper` compiles to a loop and uses constant stack. That guarantee covers only calls from a function to itself. In Lean 4.36 a tail call to a *different* function, including a partner in a `mutual` block, is emitted as an ordinary call and pushes a frame; if you were counting on Scheme's or Erlang's general tail-call guarantee to run a state machine as a ring of mutually recursive functions, fold the states into one function with a state argument instead.
+Lean's compiler turns a self-recursive tail call into a jump, so `Tail.sumHelper` compiles to a loop and uses constant stack. In Lean 4.36 that is the only tail call it eliminates. A tail call to a *different* function, including a partner in a `mutual` block, is compiled as an ordinary call, and in the test below such calls consumed stack. If you were counting on Scheme's or Erlang's general tail-call guarantee to run a state machine as a ring of mutually recursive functions, fold the states into one function with a state argument instead.
 
 Compiled Lean code runs with a generous stack, so the difference shows up later than you might expect. On the machine that checked these listings, a compiled `NonTail.sum` got through `List.range 30000000` and died on a list twice that long:
 
@@ -33,7 +33,7 @@ Compiled Lean code runs with a generous stack, so the difference shows up later 
 Stack overflow detected. Aborting.
 ```
 
-`Tail.sum` summed 120 million elements without complaint. A mutually recursive `isEven`/`isOdd` pair, each calling the other in tail position, overflowed at a depth of 60 million.
+On the same machine `Tail.sum` summed 120 million elements, and a mutually recursive `isEven`/`isOdd` pair, each calling the other in tail position, overflowed at a depth of 60 million.
 
 List reversal follows the same pattern, with the usual quadratic-versus-linear bonus:
 
@@ -94,7 +94,7 @@ Haskell programmers do this step in their heads when they reason equationally. H
 
 ### The direct induction gets stuck
 
-Both functions recurse on the list, so induction on `xs` is the natural move. It fails, and the way it fails is the lesson of this section.
+Both functions recurse on the list, so induction on `xs` is the natural move. It fails the way the first proof about `lenAcc` failed in [*Tactics, Induction, and Proofs*](09-tactics.md).
 
 ```lean,nocheck
 theorem sum_eq_direct (xs : List Nat) : NonTail.sum xs = Tail.sum xs := by
@@ -153,7 +153,7 @@ Now `ih` is a function from accumulators to equations, and it can be used at `y 
 ⊢ n + (y + NonTail.sum ys) = y + n + NonTail.sum ys
 ```
 
-What is left is associativity and commutativity of addition. You could finish with `rw [← Nat.add_assoc, Nat.add_comm y n]`, naming the library lemmas and telling `Nat.add_comm` where to act. `omega` decides linear arithmetic over `Nat` and `Int` and treats `NonTail.sum ys` as an opaque number, which is all this goal needs.
+What is left is associativity and commutativity of addition. You could finish with `rw [← Nat.add_assoc, Nat.add_comm y n]`, naming the library lemmas and telling `Nat.add_comm` where to act. `omega` treats `NonTail.sum ys` as an opaque number, which is all this goal needs.
 
 Had `n` been declared to the left of the colon, as `(n : Nat) (xs : List Nat) : n + … = …`, plain `induction xs` would have fixed `n` for the whole proof and reproduced the stuck state, with `ih : n + NonTail.sum ys = Tail.sumHelper n ys` facing a goal about `y + n`. The `generalizing` clause repairs that without restating the theorem: it moves the named variables back under a `∀` before doing the induction.
 
@@ -181,7 +181,7 @@ Unfolding `Tail.sum` exposes `Tail.sumHelper 0 xs`; rewriting backwards with the
 
 ### Functional induction
 
-The proof above does induction on the *data* and then steers the goal until it matches what the *function* does. When a function's recursion does not follow the constructors of its argument so neatly, that steering becomes the bulk of the proof. Lean generates, for every recursive function, an induction principle shaped like the function's own control flow: one case per path through the body, with an induction hypothesis for each recursive call on that path, already instantiated at the arguments the call uses. The `fun_induction` tactic applies it.
+The proof above does induction on the *data* and then steers the goal until it matches what the *function* does. When a function's recursion does not follow the constructors of its argument so neatly, that steering becomes the bulk of the proof. `fun_induction`, which that chapter also introduced, avoids it. The induction principle it applies is derived from the function's own control flow: one case per path through the body, with an induction hypothesis for each recursive call on that path, already instantiated at the arguments the call uses.
 
 ```lean
 theorem sumHelper_eq'' (n : Nat) (xs : List Nat) :
@@ -203,7 +203,7 @@ ih : y + n + NonTail.sum ys = Tail.sumHelper (y + n) ys
 ⊢ n + NonTail.sum (y :: ys) = Tail.sumHelper (y + n) ys
 ```
 
-Since each case is now "unfold the specification and do arithmetic", one automation call can close them all. `grind`, which you met in the previous chapter, combines congruence reasoning with linear arithmetic and uses the hypotheses in context, so it needs only to be told which definition to unfold:
+Since each case is now "unfold the specification and do arithmetic", one automation call can close them all. `grind` uses the hypotheses in context, so it needs only to be told which definition to unfold:
 
 ```lean
 example (n : Nat) (xs : List Nat) :
@@ -237,7 +237,7 @@ theorem reverse_eq : @NonTail.reverse = @Tail.reverse := by
 
 The `cons` case needs `(reverse ys ++ [y]) ++ acc = reverse ys ++ (y :: acc)`, and `simp` already has associativity of `++` and the behavior of `[y] ++ acc` among its lemmas. The `@` in the statement of `reverse_eq` switches off implicit-argument insertion, so the equation is between the two polymorphic functions, and `funext α xs` introduces the type and the list together.
 
-If you get the invariant wrong, say `acc ++ NonTail.reverse xs`, the same proof script stops in the `cons` case at a goal that is visibly false:
+If you get the invariant wrong, say `acc ++ NonTail.reverse xs`, the `cons` case of the same script stops at a goal that is visibly false:
 
 ```text
 ⊢ y :: (acc ++ NonTail.reverse ys) = acc ++ (NonTail.reverse ys ++ [y])
@@ -266,7 +266,7 @@ The trace shows what the compiler produced for `total`. The source says `NonTail
       return _x.1
 ```
 
-This is the payoff of the whole exercise. Proofs, documentation and other definitions talk about `NonTail.sum`, whose two equations are the easiest thing in the world to reason with. Executables run `Tail.sumHelper`. The kernel has checked that nobody can tell the difference. Lean's own library is built this way: `List.map`, `List.append`, `List.filter` and many others have a structurally recursive definition for proofs and a `csimp`-registered tail-recursive or array-based implementation for execution.
+Proofs, documentation and other definitions talk about `NonTail.sum`, whose two equations are easy to reason with. Executables run `Tail.sumHelper`. The kernel has checked that nobody can tell the difference. Lean's own library is built this way: `List.map`, `List.append`, `List.filter` and many others have a structurally recursive definition for proofs and a `csimp`-registered tail-recursive or array-based implementation for execution.
 
 You could have written `attribute [csimp]` as `@[csimp] theorem sum_eq …` at the point of definition; the attribute form is convenient when the theorem already exists. GHC's `RULES` pragmas have the same purpose, with the difference that GHC takes the rewrite on trust and Lean demands the proof first.
 
@@ -279,7 +279,7 @@ You could have written `attribute [csimp]` as `@[csimp] theorem sum_eq …` at t
 
 ## Arrays and termination
 
-`Array α` is Lean's default sequence, in the role of Rust's `Vec`, Scala's `ArrayBuffer`, or `Data.Vector` in Haskell: a contiguous, growable block with constant-time indexing and amortized constant-time `push`. Literals are written `#[1, 2, 3]`. `List` remains the right choice when you pattern match on the front or share tails; for nearly everything else, Lean code and Lean's own implementation use arrays.
+`Array α` is Lean's default sequence, in the role of Rust's `Vec` or Scala's `ArrayBuffer`: a contiguous, growable block with constant-time indexing and amortized constant-time `push`. Literals are written `#[1, 2, 3]`. `List` remains the right choice when you pattern match on the front or share tails; for nearly everything else, Lean code and Lean's own implementation use arrays.
 
 Arrays bring two obligations that lists did not. Reading an element means indexing, and [*Propositions, Proofs, and Indexing*](04-evidence.md) showed that `arr[i]` demands evidence of `i < arr.size`. And a loop over an array counts an index upward, which is not structural recursion on anything.
 
@@ -302,7 +302,7 @@ i : Nat
 ⊢ i < arr.size
 ```
 
-The test `i < arr.size` is right there, but an ordinary `if` evaluates its condition and forgets why it took the branch. The *dependent* `if` keeps the reason. Writing `if h : c then t else e` binds `h : c` in `t` and `h : ¬c` in `e`:
+The test `i < arr.size` is right there, but an ordinary `if` forgets what it tested. The *dependent* `if` from the same chapter keeps it: `if h : c then t else e` binds `h : c` in `t` and `h : ¬c` in `e`.
 
 ```lean
 def arrayMapHelper (f : α → β) (arr : Array α) (acc : Array β) (i : Nat) : Array β :=
@@ -315,8 +315,6 @@ def arrayMap (f : α → β) (arr : Array α) : Array β :=
 ```
 
 The indexing notation runs a small tactic that searches the local context for the bound, finds `h`, and is satisfied. You never mention `h` again; its job is to be in scope. This is the pattern for every hand-written array loop: one run-time comparison, performed anyway to decide whether to stop, doubles as the proof that makes the access safe, and the compiled access has no bounds check of its own.
-
-The condition of a dependent `if` is a proposition, not a `Bool`. It works because `i < arr.size` is *decidable*: a `Decidable` instance supplies the run-time test, and the proposition is what `h` proves.
 
 ### What Lean proved for you
 
@@ -384,7 +382,7 @@ example : halve 6 = 3 := by simp [halve]
 
 Here `by rfl` fails with "The left-hand side `halve 6` is not definitionally equal to the right-hand side `3`", and `by decide` fails too. What you get in exchange is the function's defining equation as a theorem, which `simp [halve]`, `unfold halve` and `rw [halve]` apply one step at a time, plus the functional induction principle. For reasoning about programs that is what you want; treat `rfl` on recursive functions as a convenience that only structural recursion offers.
 
-Compare `partial def`, from [*Programs, IO, and Lake*](03-programs.md). It also compiles to the same loop, but the logic sees an opaque constant: no equation, no induction principle, nothing to prove anything with. A termination proof is what keeps a function inside the part of Lean you can reason about.
+Compare `partial def`, from [*Programs, IO, and Lake*](03-programs.md). It compiles to the same loop, but the logic sees an opaque constant: no equation, no induction principle, nothing to prove anything with. A termination proof is what keeps a function inside the part of Lean you can reason about.
 
 ### `for` loops
 
@@ -398,14 +396,14 @@ def arrayMapFor (f : α → β) (arr : Array α) : Array β := Id.run do
   return out
 
 def findFor (arr : Array α) (p : α → Bool) : Option (Nat × α) := Id.run do
-  for h : i in [0:arr.size] do
+  for h : i in 0...arr.size do
     if p arr[i] then return some (i, arr[i])
   return none
 ```
 
-There is no termination question, because `for` iterates a `ForIn` instance that someone has already proved total, and no index at all in the first loop. When you need the index, `for h : i in [0:n]` binds evidence `h` that `i` is in the range, and the indexing tactic knows how to use it when the bound is `arr.size` itself. For another bound `n ≤ arr.size`, extract the inequality with `h.upper : i < n` and let `omega` combine the two.
+There is no termination question, because `for` calls the collection's `ForIn` instance, whose termination was settled where it was defined, and the first loop has no index at all. When you need the index, `for h : i in 0...n` binds evidence `h : i ∈ 0...n`, which the indexing tactic knows how to use.
 
-Which style to choose depends on whether you intend to prove anything. The `for` versions are shorter and compile to equally tight loops. The recursive helpers are plain functions with equations and an induction principle, so a theorem such as `(arrayMap f arr).size = arr.size` is a routine `fun_induction`. Proving the same about `arrayMapFor` means reasoning through the desugared `forIn` and `Id`, which is possible and less pleasant. In real code you would call `Array.map`, `Array.foldl` or `Array.findIdx?` from the library, for which the theorems already exist.
+Which style to choose depends on whether you intend to prove anything. The `for` versions are shorter. The recursive helpers are plain functions with equations and an induction principle, so a theorem such as `(arrayMap f arr).size = arr.size` is a routine `fun_induction`. Proving the same about `arrayMapFor` means reasoning through the desugared `forIn` and `Id`, which is possible and less pleasant. In real code you would call `Array.map`, `Array.foldl` or `Array.findIdx?` from the library, for which the theorems already exist.
 
 ### Exercises
 
@@ -450,13 +448,13 @@ theorem le_succ_of_le' {n m : Nat} (h : n ≤ m) : n ≤ m + 1 := by
   | step _ ih => exact Nat.le.step ih
 ```
 
-The induction is on the proof `h`, not on a number. In the `refl` case `m` has become `n` and the goal is `n ≤ n + 1`. In the `step` case the goal is `n ≤ m✝.succ + 1` for some anonymous `m✝`, and `ih : n ≤ m✝ + 1` is one `step` short of it. Nobody proves arithmetic this way for a living, but the picture explains several things you will run into: why `cases h` on an inequality hypothesis produces a `refl` goal and a `step` goal, why `Nat.le.refl` and `Nat.lt_irrefl` appear in library proofs, and why a `<` hypothesis sometimes prints as `n + 1 ≤ m` after unfolding.
+The induction is on the proof `h`, not on a number. In the `refl` case `m` has become `n` and the goal is `n ≤ n + 1`. In the `step` case the goal is `n ≤ m✝.succ + 1` for some anonymous `m✝`, and `ih : n ≤ m✝ + 1` is one `step` short of it. Nobody proves arithmetic this way for a living, but the picture explains two things you will run into: `cases h` on an inequality hypothesis produces a `refl` goal and a `step` goal, and a `<` hypothesis sometimes prints as `n + 1 ≤ m` after unfolding.
 
 Proof terms of this kind never exist at run time. A `Nat.le` proof for two numbers a million apart would be a million constructors if it were data, but propositions are erased by the compiler, and the kernel only ever checks the short tactic-generated term that justifies the fact.
 
 ### In practice: `omega`
 
-For the inequalities that programs generate, the working tool is `omega`. It is a decision procedure for linear arithmetic over `Nat` and `Int`: equalities, `<` and `≤`, negations and conjunctions of them, addition, subtraction (with `Nat`'s truncation handled correctly), multiplication by a literal, and `/` and `%` by a literal. It collects the relevant hypotheses from the context by itself and either proves the goal or reports a counterexample.
+For the inequalities that programs generate, the working tool is `omega`, the decision procedure for linear arithmetic over `Nat` and `Int` from [*Tactics, Induction, and Proofs*](09-tactics.md). It handles `Nat` subtraction with its truncation, and it collects the relevant hypotheses from the context by itself.
 
 ```lean
 example (n m k : Nat) (h₁ : n < m) (h₂ : m ≤ k) : 2 * n + 1 < 2 * k := by omega
@@ -488,7 +486,7 @@ where
  d := ↑m * ↑m
 ```
 
-The other boundary is that `omega` only does arithmetic. If the goal mentions `(arr.swap i j).size` and the hypothesis mentions `arr.size`, those are two unrelated unknowns until something rewrites one into the other. That is `simp`'s job, with library lemmas such as `Array.size_swap` and `Array.size_push`, and the idiom `simp; omega` (normalize, then decide) covers a large share of bounds proofs. `grind` does both jobs in one call and can be handed extra lemmas, at the cost of being slower and less predictable when it fails. For closed facts such as `4 ≤ 7`, `by decide` evaluates the `Decidable` instance.
+The other boundary is that `omega` only does arithmetic. If the goal mentions `(arr.swap i j).size` and the hypothesis mentions `arr.size`, those are two unrelated unknowns until something rewrites one into the other. That is `simp`'s job, with library lemmas such as `Array.size_swap` and `Array.size_push`, and the idiom `simp; omega` (normalize, then decide) covers a large share of bounds proofs. `grind` does both jobs in one call and can be handed extra lemmas, at the cost of a failure report that is harder to read. For closed facts such as `4 ≤ 7`, `by decide` evaluates the `Decidable` instance.
 
 ### Merge sort
 
@@ -669,7 +667,7 @@ def firstLong (arr : Array String) : String :=
   | none => ""
 ```
 
-The return type mentions the argument `arr`: this is a dependent function type doing ordinary work. The index that comes back is valid for that array and is not, as far as the type checker is concerned, an index into any other. The earlier `Array.find` returned a `Nat` that the caller would have had to re-check. The library's version of this function is `Array.findFinIdx?`, next to the `Nat`-returning `Array.findIdx?`.
+The return type mentions the argument `arr`: this is a dependent function type doing ordinary work. The index that comes back is valid for that array and, as far as its type says, for no other. The earlier `Array.find` returned a `Nat` that the caller would have had to re-check. The library's version of this function is `Array.findFinIdx?`, next to the `Nat`-returning `Array.findIdx?`.
 
 Numeric literals and arithmetic on `Fin` deserve a warning. They are *modular*, and a literal that is too large wraps without complaint:
 
@@ -685,20 +683,19 @@ Numeric literals and arithmetic on `Fin` deserve a warning. They are *modular*, 
 1
 ```
 
-So `Fin n` behaves like the integers mod `n`, which is the right arithmetic for hash buckets and ring buffers and the wrong one for "the next index". To step an index forward, do the arithmetic on `Nat` and re-establish the bound, as `⟨i.val + 1, h⟩` with a real `h`. (The one literal that is rejected is any literal at type `Fin 0`, for which no `OfNat` instance exists.)
+So `Fin n` behaves like the integers mod `n`, which is the right arithmetic for hash buckets and ring buffers and the wrong one for "the next index". To step an index forward, do the arithmetic on `Nat` and re-establish the bound, as `⟨i.val + 1, h⟩` with a real `h`. (Literals at type `Fin 0` are rejected, because it has no `OfNat` instance.)
 
-Range loops produce evidence in a slightly different package. In `for h : i in [0:n]`, the hypothesis `h` says that `i` is a member of the range, and `h.upper` extracts `i < n`:
+Range loops carry their evidence as membership. In `for h : i in 0...n`, the hypothesis is `h : i ∈ 0...n`, and the bound need not be the array's size:
 
 ```lean
 def sumFirst (arr : Array Nat) (n : Nat) (ok : n ≤ arr.size) : Nat := Id.run do
   let mut s := 0
-  for h : i in [0:n] do
-    have : i < n := h.upper
+  for h : i in 0...n do
     s := s + arr[i]
   return s
 ```
 
-The indexing tactic combines `this : i < n` with `ok : n ≤ arr.size` from the function's parameters. The caller pays for `ok` once, and the loop body has no checks.
+The indexing tactic combines `h` with `ok : n ≤ arr.size` from the function's parameters. The caller pays for `ok` once, and the loop body has no checks. When a proof of your own needs `i < n` by itself, it is `h.2`.
 
 ### Exercises
 
@@ -707,11 +704,11 @@ The indexing tactic combines `this : i < n` with `ok : n ≤ arr.size` from the 
 
 ## Insertion sort and in-place mutation
 
-Everything so far in this chapter could be done, with more or less ceremony, in a language with refinement types. This section is about something that belongs to Lean's runtime: a pure function that takes an array and returns an array can overwrite its argument.
+Bounds and termination proofs have counterparts in languages with refinement types. This section is about something that belongs to Lean's runtime: a pure function that takes an array and returns an array can overwrite its argument.
 
 ### Reference counting and uniqueness
 
-Lean manages memory by reference counting. Each heap object carries a count of the references to it, and the compiled code increments and decrements those counts as values are bound, passed and dropped. In a strict, pure language without mutable cells there is no way to build a cycle, so the usual weakness of reference counting does not arise.
+Lean manages memory by reference counting. Each heap object carries a count of the references to it, and the compiled code increments and decrements those counts as values are passed and dropped. Strict, pure code has no way to build a cycle, so the usual weakness of reference counting does not arise in it.
 
 The count is also available as information. When `Array.set`, `Array.swap`, `Array.push` and similar primitives receive an array whose count is exactly one, the caller's reference is the only one in existence, and the caller is handing it over. Nobody can observe the old value afterwards. The primitive therefore writes into the existing memory and returns the same pointer. When the count is higher, it copies first and updates the copy. The pure semantics hold either way; only the cost differs: constant time against linear.
 
@@ -720,12 +717,12 @@ The same trick applies to constructors. When a pattern match takes apart a cell 
 Where other languages stand, for calibration:
 
 - Rust proves uniqueness statically. `&mut` and ownership are checked by the compiler, and a violation is a compile error. Lean checks dynamically, and a violation is a silent copy.
-- Koka uses the same dynamic scheme as Lean and gave it the name "functional but in-place"; its Perceus reference-counting work is a close relative of the Lean compiler's "Counting Immutable Beans" design. Swift's copy-on-write arrays perform the same uniqueness test.
+- Koka takes the same dynamic approach and named it "functional but in-place"; its Perceus reference counting builds on the "Counting Immutable Beans" design of the Lean compiler. Swift's copy-on-write arrays perform a similar uniqueness test.
 - Clean tracks uniqueness in types, so the guarantee is static, like Rust's, in a pure lazy language.
-- Haskell keeps mutation in `ST` or `IO` with mutable vectors, so an in-place algorithm has a different type from its pure specification. OCaml arrays are mutable outright.
-- Clojure's transients are an explicit, programmer-managed window of mutability on a persistent structure. Erlang's `array` module is a persistent tree; the language has no in-place array update.
+- Haskell confines mutation to `ST` or `IO` and to separate mutable array types, so an in-place algorithm is a different program from its pure specification. OCaml arrays are mutable outright.
+- Clojure's transients are an explicit, programmer-managed window of mutability on a persistent structure. Erlang's `array` module is a persistent tree.
 
-The Lean bargain is that an in-place algorithm and a pure function are the same text. You write the functional specification, you prove things about it as a functional program, and it runs as the imperative algorithm, as long as you keep the array unique. The compiler will not tell you when you fail to. The rest of this section builds a sort that does keep it unique, proves that it terminates, and then shows how to see the difference.
+The Lean bargain is that an in-place algorithm and a pure function are the same text. You write the functional specification, you prove things about it as a functional program, and it runs as the imperative algorithm, as long as you keep the array unique. The compiler will not tell you when you fail to.
 
 ### The inner loop
 
@@ -741,9 +738,9 @@ def insertSorted [Ord α] (arr : Array α) (i : Fin arr.size) : Array α :=
     | .gt => insertSorted (arr.swap i' i) ⟨i', by simp; omega⟩
 ```
 
-Pattern matching on the `Fin` splits it into its `Nat` and its proof, and matching the `Nat` against `i' + 1` gives the left neighbor's position. Four things in the `.gt` arm need evidence, and three of them are found without help: `arr[i']`, `arr[i]`, and the two bounds that `Array.swap` takes as auto-bound arguments, all from the pattern's anonymous proof of `i' + 1 < arr.size`.
+Pattern matching on the `Fin` splits it into its `Nat` and its proof, and matching the `Nat` against `i' + 1` gives the left neighbor's position. Five places need evidence, and four are filled without help: `arr[i']`, `arr[i]`, and the two bounds that `Array.swap` takes as arguments with a default tactic, all from the pattern's anonymous proof of `i' + 1 < arr.size`.
 
-The fourth is the new `Fin`. The recursive call passes a *different* array, `arr.swap i' i`, so the index has to be in bounds for that one. Replace the proof by `by skip` and Lean shows the obligation:
+The fifth is the new `Fin`. The recursive call passes a *different* array, `arr.swap i' i`, so the index has to be in bounds for that one. Replace the proof by `by skip` and Lean shows the obligation:
 
 ```text
 i' : Nat
@@ -751,7 +748,7 @@ isLt✝ : i' + 1 < arr.size
 ⊢ i' < (arr.swap i' ↑i ⋯ ⋯).size
 ```
 
-The `⋯` are elided proofs and `↑i` is `i` coerced to `Nat`. `omega` alone fails here, since it sees two unrelated sizes. `simp` rewrites the goal with the library lemma `Array.size_swap` to `i' < arr.size`, and then `omega` finishes from `isLt✝`. This is the `simp; omega` idiom from the previous section at work; `by grind` also proves it in one step.
+The `⋯` are elided proofs and `↑i` is `i` coerced to `Nat`. `omega` alone fails here, since it sees two unrelated sizes. `simp` rewrites the goal with the library lemma `Array.size_swap` to `i' < arr.size`, and then `omega` finishes from `isLt✝`. This is the `simp; omega` idiom at work; `by grind` also proves it in one step.
 
 Lean accepts the recursion with no termination clause. The `Fin` gets smaller at each call, and `termination_by?` reports the measure as `sizeOf i`.
 
@@ -864,7 +861,7 @@ def insertSorted [Ord α] (trace : Bool) (arr : Array α) (i : Fin arr.size) : A
 
 Logically `traced` is the identity, the `simp` lemma says so, and with it the size theorem and the termination argument go through as before. The bounds for `swap` are now passed explicitly because the automatic search does not look through `traced`.
 
-Two precautions apply when testing. The measurement must be made on a compiled executable: under `#eval`, the same sort printed one `shared RC` message in every experiment made for this chapter, including ones where the compiled program prints none, presumably because the interpreter holds a reference of its own. And the input must not be known at compile time, or the compiler may evaluate the whole call and leave a constant. The example reads lines from standard input, so neither problem arises. It has two entry points that differ in one respect: the second uses the unsorted array again after sorting it.
+Two precautions apply when testing. The measurement must be made on a compiled executable: under `#eval`, the same sort printed one `shared RC` message in every experiment made for this chapter, including ones where the compiled program prints none. (A guess at the cause, not checked: the interpreter holds a reference of its own.) And the input must not be known at compile time, or the compiler may evaluate the whole call and leave a constant. The example reads lines from standard input, so neither problem arises. It has two entry points that differ in one respect: the second uses the unsorted array again after sorting it.
 
 ```lean,nocheck
 def mainUnique : IO Unit := do
@@ -896,10 +893,10 @@ flint
 …
 ```
 
-The second prints one trace line before its output:
+The second prints one trace line on standard error, which arrives first when standard output is piped and therefore buffered:
 
 ```sh
-$ .lake/build/bin/sort --shared < test-data
+$ .lake/build/bin/sort --shared < test-data 2>&1 | cat
 ```
 
 ```text
@@ -935,7 +932,7 @@ $ .lake/build/bin/sort --leaky < test-data 2>&1 | grep -c shared
 20
 ```
 
-The input has twenty inversions; twenty swaps, twenty copies. Tracing switched off and the array made large enough to measure, on a reversed array of 2,000 numbers:
+The input has twenty inversions; twenty swaps, twenty copies. With tracing off and a reversed array of 2,000 numbers, one run on the machine that checked these listings:
 
 ```sh
 $ .lake/build/bin/sort --bench 2000
@@ -947,9 +944,9 @@ in place : 4 ms (first 1, last 2000)
 copying  : 3170 ms (first 1, last 2000)
 ```
 
-At 4,000 elements the figures were 15 ms and 25 seconds. The two programs have the same type, the same specification and the same test results.
+At 4,000 elements the same machine took 15 ms and 25 seconds. The two programs have the same type, the same specification and the same test results.
 
-The repair is to make the swap the last use of the old array. Either prove the fact instead of testing it, which removes the run-time mention altogether, or read what you need before the update (`let n := arr.size` above the swap, and compare with `n`), which the trace confirms restores in-place behavior.
+The repair is to make the swap the last use of the old array. Either prove the fact instead of testing it, which removes the run-time mention altogether, or read what you need before the update: bind `let n := arr.size` above the swap, compare with `n`, and return `swapped` in the unreachable `else` arm, which also mentioned `arr`. The trace confirms that this restores in-place behavior.
 
 The rule to carry around: **an update is in place only if the updated value is not used again afterwards.** Uses inside proofs do not count, since proofs are erased; `have h : swapped.size = arr.size := by simp [swapped]` is free where the `if` was ruinous. The usual ways to break the rule are small and local, like this one: a debugging check that compares old and new, a "before" value kept for an error message, or the old array captured by a closure that outlives the update. Array literals and other constants are shared by construction, so the first update to one copies it, once. When a loop over an array is slower than it should be, wrap the array in `dbgTraceIfShared` at each update site, build, and run; one message per run is a caller keeping a reference, and one message per iteration is a leak inside the loop.
 
@@ -963,9 +960,9 @@ The rule to carry around: **an update is in place only if the updated value is n
 
 ## What your types compile to
 
-The definitions in Lean's library are written for the logic. `Nat` is declared with `zero` and `succ`; an `Array` is declared as a structure containing a `List`. If the compiler took those declarations literally, nothing in this chapter would be fast. It does not: a set of types has a logical definition for proofs and a separate run-time representation, and the compiler maps one to the other.
+The definitions in Lean's library are written for the logic. `Nat` is declared with `zero` and `succ`; an `Array` is declared as a structure containing a `List`. If the compiler took those declarations literally, nothing in this chapter would be fast. It does not: some types have a logical definition for proofs and a separate run-time representation.
 
-For ordinary inductive types, the representation is what you would guess. A constructor application is a heap object with a header (holding the reference count and the constructor tag) followed by one word per field, so `List` is a linked list and each structure is a block of pointers. Three general rules then trim this:
+For ordinary inductive types, the representation is what you would guess. A constructor application is a heap object with a header (holding the reference count and the constructor tag) followed by its fields, a pointer each unless the field is a scalar, so `List` is a linked list. Three general rules then trim this:
 
 - **Types, propositions and proofs are erased.** They occupy no memory and cost no time. Any computation done in a proof never runs.
 - **A structure with one relevant field is that field.** After erasure, if a single-constructor type has exactly one field left, the wrapper disappears. `Subtype`, `Fin`, and any single-field structure of your own are free, so a `newtype` needs no keyword.
@@ -1011,16 +1008,16 @@ Beyond the general rules, these types are special-cased:
 
 | Type | Logical definition | At run time |
 |---|---|---|
-| `Nat` | `zero` and `succ` | A machine word when the value is below 2⁶³ (on a 64-bit platform), stored in place of the pointer; a GMP big integer otherwise |
+| `Nat` | `zero` and `succ` | A machine word when the value is below 2⁶³ (on a 64-bit platform), stored in place of the pointer; an arbitrary-precision integer otherwise |
 | `Int` | Two constructors, each holding a `Nat` | The same scheme: small values unboxed, large ones as big integers |
 | `UInt8`, `UInt16`, `UInt32`, `UInt64`, `USize` | A structure around a `BitVec` of that width | Machine integers; `USize` is the platform's `size_t` |
 | `Int8` … `Int64`, `ISize` | A structure around the unsigned type of the same width | Machine integers |
-| `Float` | A structure around an opaque model type | An IEEE 754 double |
+| `Float` | A structure around `Float.Model`, a bit-level model of IEEE 754 doubles | A machine double |
 | `Char` | A `UInt32` with a proof that it is a Unicode scalar value | A 32-bit integer |
 | `Fin n` | A `Nat` with a proof | The `Nat` |
 | `BitVec w` | A `Fin (2 ^ w)` | A `Nat`, so arbitrary precision |
 | `String` | A structure holding a `ByteArray` and a proof that it is valid UTF-8 | A UTF-8 byte buffer with its length in code points cached |
-| `Array α` | A structure holding a `List α` | A contiguous block of elements with size and capacity |
+| `Array α` | A structure holding a `List α` | A contiguous block of object pointers with size and capacity |
 
 Some consequences for how you write code.
 
@@ -1032,7 +1029,7 @@ The fields and constructors of the special structures are for proofs. `Array.mk`
 
 ### Exercise
 
-- [*Type Classes*](05-classes.md) defined `Pos` as an inductive type with `one` and `succ`. Redefine it as `def Pos := { n : Nat // n ≠ 0 }` and give it `Add`, `Mul`, `ToString` and `OfNat` instances; the first two need small proofs that sums and products of nonzero numbers are nonzero (`omega` for one, `Nat.mul_ne_zero` for the other). Look at the compiler trace of your addition to see what is left of the subtype.
+- [*Type Classes*](05-classes.md) defined `Pos` as an inductive type with `one` and `succ`. Redefine it as a `Subtype` (see [*Functors, Applicatives, and Monads*](06-monads.md)), `def Pos := { n : Nat // n ≠ 0 }`, and give it `Add`, `Mul`, `ToString` and `OfNat` instances; the first two need small proofs that sums and products of nonzero numbers are nonzero (`omega` for one, `Nat.mul_ne_zero` for the other). Look at the compiler trace of your addition to see what is left of the subtype.
 
 ## When to prove
 
@@ -1042,7 +1039,7 @@ Other things are better left to other tools, and Lean supplies them without disa
 
 - `partial def` when termination depends on the world (a read loop, a server), or when the argument is deep and nobody will reason about the function anyway. You lose the ability to prove things about it and nothing else.
 - `arr[i]!` and `arr[i]?` when a bound holds for reasons that would take a page to formalize, or does not always hold. A checked access costs one comparison.
-- Tests, including `#guard` and property-based ones, for behavior whose specification would be as long as the implementation. Full functional correctness of the sort (the output is ordered and is a permutation of the input) is provable and is a real project; termination and size preservation took four lines.
+- Tests, including build-time `#guard` checks and property-based ones, for behavior whose specification would be as long as the implementation. Full functional correctness of the sort (the output is ordered and is a permutation of the input) is provable and is a real project; termination and size preservation took four lines.
 - `sorry` as a placeholder while you find out which lemma you need. It makes the definition compile with a warning, so you can test before investing. It must not stay: a `sorry` in a bounds proof is an unchecked array access in the compiled program.
 
 A workable habit is to let Lean's complaints set the agenda. Write the function you want. If Lean accepts it, move on. If it asks for a bound or a measure, read the goal; most of the time it is a line of arithmetic. If it is a fact about your own code, as with `splitList` and `insertSorted`, you have found a lemma worth having, and it will probably be `@[simp]` and used again.

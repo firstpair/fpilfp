@@ -107,7 +107,7 @@ def mainLeaky : IO Unit := do
 /-- A reversed array is the worst case: every element travels all the way left. -/
 def descending (n : Nat) : Array Nat := Id.run do
   let mut arr := Array.mkEmpty n
-  for i in [0:n] do
+  for i in 0...n do
     arr := arr.push (n - i)
   return arr
 
