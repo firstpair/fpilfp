@@ -1,0 +1,706 @@
+# Propositions, Proofs, and Indexing
+
+Every language with lists or arrays has to decide what `xs[i]` means when `i` is too large. You know the usual answers. Return an optional value and make every caller unwrap it, as Rust's `get` and OCaml's `List.nth_opt` do. Check at runtime and abort, as Haskell's `!!`, Rust's `xs[i]`, Erlang's `lists:nth` and Clojure's `nth` do. Or skip the check and trust the programmer, as C does.
+
+Lean has the first two, and adds a fourth that the others cannot express: `xs[i]` compiles only if Lean can find *evidence* that `i` is in bounds. No check runs, nothing is unwrapped, and an out-of-range index is a compile-time error. This chapter explains what that evidence is. The explanation takes a detour through logic, because in Lean a statement such as "`i` is less than the length of `xs`" is a type, and evidence for it is a value of that type. Once that idea is in place, indexing turns out to be the first of many places where a function asks its caller for a proof.
+
+## The index problem
+
+Here is a list and three lookups.
+
+```lean
+def woodlandCritters : List String :=
+  ["hedgehog", "deer", "snail"]
+
+def hedgehog := woodlandCritters[0]
+def deer := woodlandCritters[1]
+def snail := woodlandCritters[2]
+
+#eval snail
+```
+
+```text
+"snail"
+```
+
+`snail` has type `String`, not `Option String`. Ask for a fourth element and the definition is rejected:
+
+```lean,nocheck
+def oops := woodlandCritters[3]
+```
+
+```text
+error: failed to prove index is valid, possible solutions:
+  - Use `have`-expressions to prove the index is valid
+  - Use `a[i]!` notation instead, runtime check is performed, and 'Panic' error message is produced if index is not valid
+  - Use `a[i]?` notation instead, result is an `Option` type
+  - Use `a[i]'h` notation instead, where `h` is a proof that index is valid
+⊢ 3 < woodlandCritters.length
+```
+
+Read the message from the bottom. The line beginning with `⊢` (a turnstile) is the statement Lean tried and failed to prove: `3 < woodlandCritters.length`. Lean did not evaluate the lookup and watch it fail. It formed a statement about the index, went looking for a proof, and reported that it found none. The four bullet points are the ways out, and by the end of the chapter you will have used all of them.
+
+The statement after the turnstile is an ordinary Lean expression, and you can ask for its type:
+
+```lean
+#check 3 < woodlandCritters.length
+```
+
+```text
+3 < woodlandCritters.length : Prop
+```
+
+Not `Bool`. `Prop`.
+
+## Propositions are types
+
+A *proposition* is a statement that could be true or false: `1 + 1 = 2`, `1 + 1 = 15`, "every list has the same length as its reverse". A *proof* is what establishes that a proposition is true. In Lean both are first-class. Propositions are expressions of type `Prop`, and you can name them, pass them to functions and return them:
+
+```lean
+def OnePlusOneIsTwo : Prop := 1 + 1 = 2
+
+def InBounds (xs : List α) (i : Nat) : Prop := i < xs.length
+```
+
+The second definition is a function that returns a statement. Nothing has been proved yet; `InBounds woodlandCritters 3` is a perfectly good proposition that happens to be false.
+
+The step that makes Lean a proof assistant is this: each proposition is itself a type, and its values are the proofs of the proposition. A true proposition is a type with a value in it, and a false one is an empty type. This is the Curry–Howard correspondence, which Haskell and OCaml programmers have usually heard quoted as "types are propositions, programs are proofs". Lean takes it literally and builds its logic out of it.
+
+So to prove `1 + 1 = 2` you write a definition whose type is `1 + 1 = 2`:
+
+```lean
+theorem onePlusOneIsTwo : 1 + 1 = 2 := rfl
+```
+
+The syntax is that of `def`: a name, a colon, a type, `:=`, and a value of the type. The elaborator checks the value against the type exactly as it would check `def n : Nat := 2`. What `rfl` is comes in the next section. The point here is that there is one checking mechanism, used for programs and proofs alike, and a proof that passes it is as trustworthy as the kernel that checks types.
+
+This gives two layers of classification, which is easy to lose track of. `Nat` is a type, with `Nat : Type`, and its values are numbers. `1 + 1 = 2` is a type too, with `1 + 1 = 2 : Prop`, and its values are proofs. `Prop` and `Type` sit side by side as universes; [*Programming with Dependent Types*](08-dependent.md) says more about how universes are arranged.
+
+### How `Prop` differs from `Type`
+
+Three properties separate the types in `Prop` from the data types you program with.
+
+*Proofs are erased.* The compiler deletes every value whose type is a proposition. A function that takes a proof as an argument takes nothing for it at runtime, and a structure field holding a proof occupies no memory. Evidence is a compile-time artifact.
+
+*Proofs are irrelevant.* Any two proofs of the same proposition are equal, by definition. What matters about a proposition is whether it has a proof, never which one. Lean will confirm this with the proof it considers trivial:
+
+```lean
+example (p : Prop) (h1 h2 : p) : h1 = h2 := rfl
+```
+
+(`example` is an anonymous definition: it is checked and then discarded, which suits statements you want verified but will never refer to.)
+
+*Proofs cannot leak into data.* Since proofs are erased and interchangeable, a program may not inspect one to decide what data to compute. It may use a proof freely to build another proof. The section on connectives shows the error you get when you try the forbidden direction.
+
+### `theorem` and `def`
+
+`theorem` is `def` for propositions. The differences are practical. Once a theorem is checked, the elaborator does not look inside its body again: later code uses the fact that `onePlusOneIsTwo` exists and never unfolds it, which is harmless by proof irrelevance and lets Lean check theorem bodies in parallel. A `def` body, by contrast, is part of the meaning of its name. If you use `def` for a proof anyway, Lean accepts it with a nudge:
+
+```lean,nocheck
+def onePlusOneIsTwo' : 1 + 1 = 2 := rfl
+```
+
+```text
+warning: Definition `onePlusOneIsTwo'` is a proposition; use `theorem` instead of `def`
+
+Note: This linter can be disabled with `set_option linter.defProp false`
+```
+
+The convention this book follows: `def` for data, functions and propositions (as with `OnePlusOneIsTwo : Prop` above), `theorem` for proofs, and `example` for either when no name is needed.
+
+## `rfl` and definitional equality
+
+Equality is the proposition you will meet most. `a = b` is notation for `Eq a b`, and `Eq` is an inductive type with a single constructor:
+
+```lean
+#print Eq
+```
+
+```text
+inductive Eq.{u_1} : {α : Sort u_1} → α → α → Prop
+number of parameters: 2
+constructors:
+Eq.refl : ∀ {α : Sort u_1} (a : α), a = a
+```
+
+The only way to build a proof of an equality is `Eq.refl a`, whose type is `a = a`. `rfl` is the same constructor with `a` left implicit. Haskell readers will recognize `Refl` from `Data.Type.Equality`, the one constructor of `a :~: b`; the difference is that Lean's version equates values as well as types.
+
+That raises the obvious objection: `rfl` proves `a = a`, and `1 + 1 = 2` does not have that shape. It is accepted because the elaborator compares types up to computation. When it must decide whether `?a = ?a` matches `1 + 1 = 2`, it evaluates both sides, finds `2` on each, and is satisfied. Two expressions that become identical after unfolding definitions and running reductions are *definitionally equal*, and Lean treats them as interchangeable everywhere, without being asked. A proof by `rfl` therefore says: evaluate both sides and they coincide.
+
+```lean
+example : 15 - 8 = 7 := rfl
+example : "Str".append "ing" = "String" := rfl
+example : woodlandCritters.length = 3 := rfl
+```
+
+On a false statement, evaluation yields two different values and the proof is rejected:
+
+```lean,nocheck
+theorem onePlusOneIsFifteen : 1 + 1 = 15 := rfl
+```
+
+```text
+error: Not a definitional equality: the left-hand side
+  1 + 1
+is not definitionally equal to the right-hand side
+  15
+error: Type mismatch
+  rfl
+has type
+  ?m.16 = ?m.16
+but is expected to have type
+  1 + 1 = 15
+```
+
+The first message uses the vocabulary of this section. The second is the type checker speaking as it would about any ill-typed program: `rfl` has a type of the form `x = x` (the `?m.16` is a metavariable, a hole the elaborator could not fill consistently), and that does not fit `1 + 1 = 15`. For a proof by `rfl`, a type mismatch and a failed computation are the same event.
+
+Definitional equality is weaker than you might hope once variables appear. Addition on `Nat` recurses on its second argument, so `n + 0` reduces to `n` with `n` unknown, and `0 + n` is stuck:
+
+```lean
+example (n : Nat) : n + 0 = n := rfl
+```
+
+```lean,nocheck
+example (n : Nat) : 0 + n = n := rfl
+```
+
+```text
+error: Type mismatch
+  rfl
+has type
+  ?m.9 = ?m.9
+but is expected to have type
+  0 + n = n
+```
+
+`0 + n = n` is true, and provable, but not by computation alone: the proof needs induction on `n`. An equality that holds because someone proved it, as opposed to one the elaborator sees for itself, is a *propositional equality*. The gap between the two is the main source of friction in dependently typed programming, and [*Programming with Dependent Types*](08-dependent.md) returns to it at length.
+
+`rfl` has one more limit worth seeing now. `5 < 18` is true and involves only literals, yet:
+
+```lean,nocheck
+example : 5 < 18 := rfl
+```
+
+```text
+error: Type mismatch
+  rfl
+has type
+  ?m.9 = ?m.9
+but is expected to have type
+  5 < 18
+```
+
+`<` is not `=`. On `Nat`, `5 < 18` unfolds to an inductive proposition with its own constructors, and no amount of evaluation turns it into an equality. A different kind of proof is required, and writing it by hand is tedious. That is what tactics are for.
+
+## Tactics: programs that write proofs
+
+A proof is a value, but you rarely write the value yourself. The keyword `by` switches from *term mode*, where you write an expression of the required type, to *tactic mode*, where you write instructions and Lean constructs the expression. A *tactic* is a metaprogram: it looks at the proposition to be proved (the *goal*), together with whatever *hypotheses* are in scope, and either produces a proof term or fails with a message. The kernel then checks the produced term like any other, so a buggy tactic can fail to find a proof but cannot get a false statement accepted.
+
+```lean
+example : 5 < 18 := by decide
+```
+
+`by` can appear anywhere a term is expected, including in the middle of a program, which is how proofs get passed as arguments later in this chapter. Three tactics cover nearly everything in the first half of this book. [*Tactics, Induction, and Proofs*](09-tactics.md) covers the rest, including how to build a proof in several steps.
+
+**`decide`** proves a proposition by evaluating it. It works on closed statements (no free variables) built from pieces for which Lean has a decision procedure: comparisons of numbers and strings, the logical connectives, and quantifiers over finite ranges.
+
+```lean
+example : 2 + 3 = 5 ∧ "a" ++ "b" = "ab" := by decide
+example : ∀ n, n < 10 → n * n < 100 := by decide
+```
+
+It also knows when a statement is false, and says so:
+
+```lean,nocheck
+example : 1 + 1 = 15 := by decide
+```
+
+```text
+error: Tactic `decide` proved that the proposition
+  1 + 1 = 15
+is false
+```
+
+With a variable in the goal there is nothing to evaluate, and `decide` declines:
+
+```lean,nocheck
+example (n : Nat) : n + 0 = n := by decide
+```
+
+```text
+error: Expected type must not contain free variables
+  n + 0 = n
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+```
+
+**`simp`**, the simplifier, rewrites the goal with a large library of equations that have been tagged as simplification rules (`xs ++ [] = xs`, `(xs ++ ys).length = xs.length + ys.length`, `0 + n = n`, and thousands more), and closes the goal if it rewrites to `True`. It handles variables, which is its advantage over `decide`:
+
+```lean
+example (n : Nat) : 0 + n = n := by simp
+example (xs : List Nat) : (xs ++ []).length = xs.length := by simp
+```
+
+`simp` does not unfold your own definitions unless told to. It rewrites with library facts, and `woodlandCritters` is an opaque name to it:
+
+```lean,nocheck
+example : woodlandCritters.length > 2 := by simp
+```
+
+```text
+error: unsolved goals
+⊢ 2 < woodlandCritters.length
+```
+
+When `simp` cannot finish, it shows what is left, here the original goal with `>` turned around. Naming the definition in brackets adds it to the rewrite rules for this one call:
+
+```lean
+example : woodlandCritters.length > 2 := by simp [woodlandCritters]
+```
+
+`decide` has no such difficulty with this goal, because evaluation unfolds everything on the way to an answer.
+
+**`omega`** decides linear arithmetic over `Nat` and `Int`: equalities and inequalities with `+`, subtraction, multiplication by constants, and division or remainder by constants. It reads the hypotheses in scope, which makes it the right tool for index calculations.
+
+```lean
+example (i n : Nat) (h : i + 1 < n) : i < n := by omega
+```
+
+You will also see `grind`, a newer and more general automation tactic in the style of an SMT solver. It appears in later chapters.
+
+## `Bool` and `Prop`
+
+Lean has two notions of truth, and a functional programmer arriving from a language with only `Bool` will trip on the difference at least once.
+
+`Bool` is the data type you know: two values, `true` and `false`, present at runtime, consumed by pattern matching. `Prop` is the universe of propositions. A `Bool` is an answer; a `Prop` is a statement, which may have no known answer at all (pick your favorite open conjecture). Each has its own operators:
+
+| | `Bool` | `Prop` |
+|---|---|---|
+| values / inhabitants | `true`, `false` | proofs, if any |
+| equality | `a == b` (the `BEq` class) | `a = b` (`Eq`) |
+| and, or, not | `&&`, `\|\|`, `!` | `∧`, `∨`, `¬` |
+| at runtime | a value | erased |
+
+`∧`, `∨` and `¬` are typed `\and`, `\or` and `\not`; the ASCII spellings are `/\`, `\/` and `Not p`.
+
+```lean
+#check 2 + 2 == 4
+#check 2 + 2 = 4
+#check fun (x : Nat) => x == 1 || x == 2
+#check fun (x : Nat) => x = 1 ∨ x = 2
+```
+
+```text
+2 + 2 == 4 : Bool
+2 + 2 = 4 : Prop
+fun x => x == 1 || x == 2 : Nat → Bool
+fun x => x = 1 ∨ x = 2 : Nat → Prop
+```
+
+`==` runs a function supplied by a type class instance and returns a `Bool`. That function could be anything; nothing forces it to agree with `=`. `=` makes a mathematical statement, and for many types (functions, for instance) no program can evaluate it.
+
+### `Decidable` connects them
+
+Many propositions can be evaluated, though, and Lean tracks which with a type class. An instance of `Decidable p` holds a `Bool` together with a proof that the `Bool` is `true` exactly when `p` holds. The standard library provides instances for equality and ordering on the built-in types, and for `∧`, `∨`, `¬` and `→` whenever the parts are decidable. Type classes are the subject of [the next chapter](05-classes.md); for now, read `[Decidable p]` as "Lean knows a procedure that computes whether `p` holds".
+
+This class is what `if` runs on. In Lean the condition of `if` is a `Prop`, not a `Bool`:
+
+```lean
+#check @ite
+```
+
+```text
+@ite : {α : Sort u_1} → (c : Prop) → [h : Decidable c] → α → α → α
+```
+
+`ite` is the function behind `if … then … else …`. It takes a proposition `c`, an instance-implicit decision procedure for `c`, and the two alternatives. At runtime the proposition is erased and the `Bool` inside the instance selects the result. So `if n < 5 then … else …` type checks because `<` on `Nat` is decidable, and the same mechanism lets `#eval` print a proposition:
+
+```lean
+#eval 3 < 5 ∧ 2 + 2 = 4
+```
+
+```text
+true
+```
+
+The function `decide : (p : Prop) → [Decidable p] → Bool` exposes the conversion directly, and the tactic of the same name is built on it: it evaluates `decide p`, and if the answer is `true`, turns that into a proof of `p`.
+
+### Coercions in both directions
+
+Lean converts between the two silently, which is convenient and is also why the distinction stays blurry for so long.
+
+A `Bool` used where a `Prop` is expected becomes the proposition that it equals `true`:
+
+```lean
+#check fun (b : Bool) => (b : Prop)
+```
+
+```text
+fun b => b = true : Bool → Prop
+```
+
+This is why `if xs.isEmpty then … else …` works although `isEmpty` returns a `Bool`: the condition is the proposition `xs.isEmpty = true`, which is decidable.
+
+A decidable `Prop` used where a `Bool` is expected is wrapped in `decide`. That is what lets you write a predicate for `filter` with `>` in it:
+
+```lean
+#eval [1, 2, 3].filter (fun x => x > 1)
+```
+
+```text
+[2, 3]
+```
+
+`List.filter` wants `α → Bool`; `x > 1` is a `Prop`; the elaborator inserts `decide`. An undecidable proposition gets no such treatment, and you see a type mismatch between `Prop` and `Bool`.
+
+The practical rule: write `=`, `<`, `∧` in specifications, theorem statements, and `if` conditions; write `==`, `&&` when you want a `Bool` to store or return. For the types in this book the two agree, and `simp` and `decide` know how to move between them.
+
+### Getting evidence out of `if`
+
+An ordinary `if` forgets what it tested. Write `if h : c then … else …` and the test leaves evidence behind: `h` is a proof of `c` in the first arm and of `¬c` in the second.
+
+```lean
+def getOr (xs : List α) (i : Nat) (fallback : α) : α :=
+  if h : i < xs.length then xs[i] else fallback
+```
+
+Inside the `then` arm the hypothesis `h : i < xs.length` is in scope, and the indexing notation finds it. This is the standard way to turn a runtime check into compile-time evidence, and it is the Lean reading of the pattern that Rust programmers write as `if i < v.len() { v[i] }`, hoping the optimizer drops the second check. Here there is no second check to drop.
+
+## Connectives are data types
+
+Logic textbooks define "and", "or", "not" and "implies" by truth tables. Lean defines them the way you would define them if asked to model evidence as data, and to a functional programmer the definitions are familiar things under new names.
+
+```lean
+#print And
+#print Or
+```
+
+```text
+structure And (a b : Prop) : Prop
+number of parameters: 2
+fields:
+  And.left : a
+  And.right : b
+constructor:
+  And.intro {a b : Prop} (left : a) (right : b) : a ∧ b
+inductive Or : Prop → Prop → Prop
+number of parameters: 2
+constructors:
+Or.inl : ∀ {a b : Prop}, a → a ∨ b
+Or.inr : ∀ {a b : Prop}, b → a ∨ b
+```
+
+`And` is a structure with two fields: a proof of `a ∧ b` is a pair of proofs. `Or` is an inductive type with two constructors: a proof of `a ∨ b` is a proof of one side, tagged with which. They are `Prod` and `Sum` (`Either`, `Result`) living in `Prop`. The remaining connectives follow the same logic:
+
+| Proposition | Lean syntax | A proof is |
+|---|---|---|
+| truth | `True` | the constructor `True.intro` (the unit type) |
+| falsity | `False` | nothing; there are no constructors (the empty type) |
+| `A` and `B` | `A ∧ B` | a pair `⟨a, b⟩`, that is `And.intro a b` |
+| `A` or `B` | `A ∨ B` | `Or.inl a` or `Or.inr b` |
+| `A` implies `B` | `A → B` | a function from proofs of `A` to proofs of `B` |
+| not `A` | `¬A` | a function `A → False` |
+| for all `x`, `P x` | `∀ x, P x` | a function taking each `x` to a proof of `P x` |
+| there is an `x` with `P x` | `∃ x, P x` | a pair `⟨x, h⟩` of a witness and a proof `h : P x` |
+| `a` equals `b` | `a = b` | `rfl`, when `a` and `b` are definitionally equal |
+
+`∀` and `∃` are typed `\forall` and `\ex` (ASCII `forall` and `exists`); the anonymous-constructor brackets `⟨ ⟩` are `\<` and `\>`.
+
+Implication has no constructor of its own. It is the function type, arrow and all, and proving an implication means writing a function. Negation is defined as implication of `False`: to refute `A`, show how a proof of `A` could be turned into a value of the empty type. `∀` is the dependent function type, where the type of the result mentions the argument, and `∃` is the dependent pair, where the type of the second component mentions the first. Dependent types get their own chapter; here it is enough that both behave like functions and pairs.
+
+### Proofs written as programs
+
+With the table in hand, a term-mode proof is a small functional program whose type happens to be a proposition. Conjunction commutes because pairs can be swapped:
+
+```lean
+theorem andSwap (p q : Prop) : p ∧ q → q ∧ p :=
+  fun ⟨hp, hq⟩ => ⟨hq, hp⟩
+```
+
+The function destructures its argument with a pattern and rebuilds the pair in the other order. Disjunction commutes because a two-constructor type can be matched and retagged:
+
+```lean
+theorem orSwap (p q : Prop) : p ∨ q → q ∨ p
+  | .inl hp => .inr hp
+  | .inr hq => .inl hq
+```
+
+Implication is transitive because functions compose, and a proof by contradiction is a function application:
+
+```lean
+theorem chain (p q r : Prop) (f : p → q) (g : q → r) : p → r :=
+  g ∘ f
+
+theorem notNot (p : Prop) (hp : p) : ¬¬p :=
+  fun hnp => hnp hp
+```
+
+In `notNot`, the goal `¬¬p` unfolds to `(p → False) → False`. Given `hnp : p → False` and `hp : p`, applying one to the other produces the required `False`.
+
+From `False`, anything follows, because a `match` on a type with no constructors needs no arms. `nomatch` is that empty match:
+
+```lean
+theorem exFalso (p : Prop) : False → p :=
+  fun h => nomatch h
+```
+
+Quantifiers work as the table says. A universal statement is used by applying it, and an existential one is proved by exhibiting the witness:
+
+```lean
+theorem useForall (P : Nat → Prop) (h : ∀ n, P n) : P 5 :=
+  h 5
+
+theorem sevenSquared : ∃ n : Nat, n * n = 49 :=
+  ⟨7, rfl⟩
+```
+
+For `sevenSquared` the elaborator checks the second component against `7 * 7 = 49`, and `rfl` passes by computation.
+
+None of this needed a tactic. Tactics are worth their keep when a proof grows past a few lines or needs search, but the thing they produce is always a term like these, and when a tactic proof confuses you it often helps to ask what function it is building.
+
+### Proofs stay in `Prop`
+
+The one place where the analogy with `Prod` and `Sum` breaks is the restriction promised earlier. You may match on a proof of `p ∨ q` to produce another proof, as `orSwap` does. You may not match on it to produce data:
+
+```lean,nocheck
+def whichSide (p q : Prop) (h : p ∨ q) : Bool :=
+  match h with
+  | .inl _ => true
+  | .inr _ => false
+```
+
+```text
+error: Tactic `cases` failed with a nested error:
+Tactic `induction` failed: recursor `Or.casesOn` can only eliminate into `Prop`
+…
+```
+
+The reason is erasure together with proof irrelevance. At runtime there is no `h` to inspect, and logically any two proofs of `p ∨ q` are equal, so a function that returned `true` for one and `false` for another would be returning different results for equal arguments. The same rule stops you from extracting the witness from an `∃` in a program. If a program needs to know which side holds, give it a `Decidable` instance or a `Bool`; if it needs the witness, use a structure in `Type` that carries a value and a proof about it. [*Programs, Proofs, and Performance*](10-performance.md) introduces one such type, `Fin`.
+
+`And`, `True`, `False` and `Eq` are exempt, because matching on them reveals no information: each has at most one constructor, with only proofs inside. That exemption is what lets `nomatch` on a proof of `False` produce a value of any type, and it is why a function may use an equality proof to convert data from one type to another.
+
+## Evidence as arguments
+
+Back to indexing. A function that returns the third element of an arbitrary list cannot use `xs[2]` as it stands:
+
+```lean,nocheck
+def third (xs : List α) : α := xs[2]
+```
+
+```text
+error: failed to prove index is valid, possible solutions:
+  …
+α : Type ?u.3
+xs : List α
+⊢ 2 < xs.length
+```
+
+The goal now comes with a context above the turnstile: the things Lean knows at this point. It knows `α` is a type and `xs` is a list, and nothing about the length, so `2 < xs.length` is unprovable, as it should be.
+
+The fix is to make the missing fact a parameter:
+
+```lean
+def third (xs : List α) (ok : xs.length > 2) : α := xs[2]
+```
+
+`ok` is an argument like any other, whose type is a proposition that mentions the earlier argument `xs`. It is not a test that runs. It is a requirement that the caller hand over a proof. Inside the body, `ok` is in the context, and the indexing notation uses it (`xs.length > 2` and `2 < xs.length` are the same proposition, since `a > b` is notation for `b < a`).
+
+A caller with a concrete list discharges the obligation by evaluation:
+
+```lean
+#eval third woodlandCritters (by decide)
+```
+
+```text
+"snail"
+```
+
+A caller that cannot is stopped at compile time:
+
+```lean,nocheck
+#eval third ["rabbit"] (by decide)
+```
+
+```text
+error: Tactic `decide` proved that the proposition
+  ["rabbit"].length > 2
+is false
+```
+
+A caller in the middle, holding a list it knows something about, derives the evidence from what it has:
+
+```lean
+def thirdOfFive (xs : List α) (h : xs.length = 5) : α :=
+  third xs (by omega)
+```
+
+`omega` finds `h` among the hypotheses and concludes `xs.length > 2` from `xs.length = 5`.
+
+Compare this with returning `Option α`. An `Option` result pushes the failure case forward to every consumer, including consumers who know the index is fine and must invent something to do with a `none` that cannot occur (in practice `unwrap`, `fromJust`, or a comment). A proof argument pushes the obligation backward to the place where the knowledge lives. The check happens once, where the list is built or measured, and every function downstream takes the fact as given. Since proofs are erased, `third` compiles to code that receives one argument and reads the third cell.
+
+The cost is that somebody must supply the proof. When the knowledge is absent, because the list arrived from a file or the network, there is no evidence to pass and `xs[2]?` or an `if h : …` test is the honest choice. Proof arguments do not eliminate runtime checks on unknown data. They stop you from repeating the checks, or forgetting them.
+
+### Letting the caller's proof default
+
+Writing `(by decide)` at every call site gets old. A parameter can carry a default value, and the default may be a tactic, which then runs at each call site, in the caller's context:
+
+```lean
+def getAt (xs : Array α) (i : Nat)
+    (h : i < xs.size := by get_elem_tactic) : α :=
+  xs[i]
+
+#eval getAt #[10, 20, 30] 1
+
+def sumPair (xs : Array Nat) (i : Nat) (h : i + 1 < xs.size) : Nat :=
+  getAt xs i + getAt xs (i + 1)
+```
+
+```text
+20
+```
+
+Neither call to `getAt` in `sumPair` mentions a proof, and both are checked: the first needs `i < xs.size` and the second `i + 1 < xs.size`, each derived from `h`. `get_elem_tactic` is the tactic that the `xs[i]` notation itself runs; `by omega` or `by simp` are equally legal defaults. This feature is called an *auto-param*, and the standard library uses it widely, which is why so many library functions that need bounds or termination evidence can be called without visible proofs. When the default tactic fails, the error appears at the call:
+
+```lean,nocheck
+#eval getAt #[10, 20, 30] 3
+```
+
+```text
+error: could not synthesize default value for parameter 'h' using tactics
+error: failed to prove index is valid, possible solutions:
+  …
+⊢ 3 < #[10, 20, 30].size
+```
+
+## Four ways to index
+
+Lists, arrays, hash maps and the other indexable collections share the same four notations.
+
+| Form | Result type | Out of bounds |
+|---|---|---|
+| `xs[i]` | `α` | does not compile: Lean must find the proof |
+| `xs[i]'h` | `α` | does not compile: `h` is the proof |
+| `xs[i]?` | `Option α` | `none` |
+| `xs[i]!` | `α` | panics at runtime |
+
+**`xs[i]`** asks `get_elem_tactic` for a proof that the index is valid. The tactic tries the hypotheses in scope as they stand, then simplification and linear arithmetic (it calls `omega`), and for closed goals, evaluation. It succeeds when the fact is already at hand or follows by arithmetic, as in `sumPair` and `getOr` above. It does not go looking for lemmas about your functions, so a hypothesis that implies the bound only indirectly is not enough:
+
+```lean,nocheck
+example (xs : List Nat) (h : xs ≠ []) : Nat := xs[0]
+```
+
+```text
+error: failed to prove index is valid, possible solutions:
+  …
+xs : List Nat
+h : xs ≠ []
+⊢ 0 < xs.length
+```
+
+When you see this message, read the context and the goal as a question: do the lines above the turnstile imply the line below it by arithmetic? If they do not, either the code is wrong or a fact is missing, and the first bullet of the message tells you how to add one: prove it in a `have` so that it joins the context. [*Tactics, Induction, and Proofs*](09-tactics.md) shows how.
+
+**`xs[i]'h`** supplies the proof explicitly, for when you already hold one and would rather not depend on what the automation can rediscover:
+
+```lean
+def third' (xs : List α) (ok : xs.length > 2) : α := xs[2]'ok
+```
+
+**`xs[i]?`** is the `Option` version, with no obligations:
+
+```lean
+def thirdOption (xs : List α) : Option α := xs[2]?
+
+#eval thirdOption woodlandCritters
+#eval thirdOption ["only", "two"]
+```
+
+```text
+some "snail"
+none
+```
+
+**`xs[i]!`** checks at runtime and panics on failure, like indexing in Rust or `!!` in Haskell:
+
+```lean
+#eval woodlandCritters[1]!
+```
+
+```text
+"deer"
+```
+
+A panic in Lean is not an exception. The runtime prints a message to standard error and, by default, *continues* with a placeholder value of the result type. Evaluating `woodlandCritters[7]!` prints
+
+```text
+PANIC at List.get!Internal Init.GetElem:333:18: invalid index
+```
+
+and then yields `""`, the default `String`. (Setting the environment variable `LEAN_ABORT_ON_PANIC` makes a compiled program abort instead.) That design has a visible consequence for polymorphic code:
+
+```lean,nocheck
+def unsafeThird (xs : List α) : α := xs[2]!
+```
+
+```text
+error: failed to synthesize instance of type class
+  Inhabited α
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+```
+
+`Inhabited α` is the type class of types with a designated default value. `xs[i]!` needs one, both to have something to return after a panic and for a deeper reason: Lean is a logic, and in a logic a function that claims to return an `α` for every `α` would also return a proof of `False` when `α` is instantiated to `False`. Requiring `Inhabited α` keeps `!` from manufacturing values of empty types. The fix is to add `[Inhabited α]` to the signature, which the next chapter explains.
+
+### Mind the space
+
+`xs[i]` is indexing only when the bracket touches the collection. With a space, Lean parses a function application whose argument is a one-element list literal:
+
+```lean,nocheck
+#eval woodlandCritters [1]
+```
+
+```text
+error: Function expected at
+  woodlandCritters
+but this term has type
+  List String
+
+Note: Expected a function because this term is being applied to the argument
+  [1]
+```
+
+The converse matters when calling functions: `f xs[i]` passes one argument, the element; `f xs [i]` passes two.
+
+## How other languages get here
+
+The idea of rejecting bad indices statically is not unique to Lean; what differs is the mechanism.
+
+Refinement type systems, of which Liquid Haskell is the best known to functional programmers, attach a logical predicate to a base type, such as `{v:Int | 0 <= v && v < len xs}`, and send the resulting obligations to an SMT solver. The predicates come from a restricted logic chosen so that the solver can decide them, and proofs are never written or seen. That buys more automation than Lean offers within the supported fragment, and no recourse outside it.
+
+Rust checks bounds at runtime for `v[i]`, offers `v.get(i)` returning `Option<&T>`, and relies on the optimizer to remove checks it can show redundant. Whether a check was removed is not visible in the source and not guaranteed. `get_unchecked` skips the check inside `unsafe`, with the proof obligation left as a comment.
+
+Haskell with GADTs and type-level naturals, or OCaml with GADTs, can encode length-indexed vectors and bounded indices. The encodings work, at the price of duplicating numbers at the type level and proving arithmetic facts with hand-built equality witnesses.
+
+Lean's answer is the general one. Types may mention values, propositions are types, so a function's signature can state any mathematical precondition, and a caller satisfies it with a proof term, written by hand or by a tactic. Bounds checking is one use. The same mechanism states that a divisor is nonzero, that a list is sorted, that a recursive call is on a smaller argument, or that an optimized function agrees with its specification, which is where the later chapters go.
+
+### Exercises
+
+1. Prove each of `2 + 3 = 5`, `15 - 8 = 7` and `"Hello, ".append "world" = "Hello, world"` with `rfl`, then with `by decide`. Then try `by simp` on each. In Lean 4.36 the string example fails with `` `simp` made no progress ``, although `rfl` and `decide` both succeed on it. What does that tell you about how `simp` works, compared with the other two?
+2. `example : 5 < 18 := rfl` fails with the type mismatch shown earlier. Prove `5 < 18` with `by decide`, `by simp` and `by omega`. Then explain why `example : (decide (5 < 18)) = true := rfl` is accepted.
+3. Predict the result of `example : 3 - 5 = 0 := rfl` before trying it. Which fact about `Nat` does it reveal?
+4. Write `fifth`, which returns the fifth element of a list and takes evidence that the lookup is safe as an argument. Call it on a literal list of six elements. Then write `fifthOr`, which takes a fallback value instead of evidence and calls `fifth` inside `if h : …`.
+5. Without tactics, write terms that prove `p ∧ (q ∧ r) → (p ∧ q) ∧ r` and `(p → r) → (q → r) → p ∨ q → r`. What are the second function's analogues called in the language you know best?
+6. Prove `¬(p ∨ q) → ¬p ∧ ¬q` as a term. Start by unfolding each `¬` into a function type on paper, then write the pair of functions.
+7. Prove `∃ xs : List Nat, xs.length = 3 ∧ xs[0]? = some 7` by giving a witness in angle brackets. Which proofs can be `rfl`?
+8. Change `getAt` to use `by omega` as its default tactic. `sumPair` still compiles, but `#eval getAt #[10, 20, 30] 1` no longer does. Read the error and explain what `omega` does not know about `#[10, 20, 30].size` that `decide` or `simp` would find out.
+
+## What to keep
+
+- A proposition is a type in the universe `Prop`; a proof is a value of that type. `theorem name : statement := proof` is checked by the same elaborator and kernel as a `def`.
+- Proofs are erased by the compiler, any two proofs of one proposition are equal, and a program cannot match on a proof of `∨` or `∃` to compute data.
+- `rfl` proves `a = b` when both sides compute to the same thing (definitional equality). It fails on true statements that need induction, such as `0 + n = n`, and on anything that is not an equality.
+- `by` runs tactics that construct a proof term. `decide` evaluates closed decidable propositions, `simp` rewrites with library equations (name your own definitions in brackets to unfold them), `omega` does linear arithmetic over `Nat` and `Int` using the hypotheses in scope.
+- `Bool` is data; `Prop` is a statement. `==`, `&&`, `||` produce `Bool`; `=`, `∧`, `∨` produce `Prop`. `if` takes a `Prop` with a `Decidable` instance, a `Bool` coerces to the proposition `b = true`, and a decidable `Prop` coerces to `Bool` through `decide`.
+- `if h : c then … else …` puts a proof of `c` (or `¬c`) in scope in each arm.
+- `∧` is a pair, `∨` a two-constructor sum, `→` a function, `¬p` is `p → False`, `∀` a dependent function, `∃` a dependent pair. Term-mode proofs are ordinary programs over these.
+- A parameter `(h : i < xs.size)` makes a precondition part of the signature at no runtime cost; `:= by tactic` on such a parameter lets call sites omit it.
+- `xs[i]` needs a proof found automatically, `xs[i]'h` takes one explicitly, `xs[i]?` returns an `Option`, `xs[i]!` panics and needs `Inhabited`. No space before the bracket.
