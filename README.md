@@ -56,7 +56,8 @@ chapter to its source in the original.
 book/        the chapters, one Markdown file each
 examples/    Lake projects for the multi-file examples
 scripts/     listing checker, overlap check, EPUB build
-original/    an EPUB conversion of the original book and the script that made it
+original/    an EPUB conversion of the original book (fpil_to_epub_v3.py made it;
+             v1 and v2 are earlier, defective converters kept for reference)
 ```
 
 ## License and attribution
