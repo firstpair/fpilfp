@@ -36,7 +36,7 @@ Application is juxtaposition and associates to the left, as in ML and Haskell. `
 "Hello, ".append : String → String
 ```
 
-Functions are curried, so the partial application in the second line is a function `String → String`. The arrow is typed `\to` or `\r` in the editor, and the ASCII `->` means the same thing. Notice also that Lean printed `String.append "Hello, "` back as `"Hello, ".append`; that notation gets its own section below.
+Functions are curried, so the partial application in the second line is a function `String → String`. The arrow is typed `\to` or `\r` in the editor, and the ASCII `->` means the same thing. Lean printed `String.append "Hello, "` back as `"Hello, ".append`, a notation explained under Structures below.
 
 The third query is `#reduce`, which normalizes a term by the kernel's reduction rules rather than by running compiled code:
 
@@ -50,7 +50,7 @@ The third query is `#reduce`, which normalizes a term by the kernel's reduction 
 fun x => x.succ.succ
 ```
 
-The difference between the two evaluators matters more as the book goes on. `#eval` is the program you will ship: compiled, fast, using machine representations. `#reduce` is the symbolic computation Lean performs while type checking, and it works under binders, which is why the second line could unfold `+ 2` into two applications of the successor constructor with `x` still unknown. Use `#eval` to see what a program does and `#reduce` to see what the type checker sees. On real data `#reduce` is slow and its output is unreadable (try `#reduce "a" ++ "b"`).
+These are two evaluators. `#eval` is the program you will ship: compiled, fast, using machine representations. `#reduce` is the symbolic computation Lean performs while type checking, and it works under binders, which is why the second line could unfold `+ 2` into two applications of the successor constructor with `x` still unknown. Use `#eval` to see what a program does and `#reduce` to see what the type checker sees. On real data `#reduce` is slow and its output is unreadable (try `#reduce "a" ++ "b"`).
 
 `#eval` has two limits you will meet in the first hour. The first is that it must print its result, and functions have no printed form:
 
@@ -65,7 +65,7 @@ error: could not synthesize a `Repr` or `ToString` instance for type
 
 Read this message as "you forgot an argument". `Repr` and `ToString` are the type classes `#eval` uses for display, the counterparts of Haskell's `Show` and Rust's `Debug` and `Display`. [*Type Classes*](05-classes.md) covers them.
 
-The second is that evaluation is strict. Arguments are evaluated before the call, as in OCaml, Scala, or Rust. Haskell programmers should drop the habit of building infinite structures and taking a prefix. `if`, `&&`, and `||` evaluate only what they need, and explicit laziness is available through functions from `Unit` and the library type `Thunk`, but a `let` or an argument is computed when it is reached.
+The second is that evaluation is strict, as in OCaml, Scala, or Rust: a `let` or an argument is computed when it is reached. `if`, `&&`, and `||` evaluate only what they need, and explicit laziness is available through functions from `Unit` and the library type `Thunk`. Haskell programmers lose the idiom of building an infinite structure and taking a prefix.
 
 ## Numbers
 
@@ -175,7 +175,7 @@ fun n k => if n < k then k else n
 
 `#print` shows a definition as Lean stores it. The two styles produce the same constant; the named-parameter style is preferred because the names appear in documentation, in error messages, and (later) in the types of other parameters.
 
-`#check` has a display quirk worth knowing. Given a bare constant it prints the signature with parameter names; given any other expression it prints an ordinary type. Parentheses are enough to switch:
+`#check` has a display quirk. Given a bare constant it prints the signature with parameter names; given any other expression it prints an ordinary type. Parentheses are enough to switch:
 
 ```lean
 #check maximum
@@ -209,7 +209,7 @@ Nat → Nat : Type
 Type : Type 1
 ```
 
-`Type` has a type as well, `Type 1`, and so on upward. These are *universes*, and they exist to keep "the type of all types" from containing itself. They stay out of the way until you write a definition that quantifies over types in an unusual position.
+`Type` has a type as well, `Type 1`, and so on upward. These are *universes*, and they exist to keep "the type of all types" from containing itself. They stay out of the way until you write a definition that quantifies over types in an unusual position; [*Functors, Applicatives, and Monads*](06-monads.md) takes them up.
 
 `Str` works as a synonym because the elaborator unfolds definitions when it compares two types: to accept a string literal at type `Str`, it unfolds `Str`, finds `String`, and is satisfied. Try the same thing with numbers and it fails:
 
@@ -441,7 +441,7 @@ three Sign.neg : SignedThree Sign.neg
 
 The signature of `three` uses the name `s` of its parameter in the result type. This is the reason parameters are named in signatures: later types may depend on earlier values. Inside each arm of the `match`, Lean knows which constructor `s` is, reduces `SignedThree s` to `Nat` or to `Int`, and checks the arm against that. The ascription in the last line succeeds because `SignedThree .neg` computes to `Int` during type checking. This is `#reduce`'s evaluator at work inside the elaborator.
 
-No type class, GADT, or type family was involved; it is a function and a `match`. [*Programming with Dependent Types*](08-dependent.md) builds on exactly this.
+No type class, GADT, or type family was involved; it is a function and a `match`. [*Programming with Dependent Types*](08-dependent.md) builds on this.
 
 ### Recursive Types
 
@@ -528,11 +528,11 @@ h✝ : ¬n < k
 
 The message has two halves, one for each strategy Lean tried. First it looked for a parameter to recurse on structurally: `k` never changes, and `n - k` is not a sub-term of `n`. Then it fell back to *well-founded recursion*, which accepts any call whose argument is smaller by some measure, provided that can be proved. The last three lines are the proof it could not finish. Knowing only that `n < k` is false, show `n - k < n`.
 
-That goal is false when `k` is zero, and so the termination checker has found a real bug: `div 5 0` would loop forever. An ML compiler would have accepted this function.
+That goal is false when `k` is zero, and so the termination checker has found a real bug: `div 5 0` would loop forever. An ML or Haskell compiler would have accepted the function without comment.
 
 Lean insists on termination because of what types are allowed to contain. `SignedThree s` showed a type with a function call in it, and the type checker ran that function. If definitions could loop, type checking could loop. Worse, Lean's types double as logical statements, and a non-terminating definition is an inconsistent axiom. Were `def bad (n : Nat) : Nat := bad n + 1` accepted, the equation `bad 0 = bad 0 + 1` would hold by definition, `0 = 1` would follow by arithmetic, and from there every statement has a proof. So every `def` denotes a total mathematical function, and the equations you write for it are true.
 
-You have three ways forward when the checker says no. Restructure the function so that the recursion is structural, which is often possible and is what the rest of this chapter does. Mark the function `partial`, which compiles it as written and hides its body from the logic so that it can do no harm there; [*Programs, IO, and Lake*](03-programs.md) uses this for loops that read input. Or supply the measure and the proof with `termination_by` and `decreasing_by`, covered in [*Programs, Proofs, and Performance*](10-performance.md), where `div` gets the extra evidence it needs.
+You have three ways forward when the checker says no. Restructure the function so that the recursion is structural, which is often possible and is what the rest of this chapter does. Mark the function `partial`, which compiles it as written and hides its body from the logic so that it can do no harm there; [*Programs, IO, and Lake*](03-programs.md) uses this for loops that read input. Or supply the measure and the proof with `termination_by` and `decreasing_by`, covered in [*Programs, Proofs, and Performance*](10-performance.md), where `div` takes evidence that `k ≠ 0` and is accepted.
 
 ## Polymorphism
 
@@ -657,7 +657,7 @@ List.length : List ?m.1 → Nat
 
 The `?m.1` in the last line is a *metavariable*, a hole the elaborator has not yet filled. `#check (List.length)` instantiated the implicit `α` with an unknown and nothing constrained it. You will see metavariables in error messages whenever Lean lacked the information to pick a type, and the fix is nearly always an ascription or a named argument.
 
-`List` is the type for teaching and for small data. Lean's workhorse sequence is `Array`, which comes up in [*Programs, Proofs, and Performance*](10-performance.md).
+`List` is the type for teaching and for small data. Lean's workhorse sequence is `Array`, written `#[1, 2, 3]`; its in-place updates are the subject of [*Programs, Proofs, and Performance*](10-performance.md).
 
 ## The Standard Small Types
 
@@ -751,7 +751,7 @@ def howManyDogs (pets : List PetName) : Nat :=
 
 Dog names go on the left and cat names on the right, a convention the types do nothing to enforce, which is the argument for declaring your own two-constructor inductive type instead. For error handling Lean uses a separate type, `Except ε α`, with constructors `error` and `ok`; it appears in [*Functors, Applicatives, and Monads*](06-monads.md).
 
-`Unit` has the single value `()`. It is the result type of actions run for their effect and the argument type of thunks. `Empty` has no constructors. A function to `Empty` can never return, and a value of type `Empty ⊕ α` is certainly an `inr`. Because a `match` must cover all constructors and `Empty` has none, a match on it needs no arms; `nomatch` is the syntax for that:
+`Unit` has the single value `()`. It is the result type of actions run for their effect and the argument type of thunks. `Empty` has no constructors. A total function into `Empty` can never be called, since it would have to return a value that does not exist, and a value of type `Empty ⊕ α` is certainly an `inr`. Because a `match` must cover all constructors and `Empty` has none, a match on it needs no arms; `nomatch` is the syntax for that:
 
 ```lean
 def Empty.absurd (e : Empty) : α := nomatch e
@@ -1098,7 +1098,37 @@ def Inline.string? (inline : Inline) : Option String :=
 some "x"
 ```
 
-The binder uses `:=`, as every binding form in Lean does.
+The binding is written with `:=`, as in `let`, where Rust and Swift write `=`.
+
+### Leading Dots and Or-Patterns
+
+The leading dot from `Sign` is not specific to patterns or to constructors. Wherever the expected type is known to be `T …`, `.name` means `T.name`, whatever `T.name` is. Arms with the same right-hand side can share it, separated by `|`:
+
+```lean
+inductive Weekday where
+  | monday | tuesday | wednesday | thursday | friday | saturday | sunday
+
+def Weekday.isWeekend : Weekday → Bool
+  | .saturday | .sunday => true
+  | _ => false
+
+def Weekday.first : Weekday := .monday
+
+def condense : α ⊕ α → α
+  | .inl x | .inr x => x
+
+#eval (.first : Weekday).isWeekend
+#check (.some 3 : Option Nat)
+#eval condense (.inr "x" : String ⊕ String)
+```
+
+```text
+false
+some 3 : Option Nat
+"x"
+```
+
+Lean elaborates the right-hand side once per alternative. It may therefore mention only variables that every alternative binds, and those variables may have a different type in each, provided the body makes sense at all of them. With no expected type, as in `#check .some 3`, a leading dot is an error.
 
 ### Anonymous Constructors
 

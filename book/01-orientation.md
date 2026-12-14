@@ -57,8 +57,8 @@ A few facts about the implementation shape everything else:
   written in Lean. The compiler is written in Lean too.
 
 Lean began at Microsoft Research and is now developed by the Lean Focused
-Research Organization. This book describes Lean 4; earlier versions were
-different languages.
+Research Organization. This book describes Lean 4, which is not
+source-compatible with Lean 3.
 
 ## What carries over
 
@@ -266,8 +266,8 @@ are needed.
 Because type arguments are ordinary arguments, writing them all out would be
 tedious. Lean has three kinds of binder: explicit `(x : α)`, implicit
 `{α : Type}` (solved by unification), and instance-implicit `[Monad m]`
-(solved by type class search). An unbound single-letter name in a signature
-becomes an implicit argument automatically.
+(solved by type class search). An unbound identifier in a signature, such as
+the `α` below, becomes an implicit argument automatically.
 
 ```lean
 def firstOr (xs : List α) (fallback : α) : α :=
@@ -288,8 +288,9 @@ The component that fills these in is the *elaborator*. It turns the source
 you write into fully explicit core terms, resolving overloaded literals,
 instances, coercions, and implicit arguments on the way; a small *kernel*
 then rechecks the result. Type inference in Lean is therefore not
-Hindley-Milner. It is local and directional: write signatures on top-level
-definitions, and expect local `let`-bound functions to be monomorphic.
+Hindley-Milner. It is bidirectional and never generalizes: write signatures
+on top-level definitions, and expect local `let`-bound functions to be
+monomorphic.
 [*The Core Language*](02-core.md) covers implicit arguments and
 [*Type Classes*](05-classes.md) covers instance search.
 
@@ -397,8 +398,9 @@ macro "twice! " e:term : term => `(($e, $e))
 
 Macros are hygienic and work on syntax trees with quotation and
 antiquotation, in the Scheme tradition. Much of what looks built in,
-including parts of `do`-notation and many tactics, is defined this way. This book uses the facility lightly; [*Next Steps*](11-next-steps.md)
-points to the metaprogramming literature.
+including list literals, the infix operators, and many tactics, is defined
+this way. This book uses the facility lightly;
+[*Next Steps*](11-next-steps.md) points to the metaprogramming literature.
 
 ### The editor is the REPL
 
@@ -425,7 +427,7 @@ Standard ML noted where it diverges. Scala means Scala 3.
 | Local binding | `let x = 5 in x + 1` | `let x = 5 in x + 1` | `val x = 5; x + 1` | `let x = 5; x + 1` | `let x := 5; x + 1` |
 | Conditional | `if c then a else b` | `if c then a else b` | `if c then a else b` | `if c { a } else { b }` | `if c then a else b` |
 | Tuple | `(1, "a")` | `(1, "a")` | `(1, "a")` | `(1, "a")` | `(1, "a")` |
-| Tuple type | `(Int, String)` | `int * string` | `(Int, String)` | `(i64, &str)` | `Nat × String` |
+| Tuple type | `(Int, String)` | `int * string` | `(Int, String)` | `(i32, &str)` | `Nat × String` |
 | Unit | `()` | `()` | `()` | `()` | `()` |
 | Unit type | `()` | `unit` | `Unit` | `()` | `Unit` |
 | Field access | `x p` | `p.x` | `p.x` | `p.x` | `p.x` |
@@ -530,12 +532,12 @@ def describe (s : Shape) : String :=
 "round"
 ```
 
-Three things in the Lean version have no counterpart above. Constructors
-live in the type's namespace (`Shape.circle`), and a leading dot lets the
-expected type supply that namespace. Defining `Shape.area` in the same
+Three things in the Lean version need comment. Constructors live in the
+type's namespace (`Shape.circle`), as in Scala and Rust, and a leading dot
+lets the expected type supply that namespace. Defining `Shape.area` in the same
 namespace makes `s.area` work on any `s : Shape`, which is how Lean gets
-method-call syntax without methods. And `match` arms have no guards: a
-condition goes in the arm's body.
+method-call syntax without methods. And `match` arms have no guards, unlike
+all four languages above: a condition goes in the arm's body.
 
 Structures, an error monad, and a class with a conditional instance:
 
@@ -593,7 +595,7 @@ length . filter even $ xs
 
 ```ocaml
 List.map (fun x -> x + 1) xs
-xs |> List.filter even |> List.length
+xs |> List.filter (fun x -> x mod 2 = 0) |> List.length
 ```
 
 ```scala
@@ -703,8 +705,8 @@ optional arguments have equivalents: any argument can be passed by name as
 Lean has the Scala 3 feature list with the object system removed.
 
 - **No subtyping.** There is no `Any`, no variance, no upper or lower
-  bounds. A structure can `extend` another, which copies the fields and
-  provides a projection to the parent, and coercions insert conversions
+  bounds. A structure can `extend` another, which gives it the parent's fields
+  and a projection to the parent, and coercions insert conversions
   where the types demand them, but a `List Dog` is never a `List Animal`.
 - **No objects.** `x.f y` is syntax for `T.f x y`, where `T` is the type of
   `x`. Any function you define in a type's namespace becomes callable this
@@ -717,13 +719,13 @@ Lean has the Scala 3 feature list with the object system removed.
 - **Higher kinds need no ceremony.** `F[_]` is `(f : Type → Type)`.
 - **`for` is a loop.** Scala's `for … yield` comprehension corresponds to
   Lean's `do` with `←`. Lean's `for x in xs do` is an imperative loop inside
-  a monad and yields `Unit` unless it mutates a `let mut` variable or
-  returns early.
+  a monad: it produces no value, and its results leave through `let mut`
+  variables or an early `return`.
 - **Effects are tracked.** No exceptions escape a pure function and there
   is no `null`. `IO` is built into the language, with the role a library
   effect type such as Cats Effect's `IO` plays in Scala.
 - **No JVM.** Programs compile to native code through C. Self tail calls
-  become loops with no annotation to request or verify it.
+  become loops, and there is no `@tailrec` to verify that one did.
 - **Matching is plainer.** There are no guards in arms and no custom
   extractors.
 
@@ -766,8 +768,8 @@ failure is to make the caller prove it cannot happen.
 Pattern matching, immutable data, and recursion as the loop are home ground.
 The type system is the new country, and the concurrency model stays behind.
 
-- **Everything is typed before it runs.** There is no dynamic fallback and
-  no optional checker in the manner of Dialyzer. A list holds one type of
+- **Everything is typed before it runs.** There is no dynamic fallback, and
+  checking is not an optional pass in the manner of Dialyzer. A list holds one type of
   element; a tuple's type lists the type of each component.
 - **Tagged tuples become inductive types.** `{:ok, v}` and `{:error, e}`
   are the constructors `.ok v` and `.error e` of `Except`. An atom used as a
@@ -787,16 +789,16 @@ The type system is the new country, and the concurrency model stays behind.
 - **`|>` pipes into the last position.** `x |> f a` is `f a x`, where
   Elixir would give `f(x, a)`. `x |>.f a` puts `x` first when `f` lives in
   the namespace of `x`'s type.
-- **Strings are UTF-8 `String` values**, not charlists, and a `Char` is a
-  Unicode scalar value.
+- **Strings are UTF-8 `String` values**, like Elixir's binaries and unlike
+  Erlang's charlists, and a `Char` is a Unicode scalar value.
 
 Elixir programmers will find Lean's macros familiar in spirit: quotation,
-unquoting with `$x`, and hygiene by default.
+unquoting (spelled `$x`), and hygiene by default.
 
 ## If you come from Clojure
 
-Clojure's values and Lean's values agree: immutable, compared structurally,
-passed freely. The disagreements are about when things are known.
+Clojure's values and Lean's values agree: both are immutable and freely
+shared. The disagreements are about when things are known.
 
 - **Static types, closed data.** A map with keyword keys becomes a
   structure with declared fields; a value that may take several shapes

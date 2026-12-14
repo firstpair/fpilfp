@@ -1,6 +1,6 @@
 # Programs, IO, and Lake
 
-Everything in [*The Core Language*](02-core.md) ran inside the editor, through `#eval`. This chapter produces executables: a `main`, a package built by Lake, and a small clone of `cat` that reads files and standard input and sets an exit code. Along the way it fixes how Lean reconciles side effects with a language whose definitions must also make sense inside proofs.
+Everything in [*The Core Language*](02-core.md) ran inside the editor, through `#eval`. This chapter produces executables: a `main`, a package built by Lake, and a small clone of `cat` that reads files and standard input and sets an exit code. It also settles how Lean reconciles side effects with a language whose definitions must make sense inside proofs.
 
 ## Actions are values
 
@@ -22,9 +22,9 @@ Hello, world!
 
 No project, no build directory. `lean --run` elaborates the file and then interprets its `main`, which is the quickest way to try a program that fits in one file.
 
-The type of `main` is `IO Unit`. A value of type `IO α` is an *action*: a description of some effects that, when carried out, yield an `α` or throw an exception. `IO.println "Hello, world!"` is an expression like any other. Evaluating it prints nothing; it produces the action. Printing happens when the run-time system *executes* the action bound to `main`. Haskell readers have this model already and can skim to the next section. For readers coming from OCaml, Scala, Rust, Erlang, or Clojure, where any function may print or read as it pleases, the rule to absorb is that in Lean a function of type `String → Nat` cannot touch the outside world, and the only way to say that something does is to put `IO` in its result type. There is no opting out per function and no convention to remember: the effect is in the type, always.
+The type of `main` is `IO Unit`. A value of type `IO α` is an *action*: a description of some effects that, when carried out, yield an `α` or throw an exception. `IO.println "Hello, world!"` is an expression like any other. Evaluating it prints nothing; it produces the action. Printing happens when the run-time system *executes* the action bound to `main`. Haskell readers have this model already and can skim to the next section. For readers coming from OCaml, Scala, Rust, Erlang, or Clojure, where any function may print or read as it pleases, the rule to absorb is that in Lean a function of type `String → Nat` cannot touch the outside world, and the only way to say that something does is to put `IO` in its result type. No function opts out, and no convention needs remembering: the effect is always in the type.
 
-The distinction between evaluation and execution can be seen without leaving the file. An action can be named, stored, and compared like other data:
+The distinction between evaluation and execution can be seen without leaving the file. An action can be named, stored in a list, and proved equal to another:
 
 ```lean
 def greet : IO Unit := IO.println "Hello"
@@ -42,9 +42,9 @@ The list holds three actions and has printed nothing. The `example` line is a sm
 
 That proof is the reason Lean is strict about this. In most languages purity is a discipline that makes programs easier to reason about. In Lean the reasoning is done by the language itself: the kernel unfolds definitions and replaces equals by equals while checking types and proofs, and `f 1 = f 1` holds by reflexivity for every `f`. A function that consulted a file or a clock on each call would make that principle false, and with it everything proved by it. Keeping effects inside `IO` values means that all expressions, including those of type `IO α`, are ordinary mathematical objects, and the part of the system that does things to the world sits outside the logic, in the run-time system that executes `main`.
 
-Lean has no culture of `unsafePerformIO`. The escape hatches exist (`unsafeBaseIO` is one), but a definition that uses them must itself be marked `unsafe`, the marker spreads to its callers, and nothing marked `unsafe` may appear in a theorem. Reaching for one in application code is a sign of having taken a wrong turn.
+Lean has no culture of `unsafePerformIO`. The escape hatches exist (`unsafeBaseIO` is one), but a definition that uses them must itself be marked `unsafe`, the marker spreads to its callers, and nothing marked `unsafe` may appear in a theorem. Application code that reaches for one has taken a wrong turn.
 
-Under the hood, `IO α` in Lean 4.36 unfolds to a state-passing function over a token of type `IO.RealWorld`, much as GHC's `IO` does. You can ignore this. The token is never inspected, and the model worth keeping is "a description that the run-time system executes".
+Under the hood, `IO α` in Lean 4.36 unfolds to a function that passes along a token standing for the world, much as GHC's `IO` does; [*Functors, Applicatives, and Monads*](06-monads.md) prints the definitions. The token is never inspected, and the model worth keeping is "a description that the run-time system executes".
 
 ### The three types of `main`
 
@@ -74,11 +74,11 @@ exit=0
 exit=1
 ```
 
-An `IO` action can also fail by throwing an `IO.Error`. If an exception escapes `main`, the run-time system prints it to standard error and exits with code 1. Catching exceptions waits for [*Monad Transformers and Imperative `do`*](07-transformers.md); in this chapter they appear only as a failure mode.
+An `IO` action can also fail by throwing an `IO.Error`. If an exception escapes `main`, the run-time system prints it to standard error and exits with code 1. `throw` and `try … catch` are covered in [*Functors, Applicatives, and Monads*](06-monads.md); in this chapter exceptions appear only as a failure mode.
 
 ## `do`-notation
 
-`IO` is a monad, and Lean's `do`-notation is where it departs most from Haskell's in the details. This section covers the core; the imperative extensions (`let mut`, `for`, early `return`) wait for [*Monad Transformers and Imperative `do`*](07-transformers.md).
+`IO` is a monad, and its actions are sequenced with `do`-notation, which differs from Haskell's in several details. This section covers the core as it applies to `IO`. The translation into `>>=` is in [*Functors, Applicatives, and Monads*](06-monads.md), and the imperative extensions (`let mut`, `for`, early `return`) wait for [*Monad Transformers and Imperative `do`*](07-transformers.md).
 
 Here is a program that asks a question, saved as `Hello2.lean`:
 
@@ -105,15 +105,15 @@ A `do` block is a sequence of statements, one per line, at the same indentation.
 
 `let x ← act` executes the action `act` and binds its result to `x`. The arrow is typed `\l` or `\<-`, and the ASCII form `<-` is accepted. This is Haskell's `x <- act` with a `let` in front. If `act : IO α`, then `x : α`.
 
-`let x := e` binds the value of a pure expression, with no effects. This is Haskell's `let x = e` inside `do`. Mixing the two up is caught by the type checker in most cases, but not all: `let out := IO.getStdout` is legal and binds an *action* to `out` rather than a stream, and the error turns up later, at the first use of `out`.
+`let x := e` binds the value of a pure expression, with no effects. This is Haskell's `let x = e` inside `do`. Mixing the two up is usually a type error on the spot, but not always: `let out := IO.getStdout` is legal and binds an *action* to `out` where a stream was wanted, and the error turns up later, at the first use of `out`.
 
 A bare expression of type `IO α` is executed for its effects. When it is not the last statement, its type must be `IO Unit`; Lean rejects a discarded non-`Unit` result, and you write `let _ ← act` or `discard act` to throw one away on purpose.
 
-The last statement of the block is an action whose result is the result of the whole block. To end with a pure value, wrap it: `pure x`. Lean's `return` exists, but it is an early exit from the entire `do` block rather than a synonym for `pure`, so this book uses `pure` until chapter 7 needs the other.
+The last statement of the block is an action whose result is the result of the whole block. To end with a pure value, wrap it: `pure x`. Lean's `return` exists, but it is an early exit from the entire `do` block rather than a synonym for `pure`, so this book uses `pure` until [*Monad Transformers and Imperative `do`*](07-transformers.md) needs the other.
 
-A few details of the example are Lean-specific. `IO.getStdin` is an action, not a constant, because the standard streams can be redirected while a program runs. Its type is `BaseIO IO.FS.Stream`, where `BaseIO` is `IO` without exceptions; Lean lifts `BaseIO` actions into `IO` automatically, by a mechanism also explained in chapter 7. `getLine` keeps the trailing newline and returns `""` at end of input. `trimAscii` returns a `String.Slice`, a view into the original string, which the `s!` interpolation accepts directly; call `.copy` on it when a `String` is required.
+A few details of the example are Lean-specific. `IO.getStdin` is an action, not a constant, because the standard streams can be redirected while a program runs. Its type is `BaseIO IO.FS.Stream`, where `BaseIO` is `IO` without exceptions; Lean lifts `BaseIO` actions into `IO` automatically, by the `MonadLift` mechanism of [*Monad Transformers and Imperative `do`*](07-transformers.md). `getLine` keeps the trailing newline and returns `""` at end of input. `trimAscii` returns a `String.Slice`, a view into the original string, which the `s!` interpolation accepts directly; call `.copy` on it when a `String` is required.
 
-`s!"…{e}…"` is string interpolation: each braced expression is converted with `toString` and spliced in. It builds a `String` and has nothing to do with `IO`, unlike Rust's `println!`. Output goes through `IO.print`, `IO.println`, `IO.eprint`, and `IO.eprintln`, which accept any value whose type has a `ToString` instance, or through the methods of a stream, as above.
+`s!"…{e}…"` is string interpolation: each braced expression is converted with `toString` and spliced in. It builds a `String`, as Rust's `format!` does, and performs no output. Output goes through `IO.print`, `IO.println`, `IO.eprint`, and `IO.eprintln`, which accept any value whose type has a `ToString` instance, or through the methods of a stream, as above.
 
 ### Actions as arguments and results
 
@@ -176,7 +176,7 @@ The two listings above relied on a special case. When the expression given to `#
 
 ### Nested actions
 
-Binding a result to a name that is used once on the next line is noise. Lean lets you write the action in place, wrapped in parentheses with a leading arrow:
+A name that is bound on one line and used once on the next is noise. Lean lets you write the action in place, wrapped in parentheses with a leading arrow:
 
 ```lean
 def getNumA : IO Nat := do
@@ -209,7 +209,7 @@ B
 
 Haskell has no counterpart. Idris's `!act` is the same idea, and Rust's postfix `.await` and `?` have a similar feel.
 
-The rule to memorize is where the action is lifted to: the nearest enclosing `do` *statement*, not the nearest enclosing expression. Everything nested in a statement executes before that statement does, unconditionally. That matters as soon as the statement contains a conditional expression. Suppose you want `getNumB` to run only when `getNumA` does not return 5:
+The rule to memorize is where the action is lifted to: the nearest enclosing `do` *statement*, not the nearest enclosing expression. Everything nested in a statement executes before that statement does, unconditionally, which matters as soon as the statement contains a conditional expression. Suppose you want `getNumB` to run only when `getNumA` does not return 5:
 
 ```lean,nocheck
 def test : IO Unit := do
@@ -307,7 +307,7 @@ greeting/
 
 The directory is also initialized as a Git repository, with `.lake`, where build products go, ignored. `lake init` does the same in the current directory. The pieces:
 
-- `lean-toolchain` holds one line, here `leanprover/lean4:v4.36.0`. The `elan` toolchain manager reads it and runs that exact version of `lean` and `lake` for anything inside the directory, downloading it if necessary. It plays the part of Rust's `rust-toolchain` file, and because Lean releases monthly and its libraries track releases closely, every project has one.
+- `lean-toolchain` holds one line, here `leanprover/lean4:v4.36.0`. The `elan` toolchain manager reads it and runs that exact version of `lean` and `lake` for anything inside the directory, downloading it if necessary. It plays the part of Rust's `rust-toolchain` file, and because Lean releases about once a month and its libraries track releases closely, every project has one.
 - `lakefile.toml` is the package configuration.
 - `Greeting.lean` and `Greeting/Basic.lean` are a library.
 - `Main.lean` holds `main`.
@@ -394,7 +394,7 @@ lean_exe "greeting" where
 
 The two formats describe the same things. TOML is the default and is enough for declarative configuration; the Lean form additionally allows custom targets, scripts, and anything else that needs computation, since it is a Lean program. Use TOML until it stops you.
 
-`lake new` takes a template as a second argument: `std` (the default, a library and an executable), `exe`, `lib`, and `math` for projects that depend on Mathlib.
+`lake new` takes a template as a second argument: `std` (the default, a library and an executable), `exe`, `lib`, and `math-lax` or `math` for libraries that depend on Mathlib.
 
 ### Modules and imports
 
@@ -435,9 +435,9 @@ Modules and namespaces are unrelated. The module `Greeting.Smile` defines `Expre
 
 Imports are transitive. `Main` gets `hello` by importing `Greeting`, which imports `Greeting.Basic`. A library's root module is usually nothing but a list of imports, serving as the library's public face.
 
-In files like these, every declaration is visible to importers unless it is marked `private`. (Recent versions of Lean add an opt-in module system with finer control over what is exported; the examples in this book do not use it.)
+In files like these, every declaration is visible to importers unless it is marked `private`. A file that begins with the keyword `module` opts in to a newer scheme with the opposite default, where importers see only what is marked `public`. Lean's own library is written that way; the examples in this book are not.
 
-The `Prelude` and the rest of core Lean, including everything used so far, are imported implicitly.
+Every file implicitly imports `Init`, the core library that holds the `Prelude` and everything used so far.
 
 ## Worked example: `feline`
 
@@ -502,9 +502,9 @@ constructor:
     (putStr : String → IO Unit) (isTty : BaseIO Bool) : IO.FS.Stream
 ```
 
-A record of closures, then, in the manner of an object or a Rust `dyn Read + Write`. The standard streams are values of this type, a file handle (`IO.FS.Handle`, a wrapper around the operating system's handle) is converted to one with `IO.FS.Stream.ofHandle`, and you can build your own from six functions, which is handy for tests.
+A structure of closures, then, used the way other languages use an object or Rust a trait object. The standard streams are values of this type, a file handle (`IO.FS.Handle`, a wrapper around the operating system's handle) is converted to one with `IO.FS.Stream.ofHandle`, and you can build your own from six functions, which is handy for tests.
 
-`read` takes the maximum number of bytes as a `USize`, the platform's unsigned word, which is why `bufsize` has that type. It returns a `ByteArray`, a packed array of `UInt8`, and an empty array means end of input. The 20 kB figure is arbitrary; any value from a few kilobytes up behaves well.
+`read` takes the maximum number of bytes as a `USize`, the platform's unsigned word (C's `size_t`), which is why `bufsize` has that type; the 20 kB figure is arbitrary. It returns a `ByteArray`, a packed array of `UInt8`, and an empty array means end of input.
 
 ### Why `dump` is `partial`
 
@@ -522,7 +522,7 @@ no parameters suitable for structural recursion
 well-founded recursion cannot be used, `dump` does not take any (non-fixed) arguments
 ```
 
-Chapter 2 explained that Lean accepts a recursive definition only when it can see that the recursion terminates, and that the usual evidence is an argument that gets structurally smaller with each call. `dump` has no such argument. It calls itself on the same `stream`, and whether it stops depends on the world: on a file it stops at the end, but point it at `/dev/zero`, or at the output of `yes`, and it runs forever. No termination proof exists because the function does not always terminate.
+[*The Core Language*](02-core.md) explained that Lean accepts a recursive definition only when it can see that the recursion terminates, and that the usual evidence is an argument that gets structurally smaller with each call. `dump` has no such argument. It calls itself on the same `stream`, and whether it stops depends on the world: on a file it stops at the end, but point it at `/dev/zero`, or at the output of `yes`, and it runs forever. No termination proof exists because the function does not always terminate.
 
 `partial` tells Lean to accept the definition anyway. The compiler generates the same code it would for any recursive function. Since the recursive call is the last thing `dump` does, that code is a loop: a variant with a one-byte buffer gets through 30 million iterations without growing the stack.
 
@@ -555,7 +555,7 @@ is not definitionally equal to the right-hand side
   0
 ```
 
-Two consequences follow. First, `partial` is a decision to give up proving things about that function, and about any property of its callers that depends on what it computes. Use it where termination is false or beside the point, as in a read loop or a server's main loop, and prefer a real termination argument (see [*Programs, Proofs, and Performance*](10-performance.md)) for functions you will want to reason about. Second, for an opaque constant to be consistent, its type must have at least one value, so Lean requires that the result type of a `partial` function be provably nonempty. `IO Unit` and `Nat` are. A partial function returning `Fin n` for arbitrary `n` is refused, because `Fin 0` is empty.
+Two consequences follow. First, `partial` is a decision to give up proving things about that function, and about any property of its callers that depends on what it computes. Use it where termination is false or beside the point, as in a read loop or a server's main loop, and prefer a real termination argument (see [*Programs, Proofs, and Performance*](10-performance.md)) for functions you will want to reason about. Second, for an opaque constant to be consistent, its type must have at least one value, so Lean requires that the type of a `partial` function be provably nonempty. It is whenever the result type has a known value, as `IO Unit` and `Nat` do. A partial function of type `(n : Nat) → Fin n` is refused, because `Fin 0` is empty.
 
 Unlike `unsafe`, `partial` is not contagious. Callers of `dump` are ordinary definitions.
 
@@ -574,7 +574,7 @@ def fileStream (filename : System.FilePath) : IO (Option IO.FS.Stream) := do
     pure (some (IO.FS.Stream.ofHandle handle))
 ```
 
-`System.FilePath` is a one-field structure around `String` with path operations attached, so that paths and other strings stay distinct types. The return type `IO (Option IO.FS.Stream)` says that executing the action may or may not produce a stream, and that absence is an expected outcome the caller must match on, not an exception. `IO.FS.Handle.mk` opens the file; the name is unfortunate, since `mk` is conventionally a structure's constructor and this is an action that makes a system call. There is no `close`. A handle is closed when its last reference is dropped, which under Lean's reference counting happens promptly and deterministically.
+`System.FilePath` is a one-field structure around `String` with path operations attached, so that paths and other strings stay distinct types. The return type `IO (Option IO.FS.Stream)` says that executing the action may or may not produce a stream, and that absence is an expected outcome the caller must match on, not an exception. `IO.FS.Handle.mk` opens the file; the name is unfortunate, since `mk` is conventionally a structure's constructor and this is an action that makes a system call. There is no `close`. A handle is closed when its last reference is dropped, and since Lean manages memory by reference counting (see [*Programs, Proofs, and Performance*](10-performance.md)), that moment is deterministic.
 
 The check-then-open sequence has the usual race: the file can vanish between the two steps, in which case `Handle.mk` throws. The exercises return to this.
 
@@ -604,7 +604,7 @@ def main (args : List String) : IO UInt32 :=
   | _ => process 0 args
 ```
 
-`process` is an accumulator-passing loop over the argument list. The exit code starts at 0, becomes 1 when a file is missing, and is returned when the list is exhausted. This function is not `partial`: each recursive call is on the tail of `args`, so the recursion is structural and Lean accepts it without comment, even though it calls the partial `dump`. The string literal `"-"` is a pattern like any other. `⟨filename⟩` is the anonymous constructor from chapter 2, here building a `System.FilePath`. `main` maps the no-argument case onto the `-` case.
+`process` is an accumulator-passing loop over the argument list. The exit code starts at 0, becomes 1 when a file is missing, and is returned when the list is exhausted. This function is not `partial`: each recursive call is on the tail of `args`, so the recursion is structural and Lean accepts it without comment, even though it calls the partial `dump`. The string literal `"-"` is a pattern like any other. `⟨filename⟩` is the anonymous constructor from [*The Core Language*](02-core.md), here building a `System.FilePath`. `main` maps the no-argument case onto the `-` case.
 
 ### Running it
 
@@ -707,7 +707,7 @@ def fileStream (filename : System.FilePath) : IO (Option IO.FS.Stream) := do
 end Feline
 ```
 
-Both uses are safe under the lifting rule. `(← IO.getStdout)` sits in a statement inside the `else` arm of a statement-level `if`, so it lifts to that arm and runs only when there is something to write. `(← filename.pathExists)` is the condition of the `if` and must run first in any case. `handle` could be inlined as well, but the resulting line is harder to read than the two it replaces; a name is still the better choice when the expression is long.
+Both uses are safe under the lifting rule. `(← IO.getStdout)` sits in a statement inside the `else` arm of a statement-level `if`, so it lifts to that arm and runs only when there is something to write. `(← filename.pathExists)` is the condition of the `if` and must run first in any case. `handle` could be inlined as well, but the resulting line is harder to read than the two it replaces.
 
 ### Exercises
 
@@ -735,5 +735,5 @@ Both uses are safe under the lifting rule. `(← IO.getStdout)` sits in a statem
 - `if` and `match` as `do` statements have implicit `do` arms, and `if` may omit `else`.
 - `lean --run File.lean` for one file. Otherwise `lake new name [exe|lib]`, `lake build`, `lake exe name args`; the binary lands in `.lake/build/bin`. `lean-toolchain` pins the compiler version.
 - A package holds libraries and executables. Module `A.B.C` is file `A/B/C.lean`. Imports are transitive, and modules do not create namespaces.
-- `partial def` skips the termination check for functions that may run forever. The compiled code is unaffected; the kernel sees an opaque constant, so nothing can be proved about it, and the result type must be nonempty.
+- `partial def` skips the termination check for functions that may run forever. The compiled code is unaffected; the kernel sees an opaque constant, so nothing can be proved about it, and the function's type must be provably nonempty.
 - `IO.FS.Stream` is a structure of `IO` functions; `read` returns a `ByteArray`, empty at end of input. Handles close when no longer referenced.
