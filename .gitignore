@@ -2,3 +2,6 @@ build/
 .lake/
 .DS_Store
 __pycache__/
+book/build/
+book/dist*/
+cover/*-draft*

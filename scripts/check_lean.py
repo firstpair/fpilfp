@@ -32,7 +32,7 @@ def extract(md: pathlib.Path) -> pathlib.Path:
 def main() -> int:
     args = [a for a in sys.argv[1:] if a != "--show"]
     show = "--show" in sys.argv
-    files = [pathlib.Path(a) for a in args] or sorted((ROOT / "book").glob("*.md"))
+    files = [pathlib.Path(a) for a in args] or sorted((ROOT / "book").glob("[0-9][0-9]-*.md"))
     failed = 0
     for md in files:
         lean = extract(md)

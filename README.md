@@ -1,6 +1,6 @@
 # Functional Programming in Lean for Functional Programmers
 
-**Alexy Khrabrov**, based on [*Functional Programming in
+**Alexy Khrabrov, Compiler**, based on [*Functional Programming in
 Lean*](https://lean-lang.org/functional_programming_in_lean/) by David Thrane
 Christiansen.
 
@@ -73,3 +73,21 @@ Christiansen, copyright Microsoft Corporation 2023 and Lean FRO, LLC
 restructured for readers who already know functional programming; the
 [preface](book/00-preface.md) lists the changes. The original author and
 copyright holders have not reviewed or endorsed this adaptation.
+
+## Editions
+
+`scripts/build_all.sh` checks the listings and builds every edition:
+
+| Edition | Output | Built by |
+|---|---|---|
+| PDF, EPUB, reader HTML | `book/dist/` | the First Pair builder, configured by `book.build.json` |
+| Obsidian vault | `book/dist-obsidian/`, `build/fpilfp-vault.zip` | `scripts/build_vault.py` |
+| Web edition | `build/site/` | `scripts/build_site.py` |
+
+The web edition has the layout of the original book's site and uses Verso's
+stylesheets; see `web/NOTICE.md`. The cover is `cover/fpilfp-cover.png`.
+`FIRSTPAIR.md` holds the publishing contract for firstpair.org.
+
+The web edition is served by GitHub Pages at
+<https://firstpair.github.io/fpilfp/>; `scripts/publish_pages.sh` pushes
+`build/site/` to the `gh-pages` branch.

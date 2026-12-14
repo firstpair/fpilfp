@@ -1,0 +1,43 @@
+{
+  "$schema": "../firstpair/publishing/book.build.schema.json",
+  "schemaVersion": 1,
+  "bookRoot": "book",
+  "manuscript": "book/build/manuscript.md",
+  "metadata": "book/metadata.yaml",
+  "cover": "book/cover.md",
+  "stem": "fpilfp",
+  "title": "Functional Programming in Lean for Functional Programmers",
+  "subtitle": "Based on Functional Programming in Lean by David Thrane Christiansen",
+  "author": "Alexy Khrabrov, Compiler",
+  "headboardImage": "cover/fpilfp-headboard.png",
+  "version": { "source": "file", "file": "VERSION" },
+  "dist": "book/dist",
+  "buildDir": "book/build/firstpair",
+  "cleanDist": true,
+  "edition": "full",
+  "primaryFormat": "typst",
+  "mobi": false,
+  "pandoc": {
+    "reader": "markdown+smart+pipe_tables+fenced_code_blocks",
+    "tocDepth": 2,
+    "numberSections": true,
+    "resourcePaths": ["${repoRoot}", "book"]
+  },
+  "pdf": {
+    "includeInHeader": ["book/layout.typ"],
+    "coverImage": "cover/fpilfp-cover.png",
+    "coverWidth": "6in",
+    "coverHeight": "9in",
+    "coverFit": "contain"
+  },
+  "epub": {
+    "coverImage": "cover/fpilfp-cover.png",
+    "imprint": true,
+    "includeRenderedCover": false
+  },
+  "html": { "splitLevel": 1 },
+  "pdfFormats": [
+    { "name": "typst", "renderer": "typst", "stem": "fpilfp", "primary": true }
+  ],
+  "hooks": { "prepare": ["python3 \"${repoRoot}/scripts/prepare_manuscript.py\""] }
+}

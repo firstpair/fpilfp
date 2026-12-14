@@ -1,7 +1,7 @@
 # Outline
 
 Title: *Functional Programming in Lean for Functional Programmers*
-Author: Alexy Khrabrov, based on *Functional Programming in Lean* by David Thrane Christiansen.
+Compiler: Alexy Khrabrov, based on *Functional Programming in Lean* by David Thrane Christiansen.
 
 | File | Chapter | Draws on original | Scope |
 |---|---|---|---|

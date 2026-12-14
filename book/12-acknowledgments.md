@@ -26,7 +26,7 @@ original using the lexical-overlap guard from the litvoice toolkit.
 
 ## License
 
-*Functional Programming in Lean for Functional Programmers* is by Alexy
+*Functional Programming in Lean for Functional Programmers* was compiled by Alexy
 Khrabrov, © 2026, licensed under the [Creative Commons Attribution 4.0
 International License](https://creativecommons.org/licenses/by/4.0/).
 

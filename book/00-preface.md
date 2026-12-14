@@ -108,5 +108,5 @@ functional languages and a chapter of orientation were added, long proofs
 were shortened where current automation makes them short, and all code was
 re-checked against Lean 4.36.0. Errors introduced along the way are mine.
 
-This adaptation is by Alexy Khrabrov and is released under the same license,
+This adaptation was compiled by Alexy Khrabrov and is released under the same license,
 CC BY 4.0. [*Acknowledgments*](12-acknowledgments.md) gives fuller thanks.

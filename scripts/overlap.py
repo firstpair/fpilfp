@@ -32,7 +32,7 @@ def prose(path: pathlib.Path) -> str:
 def main() -> int:
     original = " \n".join(prose(p) for p in sorted(pathlib.Path(sys.argv[1]).glob("*.md")))
     worst = 0
-    for md in sorted((ROOT / "book").glob("*.md")):
+    for md in sorted((ROOT / "book").glob("[0-9][0-9]-*.md")):
         report = check_similarity(prose(md), {"fpil": original})
         detail = "below the warning thresholds (run < 10 words, containment < 0.18)"
         if report.matches:
