@@ -4,7 +4,7 @@ A type describes, before a program runs, which values an expression may produce.
 
 Most typed functional languages have a piece of this. Haskell has GADTs, `DataKinds` to promote data constructors into types, type families to compute with the promoted copies, and singletons to carry a run-time twin of a type-level value. OCaml has GADTs indexed by types. Scala has path-dependent types, literal types and match types. Rust has const generics. Each one is a restricted route to the same place, and each keeps a border between the language of types and the language of terms. Lean has no such border. Types are values of type `Type`, a function may return one, and any expression of any type may appear inside one. A `Nat` in a type is the same `Nat` you add at run time, and the function that computes a type is written with `def` and `match` like any other.
 
-The price is that the type checker must run your programs to compare types, and what it can and cannot conclude by running them becomes your concern. The last section is about that price, and it matters as much as the rest.
+The price is that the type checker must run your programs to compare types, and what it can and cannot conclude by running them becomes your concern. The last section is about that price.
 
 ## Types that depend on values
 
@@ -81,7 +81,7 @@ Lean has three pair-like types that differ in what the second component is, and 
 | `Subtype` | `{ x : α // p x }` | a proof of `p x` | yes; the proof is erased at run time |
 | `Exists` | `∃ x, p x` | a proof of `p x` | no: the whole pair is a proof |
 
-`Subtype` is a value together with evidence about it, and at run time it is the value alone. `∃ x, p x` lives in `Prop`; a proof of it says that a witness exists without making it available to compute with. A program that matches on one to extract the witness is rejected with the message that `Exists.casesOn` "can only eliminate into `Prop`". Proofs may be taken apart only to build other proofs, which is what allows the compiler to erase them all. When you need the witness at run time, return a `Subtype` or a `Sigma`.
+`Subtype`, introduced in [*Functors, Applicatives, and Monads*](06-monads.md), is a value together with evidence about it, and at run time it is the value alone. `∃ x, p x` lives in `Prop`, and [*Propositions, Proofs, and Indexing*](04-evidence.md) gave the consequence: a proof of it says that a witness exists without making it available to compute with. A program that matches on one to extract the witness is rejected with the message that `Exists.casesOn` "can only eliminate into `Prop`". When you need the witness at run time, return a `Subtype` or a `Sigma`.
 
 ## Indexed families
 
@@ -229,7 +229,7 @@ def Vect.nth : Vect α n → Fin n → α
   | .cons _ xs, ⟨i + 1, h⟩ => xs.nth ⟨i, Nat.lt_of_succ_lt_succ h⟩
 ```
 
-`Vect.nth` has no arm for `.nil` because a `Fin 0` would have to contain a number below zero, and Lean sees that as well. The type of `Vect.map` says something its `List` counterpart only documents: the output has as many elements as the input.
+`Fin n` is the type of natural numbers below `n`: a `Nat` paired with a proof of the bound, treated in [*Programs, Proofs, and Performance*](10-performance.md). `Vect.nth` has no arm for `.nil` because a `Fin 0` would have to contain a number below zero, and Lean sees that as well. The type of `Vect.map` says something its `List` counterpart only documents: the output has as many elements as the input.
 
 ### The index is an ordinary argument
 
@@ -245,7 +245,7 @@ def Vect.length (_ : Vect α n) : Nat := n
 4
 ```
 
-`Vect.length` returns its implicit argument without looking at the vector. In Haskell the type-level `n` does not exist at run time, and recovering it takes a type class or a singleton; here it was a `Nat` all along. Lean's compiler erases types and proofs. Indices of data types such as `Nat` are passed like any other argument.
+`Vect.length` returns its implicit argument without looking at the vector. In Haskell the type-level `n` does not exist at run time, and recovering it takes a type class or a singleton; here it was a `Nat` all along. Lean's compiler erases types and proofs and nothing else. An index of a data type such as `Nat` is passed like any other argument and stored like one: each `cons` cell of a `Vect` holds its `n` as a field.
 
 Lengths can also be computed from run-time data, which is where `Sigma` comes back. A list converts to a vector whose length is an expression mentioning the list, and a filter must return its length with its result, because no caller can know it in advance:
 
@@ -280,7 +280,7 @@ Vect.ofList [1, 2, 3] : Vect Nat [1, 2, 3].length
 
 ## Parameters, indices, and universe levels
 
-The difference between a parameter and an index is a property of the declaration, with consequences for pattern matching and for which universe the type lives in. The rules are short.
+The difference between a parameter and an index is a property of the declaration, with consequences for pattern matching and for which universe the type lives in.
 
 A *parameter* is an argument that is identical in the result type of every constructor. An *index* is an argument that may differ. All parameters come before all indices. Arguments named before the colon are parameters, and Lean holds you to it:
 
@@ -318,7 +318,7 @@ Vect.nil : {α : Type u} → Vect α 0
 Vect.cons : {α : Type u} → {n : Nat} → α → Vect α n → Vect α (n + 1)
 ```
 
-The "number of parameters" line is the fact to check when in doubt; `#print AfterColon` also says 1. `Eq`, the type behind `=`, reports two parameters and one index: in `a = b` the type and `a` are fixed, and `b` is an index that the single constructor `Eq.refl a : a = a` pins to `a`. Equality is an indexed family, and rewriting with an equation is pattern matching on it.
+The "number of parameters" line is the fact to check when in doubt; `#print AfterColon` also says 1. `Eq`, the type behind `=`, reports two parameters, which leaves one index: in `a = b` the type and `a` are fixed, and `b` is an index that the single constructor `Eq.refl a : a = a` pins to `a`. Equality is an indexed family, and rewriting with an equation is pattern matching on it.
 
 Two things follow from the distinction. The first concerns matching. A parameter is known and fixed before any match; an index is discovered by matching, through the unification described above. When you design a family, an argument that the constructors do not constrain should be a parameter, and you get that by putting it first.
 
@@ -326,9 +326,7 @@ The second concerns universes, and it makes "put it first" more than a matter of
 
 ### Universe levels
 
-Types have types. `Nat : Type`, and `Type` cannot be its own type without making the logic inconsistent (the type-theoretic version of Russell's paradox), so `Type : Type 1`, `Type 1 : Type 2`, and so on. These are *universes*. `Type` abbreviates `Type 0`, and below it sits `Prop`. The uniform spelling is `Sort`: `Prop` is `Sort 0` and `Type u` is `Sort (u + 1)`. A definition can be *universe polymorphic* by mentioning a level variable, as `Vect (α : Type u)` does; Lean binds `u` automatically, and `#print` shows it as `Vect.{u}`.
-
-For day-to-day programming, one rule accounts for nearly every universe error you will meet: **an inductive type must live in a universe at least as large as that of every constructor argument's type**. Parameters are exempt, because they are not constructor arguments. A structure that stores a `Nat` is in `Type`. A structure that stores a type is not:
+[*Functors, Applicatives, and Monads*](06-monads.md) introduced universes: `Type : Type 1`, level variables such as the `u` in `Vect (α : Type u)`, and the uniform spelling `Sort`, in which `Prop` is `Sort 0` and `Type u` is `Sort (u + 1)`. It also gave the rule behind nearly every universe error in day-to-day programming: **an inductive type must live in a universe at least as large as that of every constructor argument's type**. (An inductive type declared in `Prop` is not held to this.) What remains is how the rule treats parameters and indices. Parameters are exempt, because a constructor does not store them: they are fixed by the type being built. A structure that stores a `Nat` is in `Type`. A structure that stores a type is not:
 
 ```lean,nocheck
 inductive AnyVal : Type where
@@ -344,7 +342,7 @@ which is not less than or equal to the inductive type's resulting universe level
   1
 ```
 
-The message counts in `Sort` levels, one higher than `Type` levels: the field's type `Type` lives in `Sort 2`, and the declared result `Type` is `Sort 1`. (Its "parameter" is this chapter's constructor argument.) Declaring the result as `Type 1` fixes it, and so does leaving the annotation off a structure, since Lean then infers the smallest level that works:
+As before, the message counts in `Sort` levels, one higher than `Type` levels: the field's type `Type` lives in `Sort 2`, and the declared result `Type` is `Sort 1`. (Its "parameter" is this chapter's constructor argument.) Declaring the result as `Type 1` fixes it, and so does leaving the annotation off a structure, since Lean then infers the smallest level that works:
 
 ```lean
 structure AnyVal where
@@ -366,7 +364,7 @@ AnyValU.{u} : Type (u + 1)
 [{ type := Nat, val := 3 }, { type := String, val := "three" }] : List AnyVal
 ```
 
-Living in `Type 1` has practical consequences, because much of the library is written for `Type` alone. `IO : Type → Type`, so `IO AnyVal` is rejected with a complaint that `AnyVal` has type `Type 1` where `Type` was expected. Code that stores types in data tends to stay pure, or to store codes for types instead, which is the subject of the next section.
+Living in `Type 1` has practical consequences, because much of the library is written for `Type` alone. `IO : Type → Type`, so `IO AnyVal` is rejected for the reason `IO Type` was: `AnyVal` has type `Type 1` where `Type` is expected. Code that stores types in data tends to stay pure, or to store codes for types instead, which is the subject of the next section.
 
 Now the connection to indices. An index value has to come from somewhere, and where it comes from is a constructor argument, usually an implicit one. `Vect.cons` takes `{n : Nat}`; `Nat : Type`, so there is no pressure on `Vect`'s level. An index that is itself a type is different:
 
@@ -505,13 +503,14 @@ A type class is open: anyone can add an instance for a new type later, and dispa
 
 Reach for a universe when the set of types is fixed by something outside your program, such as a wire format or a database; when an operation makes sense only for that set, like `enumerate`; or when the choice of type is made at run time. Lean's exhaustiveness check then guarantees that every function over the universe handles every type in it, where a missing instance would surface only at some caller. In all other situations a type class is less work for you and for your users.
 
-An instance declared as `instance {t : Finite} : BEq t.asType` is legal but rarely fires: faced with `BEq (Bool → Bool)`, instance search would have to guess a `t` whose `asType` reduces to that, and it does not invert functions. Pass the code.
+An instance declared as `instance {t : Finite} : BEq t.asType` is accepted and then does not fire where you want it: faced with `BEq (Bool → Bool)`, instance search would have to guess a `t` whose `asType` reduces to that, and it does not invert functions. Pass the code.
 
 ### Exercises
 
 - Write `Finite.show : (t : Finite) → t.asType → String`. Print a function as its table of argument–result pairs, using `enumerate`.
 - Add `Option` to `Finite`, and extend `asType`, `enumerate`, `functions` and `beq`. Lean's missing-case errors will list what is left to do.
 - Define a universe `Fmt` of `printf`-style formats, with constructors `done`, `int rest`, `str rest` and `lit text rest`, and a function `Fmt.Args : Fmt → Type` that computes the type of the matching formatting function, so that `sprintf : (f : Fmt) → f.Args` takes exactly the arguments the format calls for. (You will want a helper with an accumulator.)
+
 ## Worked example: typed queries
 
 The techniques so far combine in a small typed query language, a cut-down relational algebra embedded in Lean. It is the original book's worked example, shortened. The goal is concrete: a query that names a missing column, compares an integer to a string, or joins two tables with clashing column names should fail to compile, and the type of a query's result should be computed from the query.
@@ -650,7 +649,7 @@ Writing `there (there here)` by hand is no better than writing an index by hand.
 example : HasCol peak "elevation" .int := by repeat constructor!
 ```
 
-Tactics are the subject of [*Tactics, Induction, and Proofs*](09-tactics.md). For now, `constructor!` applies the first constructor whose type fits the goal, and `repeat` keeps going on whatever goals remain. The plain `constructor` does the same and adds a warning when more than one constructor fits, as happens here whenever a name matches, since `there` fits any non-empty schema. The warning is fair. With duplicate column names the type `HasCol s n t` has several values, they point at different columns, and which one you get matters. That is the difference between evidence in `Type` and a proof in `Prop`, where any two proofs of the same proposition are interchangeable.
+Tactics were introduced in [*Propositions, Proofs, and Indexing*](04-evidence.md) and are the subject of [*Tactics, Induction, and Proofs*](09-tactics.md). Here, `constructor!` applies the first constructor whose type fits the goal, and `repeat` keeps going on whatever goals remain. The plain `constructor` does the same and adds a warning when more than one constructor fits, as happens here whenever a name matches, since `there` fits any non-empty schema. The warning is fair. With duplicate column names the type `HasCol s n t` has several values, they point at different columns, and which one you get matters. That is the difference between evidence in `Type` and a proof in `Prop`, where any two proofs of the same proposition are interchangeable.
 
 Projection onto a smaller schema needs one pointer per column kept, and a second family packages them:
 
@@ -765,9 +764,9 @@ def Query.exec : Query s → Table s
   | .prefixWith _ q => exec q |>.map prefixRow
 ```
 
-`prefixRow` deserves a second look. It returns the data it was given, unchanged, and exists to convince the type checker that a row for `s` is also a row for the renamed schema. Lean cannot see that without a walk down the schema, because `Row (s.map …)` is stuck until `s` is split, and the walk happens at run time. Such re-indexing functions are a recurring cost of indexed designs.
+`prefixRow` returns the data it was given, unchanged. It exists to convince the type checker that a row for `s` is also a row for the renamed schema. Lean cannot see that without a walk down the schema, because `Row (s.map …)` is stuck until `s` is split, and the walk happens at run time. Such re-indexing functions are a recurring cost of indexed designs.
 
-Now the payoff:
+A query over both diaries puts the pieces together:
 
 ```lean
 open Query in
@@ -819,7 +818,7 @@ The search walked off the end of the schema, and the message reports where it st
 
 - Add `diff : Query s → Query s → Query s`, which removes the rows of the second query from the first. You will need `Row.beq`, defined by recursion on the schema with the same three cases as `Row`.
 - Add a `renameColumn` constructor that takes a `HasCol s n t` and a new name. Define `Schema.renameColumn` by recursion on the `HasCol`, use it in the result index, and write the re-indexing function on rows that `exec` needs.
-- Evaluate `by repeat constructor` at the types `Nat`, `List Nat`, `Vect Nat 4` and `Row peak`, and explain each result.
+- Evaluate `(by repeat constructor! : T)` with `#eval` for `T` among `Nat`, `List Nat`, `Vect Nat 4` and `Row [⟨"n", .int⟩, ⟨"ok", .bool⟩]`, and explain each result.
 
 ## Pitfalls: what the type checker can see
 
@@ -827,9 +826,9 @@ Everything above rests on Lean deciding whether two types are the same, where th
 
 ### Definitional equality
 
-Two expressions are *definitionally equal* when they compute to the same thing: unfold definitions, apply functions to arguments, reduce a `match` whose scrutinee is a constructor, and compare what is left up to renaming of bound variables. The elaborator and the kernel check this automatically, wherever a type is expected and another is found, and it needs no proof. `Vect Nat (2 + 3)` and `Vect Nat 5` are the same type because `2 + 3` evaluates to `5`.
+Two expressions are *definitionally equal* when they compute to the same thing: unfold definitions, apply functions to arguments, reduce a `match` whose scrutinee is a constructor, and compare what is left up to renaming of bound variables. (The full relation adds a few rules that are not computation, among them η for functions and structures and the equality of any two proofs of one proposition.) The elaborator and the kernel check this automatically, wherever a type is expected and another is found, and it needs no proof. `Vect Nat (2 + 3)` and `Vect Nat 5` are the same type because `2 + 3` evaluates to `5`.
 
-The check is computation and nothing more. It knows no algebra. Whether an equation that is true is also definitional depends on how the functions in it were written, as two additions show:
+The check knows no algebra. Whether an equation that is true is also definitional depends on how the functions in it were written, as two additions show:
 
 ```lean
 def Nat.plusL : Nat → Nat → Nat
@@ -928,7 +927,7 @@ but is expected to have type
 
 ### Propositional equality
 
-When computation is not enough, you supply a proof. The proposition `a = b` is *propositional equality*: a type, whose values are proofs, built by any reasoning you like, including induction. A proof `h : a = b` can then be used to move a value from a type mentioning `a` to the same type mentioning `b`. The operator is `▸` (`\t`): `h ▸ e` rewrites the type of `e` with `h` so that it fits the expected type.
+When computation is not enough, you supply a proof. The proposition `a = b` is *propositional equality*: a type, whose values are proofs, built by any reasoning you like, including induction. A proof `h : a = b` can then be used to move a value from a type mentioning `a` to the same type mentioning `b`. The operator is `▸` (`\t`). Given `h : a = b`, the term `h ▸ e` takes an `e` whose type mentions `a` and gives it the type that mentions `b` instead. The elaborator works backward from the expected type: it replaces the occurrences of `b` there by `a` to find the type `e` must have, and when `b` does not occur it tries the equation in the other direction.
 
 The equations needed for `append` are in the library, `Nat.zero_add (n : Nat) : 0 + n = n` and `Nat.succ_add (n m : Nat) : n.succ + m = (n + m).succ`, and with them the natural definition goes through:
 
@@ -944,7 +943,7 @@ def Vect.append : Vect α n → Vect α k → Vect α (n + k)
 Vect.cons 1 (Vect.cons 2 (Vect.cons 3 (Vect.nil)))
 ```
 
-The `.symm` in the first arm is there because `▸` guessed the wrong direction without it and asked for a `Vect α (0 + (0 + k))`. Such fiddling is typical of `▸`. A more predictable style names the cast and lets a tactic find the arithmetic:
+The `.symm` in the first arm is needed because `Nat.zero_add k : 0 + k = k` has a bare `k` on its right. Without it, `▸` replaces the `k` in the expected `Vect α (0 + k)` and asks for a `Vect α (0 + (0 + k))`. The second arm uses `Nat.succ_add` right to left and gets away with it, because the right side of that equation does not occur in the expected type. Such fiddling is typical of `▸`. A more predictable style names the cast and lets a tactic find the arithmetic:
 
 ```lean
 def Vect.cast (h : n = k) (xs : Vect α n) : Vect α k := h ▸ xs
@@ -954,7 +953,7 @@ def Vect.append' : Vect α n → Vect α k → Vect α (n + k)
   | .cons x xs, ys => (Vect.cons x (append' xs ys)).cast (by omega)
 ```
 
-`omega` decides linear arithmetic over `Nat` and `Int`, and takes care of nearly every index equation that arises in practice. The cast is a proof-directed change of type; proofs are erased, and the compiled code passes the vector through.
+`omega` decides linear arithmetic over `Nat` and `Int`, and takes care of nearly every index equation that arises in practice. The cast changes the type and nothing else: the proof is erased, and the compiled `Vect.cast` returns its argument as it received it.
 
 Facts like `Nat.zero_add` are proved by recursion. Since `0 + n` reduces once `n` is a constructor, the proof matches on `n` and calls itself. Here is the analogous fact for `plusR`:
 
@@ -964,7 +963,7 @@ theorem plusR_zero_left : (k : Nat) → k = Nat.plusR 0 k
   | k + 1 => congrArg (· + 1) (plusR_zero_left k)
 ```
 
-In the first arm the goal is `0 = Nat.plusR 0 0`, which computes. In the second it is `k + 1 = Nat.plusR 0 (k + 1)`, whose right side reduces to `Nat.plusR 0 k + 1`; the recursive call proves `k = Nat.plusR 0 k`, and `congrArg` applies `(· + 1)` to both sides. A proof by induction is a structurally recursive function that returns evidence: the recursive call is the induction hypothesis, and Lean's termination check is what makes the induction sound. The next chapter writes such proofs with tactics, but this is what the tactics produce.
+In the first arm the goal is `0 = Nat.plusR 0 0`, which computes. In the second it is `k + 1 = Nat.plusR 0 (k + 1)`, whose right side reduces to `Nat.plusR 0 k + 1`; the recursive call proves `k = Nat.plusR 0 k`, and `congrArg` applies `(· + 1)` to both sides. A proof by induction is a structurally recursive function that returns evidence: the recursive call is the induction hypothesis, and Lean's termination check is what makes the induction sound. [*Tactics, Induction, and Proofs*](09-tactics.md) writes such proofs with tactics, and a term like this one is what the tactics produce.
 
 Casts solve the immediate problem and create a later one. Try to state that `append` is associative:
 
@@ -1006,9 +1005,9 @@ constructor:
 #v[1, 2, 3] ++ #v[4] : Vector Nat (3 + 1)
 ```
 
-`Vector α n` is an `Array α` with a proof about its size: a subtype with a better name. Note "number of parameters: 2". The length is a parameter, no constructor pins it, and pattern matching on a `Vector` teaches Lean nothing about `n`. In exchange, the run-time representation is a flat array, every `Array` function and theorem is one projection away, and the length obligation is an ordinary proposition that `omega` or `simp` discharges and that definitional equality never sees. `Vector Nat (n + k)` and `Vector Nat (k + n)` are still different types, and the library still needs `Vector.cast` to state associativity of `++`. What changes is that those are the only places where the index intrudes.
+`Vector α n` is an `Array α` with a proof about its size: a subtype with a better name. Note "number of parameters: 2". The length is a parameter, no constructor pins it, and pattern matching on a `Vector` refines nothing: it hands you the array and the proof. In exchange, the run-time representation is a flat array, every `Array` function and theorem is one projection away, and the length obligation is an ordinary proposition that `omega` or `simp` discharges and that definitional equality never sees. `Vector Nat (n + k)` and `Vector Nat (k + n)` are still different types, and the library still needs `Vector.cast` to state associativity of `++`. What changes is that those are the only places where the index intrudes.
 
-The intrinsic style keeps one real advantage: matching on the data refines the index for free, with no proofs to write, as in `Vect.zip`. It pays for itself when the index is determined by the constructors and is consumed by matching: well-typed syntax trees like `DBExpr`, evidence like `HasCol`, the inductive predicates of the next chapter. It pays badly when the index is arithmetic that you will want to rearrange, when the data should be stored efficiently, or when the same data must satisfy several invariants at once, each wanting its own family and its own copies of `map` and `zip`.
+The intrinsic style keeps one real advantage: matching on the data refines the index for free, with no proofs to write, as in `Vect.zip`. It pays for itself when the index is determined by the constructors and is consumed by matching: well-typed syntax trees like `DBExpr`, evidence like `HasCol`, inductive propositions such as the `≤` of [*Programs, Proofs, and Performance*](10-performance.md). It pays badly when the index is arithmetic that you will want to rearrange, when the data should be stored efficiently, or when the same data must satisfy several invariants at once, each wanting its own family and its own copies of `map` and `zip`.
 
 A workable default: plain data plus propositions, with `Subtype` or a structure when the two travel together. Use an indexed family when the type's constructors are the rules of a small language or the cases of a relation. And when you do put a function in a type, treat its definition as published interface, and choose the one whose recursion follows the constructors of the data it will sit beside.
 

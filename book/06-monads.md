@@ -130,8 +130,9 @@ def tick : State Nat Nat :=
 
 Lean's library has no type called `State`; its own version is `StateM`, a
 special case of the transformer `StateT` from
-[*Monad Transformers and Imperative `do`*](07-transformers.md). The hand-made
-one here keeps the machinery visible.
+[*Monad Transformers and Imperative `do`*](07-transformers.md), and it puts
+the pair the other way round, `σ → α × σ`. The hand-made one here keeps the
+machinery visible.
 
 The four `andThen` functions have one shape, `t α → (α → t β) → t β`, where
 `t` is `Option`, `Except ε`, `WithLog w` or `State σ`. Each type also has a
@@ -166,30 +167,29 @@ instance : Monad (State σ) where
 `Monad` takes an argument of type `Type → Type`, so the instance for a
 two-parameter type fixes the first parameter: `State σ`, `Except ε`. Lean has
 higher-kinded types with no ceremony; a type constructor is a function on
-types and is passed like any other argument. Rust cannot write this class at
-all, which is why `?` is built into the compiler for `Option` and `Result`
-(and whatever implements the unstable `Try` trait) instead of being a library
-function over all monads.
+types and is passed like any other argument. Rust has no way to write this
+class, and its `?` is syntax the compiler provides for `Option` and `Result`,
+not a library function over all monads.
 
 ### Names
 
 | Lean | Meaning | Elsewhere |
 |---|---|---|
-| `pure` | wrap a value | Haskell `pure`/`return`, Scala `pure` |
-| `bind x f`, `x >>= f` | sequence | Scala `flatMap`, Rust `and_then`, OCaml `>>=`/`let*` |
+| `pure` | wrap a value | Haskell `pure`/`return`, cats `pure` |
+| `bind x f`, `x >>= f` | sequence | Haskell `>>=`, Scala `flatMap`, Rust `and_then`, OCaml `bind`/`let*` |
 | `f <$> x`, `Functor.map` | map | `fmap`, `map`, OCaml `let+` |
 | `x <&> f` | map, arguments flipped | |
-| `f <*> x`, `Seq.seq` | apply | Haskell `<*>`, Scala `ap` |
+| `f <*> x`, `Seq.seq` | apply | Haskell `<*>`, cats `ap` |
 | `x <* y`, `x *> y` | run both, keep left or right result | same in Haskell |
 | `f >=> g` | Kleisli composition | same in Haskell |
 | `=<<`, `<=<` | the flipped forms | same in Haskell |
 
 There is no function called `return`. The word is a keyword of `do`-notation:
-`return e` means "leave the enclosing `do` block now with `pure e`", an early
-exit, and the next chapter covers it with the other imperative forms. As the
-last statement of a block it coincides with `pure e`, which is why code written
-by Haskell programmers in Lean looks right and works. Anywhere else the two
-differ, and outside a `do` block the function you want is `pure`.
+`return e` leaves the enclosing `do` block at once with `pure e`, and
+[*Monad Transformers and Imperative `do`*](07-transformers.md) covers it with
+the other imperative forms. As the last statement of a block it coincides with
+`pure e`, which is why code written by Haskell programmers in Lean looks right
+and works. Outside a `do` block the function you want is `pure`.
 
 `pure` and `bind` live in the root namespace, exported from their classes:
 
@@ -215,9 +215,9 @@ used.
 
 ## How `do` translates
 
-[*Programs, IO, and Lake*](03-programs.md) used `do` for `IO` and described its
-meaning operationally. The notation works for every `Monad` instance, and its
-core is four rewriting rules. Write a block as a first statement followed by
+[*Programs, IO, and Lake*](03-programs.md) used `do` for `IO` and described
+what each statement does. The notation works for every `Monad` instance, and
+its core is four rewriting rules. Write a block as a first statement followed by
 the remaining ones, `es`:
 
 | Block | Translation |
@@ -227,9 +227,9 @@ the remaining ones, `es`:
 | `do e₁; es` | `e₁ >>= fun () => do es` |
 | `do let x := e₁; es` | `let x := e₁; do es` |
 
-(`←` is typed `\l` or `<-`, and the subscripts are `\1`, `\2`.) Lean can
-confirm each row, because both sides elaborate to the same term and `rfl`
-proves equalities that hold by unfolding definitions:
+(The subscripts are typed `\1`, `\2`.) Lean can confirm each row, because
+both sides elaborate to the same term and `rfl` proves equalities that hold
+by unfolding definitions:
 
 ```lean
 example [Monad m] (e : m α) : (do e) = e := rfl
@@ -244,9 +244,11 @@ example [Monad m] (v : α) (f : α → m β) :
     (do let x := v; f x) = (let x := v; f x) := rfl
 ```
 
-The third rule has a consequence that Haskell does not share. A statement that
-is not the last one must have type `m Unit`, because the continuation matches
-on `()`. Dropping a result silently is a type error:
+The third rule explains a restriction that
+[*Programs, IO, and Lake*](03-programs.md) stated for `IO` and that Haskell
+does not have. A statement that is not the last one must have type `m Unit`,
+because the continuation matches on `()`. Dropping a result silently is a
+type error in every monad:
 
 ```lean,nocheck
 def firstOf (xs : List Nat) : Option Nat := xs[0]?
@@ -265,17 +267,13 @@ but is expected to have type
   Option Unit
 ```
 
-Write `let _ ← firstOf xs` or `discard (firstOf xs)` to say that you meant it.
+`let _ ← firstOf xs` or `discard (firstOf xs)` says that you meant it.
 
-The pattern on the left of `←` may be any pattern, `let (a, b) ← e` included,
-and `let some x ← e | alternative` gives a fallback for a refutable one. A
-nested action `(← e)` is a fifth rule in spirit: the action is bound to a fresh
-name by a `let … ←` inserted immediately before the statement that contains
-it, in left-to-right order when there are several. The lifting stops at the
-nearest enclosing `do` and never crosses a binder or a branch: an arrow under
-a `fun`, or in one arm of an `if` expression that is an argument and not a
-`do` statement, would have to run at a time other than the one its position
-suggests, and Lean rejects both.
+The left of `←` may be any pattern, `let (a, b) ← e` included, and
+`let some x ← e | alternative` gives a fallback for a refutable one. Nested
+actions add no rule of their own. As the earlier chapter described, each
+`(← e)` becomes a `let … ←` with a fresh name, inserted immediately before
+the statement that contains it, and the four rules take over from there.
 
 Here is a function written against the class alone:
 
@@ -382,9 +380,9 @@ none
 
 The library versions are namespaced by collection rather than global:
 `List.mapM`, `Array.mapM`, `List.filterM`, `List.foldlM`, `Option.mapM`, used
-through dot notation as `xs.mapM f`. `forM` is the exception, a method of a
-class `ForM` so that it works on any collection. It takes the collection
-first:
+through dot notation as `xs.mapM f`. `forM` takes the collection first, and
+besides `List.forM` there is a class `ForM` whose method serves any
+collection with an instance:
 
 ```lean
 #eval [1, 2, 3].mapM (fun x => if x > 0 then some (x * 2) else none)
@@ -398,16 +396,15 @@ some [2, 4, 6]
 3
 ```
 
-Haskell's `mapM` versus `traverse` split (monad versus applicative
-constraint) has no counterpart in the core library: `mapM` asks for `Monad`,
-and there is no `Traversable` class outside Mathlib.
+Haskell generalizes `mapM` to `traverse` in a class `Traversable`. Core Lean has no such class
+(Mathlib does): `List.mapM` asks for `Monad`, and a separate `List.mapA` asks
+for `Applicative`.
 
 ## One evaluator, many effects
 
-The point of a common interface is code written once against it. The
-original's demonstration is an arithmetic evaluator that is generic twice
-over: in the monad, and in a set of extra operators whose meaning needs that
-monad.
+The original book demonstrates the interface with an arithmetic evaluator
+that is generic twice over: in the monad, and in a set of extra operators
+whose meaning needs that monad.
 
 ```lean
 inductive Expr (op : Type) where
@@ -466,7 +463,8 @@ Except.error "Tried to divide 14 by zero"
 ```
 
 `throw` is not `Except`-specific. It is a method of the class `MonadExcept`,
-which the next chapter treats properly; for `Except ε` it is `Except.error`.
+which [*Monad Transformers and Imperative `do`*](07-transformers.md) treats
+in full; for `Except ε` it is `Except.error`.
 
 **No effects.** If there are no special operators, `special` is the empty type
 `Empty`, the interpreter has no cases to handle, and the evaluator runs in
@@ -518,8 +516,8 @@ open Expr Prim in
 ```
 
 The evaluator's result is a function awaiting the environment, and the last
-line of the `#eval` supplies it. The library's `ReaderT` and its `read` play
-these roles in real code.
+line of the `#eval` supplies it. In real code the library's `ReaderT` and
+its `read`, both in the next chapter, play these roles.
 
 **Nondeterminism.** With no `Monad List`, the original defines a lazy stream of
 results. Lean is strict, so laziness is spelled out as a function from `Unit`:
@@ -596,16 +594,18 @@ open Expr Prim ToTrace in
 { log := [(1, 2), (3, 4), (3, -1)], val := -3 }
 ```
 
-Five behaviors, and `evaluateM` was not edited once. The effect is a parameter,
-in two halves: a type constructor with its instance, and an interpreter for
-the operations that need it. Haskell and Scala readers will recognize a tagless-final interpreter with the
-dictionary passed by hand. Lean code in the wild uses that style heavily, with
-classes such as `MonadState` in place of the `applySpecial` argument.
+Five behaviors, and `evaluateM` was not edited once. The effect is a
+parameter, in two halves: a type constructor with its instance, and an
+interpreter for the operations that need it. Haskell and Scala readers will
+recognize a tagless-final interpreter with the dictionary passed by hand.
+Lean code in the wild uses that style heavily, with classes such as
+`MonadState` in place of the `applySpecial` argument.
 
 ## `IO` is one of these
 
-`IO` has a `Monad` instance like the others, and it is not primitive.
-`#print` peels it:
+`IO` has a `Monad` instance like the others, and it is not primitive. In
+Lean 4.36 `#print` peels it as follows; the layers are an implementation
+detail and have changed between releases.
 
 ```lean
 #print IO
@@ -635,28 +635,27 @@ to `IO.RealWorld`, and `IO` fixes the exception type to `IO.Error`. There is
 also `BaseIO`, the same thing with no `error` case, for actions that cannot
 throw.
 
-The token is the entire trick. `Void σ` is an opaque type with no operations:
-a program cannot make one, copy one usefully, or look inside. `main` receives
-the only one from the run-time system, each primitive consumes it and hands
-back its successor, and the data dependency this creates forces the
-primitives to run in order, once each. Nothing is stored in the token and the
-compiler erases it. GHC gives the same account of its `IO` (`State#
-RealWorld`).
+The token is the entire trick. `Void σ` is an opaque type: Lean code can
+neither construct a value of it nor inspect one. In this model `main` is
+handed a token by the run-time system, and each primitive takes a token and
+returns one, so the data dependency fixes the order in which the primitives
+run. The token carries no information. GHC models its `IO` the same way, as
+a function on `State# RealWorld`.
 
-Treat all of this as an implementation detail. The definitions have changed
-between Lean releases (earlier versions built `EIO` on `EStateM`, a general
-state-and-exception monad that is still in the library), and nothing in your
-programs should mention `EST.Out` or `Void`. What survives every revision is the
-interface: `IO` is a monad with state you cannot see and exceptions of type
-`IO.Error`.
+Nothing in your programs should mention `EST.Out` or `Void`. Earlier
+versions built `EIO` on `EStateM`, a general state-and-exception monad that
+is still in the library, and the definitions may change again. What survives
+every revision is the interface: `IO` is a monad with state you cannot see
+and exceptions of type `IO.Error`.
 
 ### Exceptions
 
 `IO.Error` is an inductive type with a constructor per class of operating
 system failure (`noFileOrDirectory`, `permissionDenied`, and so on), each
 carrying details, and one catch-all for your own use: `IO.userError : String →
-IO.Error`. `throw` raises, and `try … catch … finally` is `do` syntax over the
-`MonadExcept` method `tryCatch`:
+IO.Error`. `throw` raises. `try … catch` is `do` syntax over the `MonadExcept`
+method `tryCatch`, and `finally` over `tryFinally` from the class
+`MonadFinally`:
 
 ```lean
 def parseAge (s : String) : IO Nat :=
@@ -691,10 +690,10 @@ type is part of `EIO`'s type, a function of type `EIO Empty α` provably throws
 nothing, and `EIO.toBaseIO : EIO ε α → BaseIO (Except ε α)` converts an action
 that may throw into one that returns the outcome as data.
 
-Rust and OCaml readers should note that errors in `IO` are not in each
-function's result type and there is no `?` at each call; the monad carries
-them. For the `Result` style use `Except ε` or the transformer `ExceptT ε IO`,
-where the same `throw` and `try` work.
+Rust readers should note that errors in `IO` are not in each function's
+result type and there is no `?` at each call; the monad carries them. For
+the `Result` style use `Except ε` or the transformer `ExceptT ε IO`, where
+the same `throw` and `try` work.
 
 ### Exercises
 
@@ -715,7 +714,7 @@ where the same `throw` and `try` work.
 The simplified `Monad` class above hid the fact that Lean's `Monad` is
 assembled from smaller classes by inheritance. A class is a structure (see
 [*Type Classes*](05-classes.md)), so class inheritance is structure
-inheritance, and that is a feature of its own.
+inheritance, and plain data shows it best.
 
 ```lean
 structure MythicalCreature where
@@ -754,8 +753,8 @@ that the creature came from a monster; the other fields are gone, and there is
 no downcast. Scala readers: this is a case class holding another case class,
 with sugar, and not `extends` on a trait.
 
-Three pieces of sugar make the nesting invisible most of the time, and one
-place exposes it:
+Three pieces of sugar make the nesting invisible most of the time, and two
+places expose it:
 
 - Field access sees through parents. `troll.large` works, and elaborates to
   `troll.toMythicalCreature.large`.
@@ -902,9 +901,9 @@ some 3
 An `Applicative` instance needs `pure` and `seq`, and gets `map` as `pure f
 <*> x`. In Haskell the superclass instances must be written out separately
 (`instance Functor`, `instance Applicative`, then `instance Monad`). In Lean
-one instance declaration fills the whole record, and the
-parent instances `Applicative m`, `Functor m` and the rest are found by
-instance search through the `toApplicative`, `toFunctor` projections. You
+one instance declaration fills the whole record, and the parent instances
+`Applicative m`, `Functor m` and the rest are found by instance search
+through the `toApplicative`, `toFunctor` projections. You
 override a default when you have something faster: `Functor.mapConst` exists
 only for that, and `seqRight` for a state monad can skip building the
 discarded result.
@@ -996,9 +995,9 @@ class LawfulFunctor (f : Type u → Type v) [Functor f] : Prop where
 ```
 
 `LawfulFunctor f` takes the `Functor f` instance as an instance-implicit
-argument and states three facts about it. An instance of `LawfulFunctor` is a
-bundle of three proofs. `LawfulApplicative` extends `LawfulFunctor`, and
-`LawfulMonad` extends `LawfulApplicative`:
+argument, and an instance of it is a bundle of three proofs about that
+functor. `LawfulApplicative` extends `LawfulFunctor`, and `LawfulMonad`
+extends `LawfulApplicative`:
 
 ```lean
 #print LawfulMonad
@@ -1035,11 +1034,10 @@ it, and `bind_map` says the same of `seq`. These are the "the two `map`s must
 agree" obligations, written down. The right-identity law is absent as a field
 because it follows from `bind_pure_comp` and `id_map`.
 
-Proving the laws for the function-shaped monads of this chapter takes no
-effort. Every equation holds by unfolding definitions, so `rfl` proves each,
-and the helper constructor `LawfulMonad.mk'` asks for the three essential
-laws and derives the remaining fields when the instance used the default
-methods:
+For the function-shaped monads of this chapter every law holds by unfolding
+definitions, so `rfl` proves each. The helper constructor `LawfulMonad.mk'`
+asks for three laws and derives the remaining fields when the instance used
+the default methods:
 
 ```lean
 instance : LawfulMonad (Reader ρ) := LawfulMonad.mk' _
@@ -1060,10 +1058,11 @@ already contains them, along with instances for the transformers.
 Proofs are what use a `LawfulMonad` instance. A theorem about a function
 generic in `m` assumes `[Monad m] [LawfulMonad m]` and may then rewrite with
 `bind_assoc`, and `simp` knows the laws as rewrite rules under that
-assumption. Programs never need the instance and the compiler erases it. This
-is the first appearance of a pattern that the last third of the book relies
-on: the specification of an interface is one more class, stated in the same
-language as the code, optional for running and required for reasoning.
+assumption. Programs never need the instance and the compiler erases it.
+[*Type Classes*](05-classes.md) met this split with `LawfulBEq`, and the
+last third of the book relies on it: the specification of an interface is
+one more class, stated in the language of the code, optional for running and
+required for reasoning.
 
 ## An applicative that is not a monad
 
@@ -1121,8 +1120,9 @@ A value of `Subtype p` is a pair of a value and a proof that `p` holds of it,
 written `{ x : α // p x }`. The second field's type mentions the first field,
 which makes this a dependent pair and something a Hindley-Milner language
 cannot express; refinement types in Liquid Haskell or F* are the nearest
-relatives. Proofs are erased, so at run time a `{ n : Nat // n > 0 }` is a
-`Nat`. There is a coercion from the subtype to the underlying type, and `.val`
+relatives, and [*Programming with Dependent Types*](08-dependent.md) sets
+it beside `Sigma` and `∃`. Proofs are erased, so at run time a
+`{ n : Nat // n > 0 }` is a `Nat`. There is a coercion from the subtype to the underlying type, and `.val`
 and `.property` when you want them by name. Constructing one requires the
 evidence:
 
@@ -1152,9 +1152,11 @@ structure CheckedInput (thisYear : Nat) : Type where
 deriving Repr
 ```
 
-(`≠` is `\ne`, `∧` is `\and` or `/\`, `≤` is `\le` or `<=`.) Each check returns
-its value packaged with the evidence. `if h : c then … else …` is the form of
-`if` that names the proof: in the first arm `h : c`, in the second `h : ¬c`.
+(`≠` is `\ne`, `∧` is `\and` or `/\`, `≤` is `\le` or `<=`.) Each check
+returns its value packaged with the evidence, and the evidence comes from the
+`if h : c then … else …` of
+[*Propositions, Proofs, and Indexing*](04-evidence.md): `h : c` in the first
+arm, `h : ¬c` in the second.
 
 ```lean
 abbrev Field := String
@@ -1216,13 +1218,15 @@ the shape of the computation is fixed before any of it runs, so the instance
 may inspect both `a` and `b`, where `bind` hides everything after the first
 step inside a function.
 
-Why can `andThen` not be `bind` in a `Monad (Validate ε)` instance? It type
-checks. But `LawfulMonad.bind_map` requires `f <*> x` to equal `do let g ← f;
-g <$> x`, and with `andThen` as `bind` the right side stops at the first
-`errors` while the `seq` above collects both. No `bind` can do better: to run
-the continuation it needs an `α`, and a failed first step has none to give.
-So the type admits a lawful `Applicative` that accumulates, or a lawful
-`Monad` that does not (which is `Except`), and never both.
+`andThen` type checks as the `bind` of a `Monad (Validate ε)` instance, and
+the instance would be unlawful. `LawfulMonad.bind_map` requires `f <*> x` to
+equal `do let g ← f; g <$> x`, and with `andThen` as `bind` the right side
+stops at the first `errors` while the `seq` above collects both. No `bind`
+can do better: to run the continuation it needs an `α`, and a failed first
+step has none to give. So the type admits a lawful `Applicative` that
+accumulates, or a lawful `Monad` that does not (which is `Except`), and never
+both. Haskell's `Validation` and cats' `Validated` are this type and stop at
+`Applicative` for the same reason.
 
 ## `Alternative` and `<|>`
 
@@ -1310,8 +1314,8 @@ This is the list-comprehension idiom (Haskell's `guard`, a Scala `for` with
 ## Universes
 
 Signatures in this chapter kept saying `Type u_1 → Type u_2`. The numbers are
-universe levels, and they exist because of a question a language with types as
-values must answer: what is the type of `Type`?
+universe levels. A language with types as values has to give `Type` a type,
+and Lean's answer is a hierarchy:
 
 ```lean
 #check Nat
@@ -1328,34 +1332,20 @@ List.{u} (α : Type u) : Type u
 ```
 
 `Type : Type` would be the short answer, and it makes the logic inconsistent
-(Girard's paradox, a type-theoretic form of Russell's), which in a proof
-assistant means every proposition becomes provable. So types are stratified.
+(Girard's paradox), which in a proof assistant means every proposition
+becomes provable. So types are stratified.
 `Type`, also written `Type 0`, contains the ordinary data types. `Type 1`
 contains `Type` itself and anything built from it, such as `Nat → Type` or a
 structure with a field of type `Type`. Each level is too big to live in
 itself.
 
 The rule for inductive types is that a constructor's arguments must fit in
-the universe of the type being defined. This is rejected:
-
-```lean,nocheck
-inductive Bad : Type where
-  | mk : Type → Bad
-```
-
-```text
-error: Invalid universe level in constructor `Bad.mk`: Parameter has type
-  Type
-at universe level
-  2
-which is not less than or equal to the inductive type's resulting universe level
-  1
-```
-
-(The message counts in `Sort` levels, explained below, which are one higher:
-`Type` is level 1 there.) Declaring `Bad : Type 1` fixes it. A list type fixed at one level would be
-equally limiting, in the other direction: `List (α : Type) : Type` could hold
-numbers and never types. So `List` is universe polymorphic. The `.{u}` in its
+the universe of the type being defined. An `inductive Bad : Type` with a
+constructor `mk : Type → Bad` is rejected, and declaring `Bad : Type 1` fixes
+it; [*Programming with Dependent Types*](08-dependent.md) reads the error
+message and follows the rule into indexed families. A list type fixed at one
+level would be limiting in the other direction: `List (α : Type) : Type`
+could hold numbers and never types. So `List` is universe polymorphic. The `.{u}` in its
 `#check` output is a level parameter, `List Nat` instantiates `u` to 0,
 `List Type` instantiates it to 1, and the level is inferred at each use like
 an implicit argument. Your own definitions get the same treatment either by
@@ -1381,10 +1371,12 @@ components, and the pair lives at the larger. Giving each type argument its
 own level, and putting the result at the smallest level that fits, is the
 convention to follow in library code.
 
-Two more names complete the picture. `Prop`, the type of propositions, sits
-beside `Type` at the bottom. And `Sort` unifies them: `Sort 0` is `Prop` and
-`Sort (u + 1)` is `Type u`. A signature that says `Sort u`, as `Subtype`'s
-does, means "any type or any proposition". `Prop` has one special rule: a
+Two more names complete the picture. `Prop`, the type of propositions, is
+the bottom of the hierarchy, with `Prop : Type`. `Sort` puts both in one
+numbering: `Sort 0` is `Prop` and `Sort (u + 1)` is `Type u`, which is why an
+error message that counts in `Sort` levels reports `Type` as level 1. A
+signature that says `Sort u`, as `Subtype`'s does, means "any type or any
+proposition". `Prop` has one special rule: a
 function type that returns a proposition is a proposition, whatever it
 quantifies over, so `∀ α : Type, …` is still in `Prop`.
 
@@ -1410,7 +1402,7 @@ of sort `Type 1` in the application
   IO Type
 ```
 
-This is the commonest way an application programmer meets a universe error,
+This is a common way for an application programmer to meet a universe error,
 and the fix is almost never to add level annotations. It is to notice that a
 type got somewhere only values can go. Otherwise you will read levels far
 more than you write them: in `#check` output, in library source, and in the

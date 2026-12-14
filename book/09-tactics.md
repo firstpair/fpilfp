@@ -2,9 +2,9 @@
 
 [*Propositions, Proofs, and Indexing*](04-evidence.md) established that a proposition is a type and a proof is a value of that type. A proof of `p ∧ q` is a pair, a proof of `p → q` is a function, and a proof of `∀ n, P n` is a dependent function. So a proof is a program, and you could write every proof in this book with `fun`, `match`, and constructor applications.
 
-Nobody does, for anything longer than a few lines. Proof terms are full of arguments that are tedious to write and uninformative to read, and the interesting part of a proof is usually the route, which the finished term hides. Lean's answer is a second language, the tactic language, entered with `by`. A tactic script is a metaprogram: it runs inside the elaborator, at compile time, and its output is the proof term. The kernel never sees the script. It checks the term the script produced, with the same type checker that checks everything else.
+Nobody does, for anything longer than a few lines. Proof terms are full of arguments that are tedious to write and uninformative to read, and the interesting part of a proof is usually the route, which the finished term hides. Lean's answer is the tactic language that the earlier chapter entered with `by`. A tactic script is a metaprogram: it runs inside the elaborator, at compile time, and its output is the proof term. The kernel never sees the script. It checks the term the script produced, as it checks every other definition.
 
-If you have used typed holes in Haskell, or developed a program interactively in Idris or Agda, you already own the mental model. A **goal** is a typed hole: a type that needs an inhabitant, together with the local variables in scope at that point. A **tactic** fills the hole, either completely or with a term that has smaller holes in it. A proof is finished when no holes are left. What Lean adds to type-driven development is scale: tactics range from "apply this function" to decision procedures that search for a whole term on their own.
+If you have used typed holes in Haskell, or developed a program interactively in Idris or Agda, you already own the mental model. A **goal** is a typed hole: a type that needs an inhabitant, together with the local variables in scope at that point. A **tactic** fills the hole, either completely or with a term that has smaller holes in it. A proof is finished when no holes are left. What Lean adds to type-driven development is scale: tactics range from "apply this function" to decision procedures that find a whole term on their own.
 
 This chapter is a working vocabulary of tactics, then induction, then an account of how the simplifier works and why it sometimes does not. [*Programs, Proofs, and Performance*](10-performance.md) uses all of it on real programs.
 
@@ -43,7 +43,7 @@ fun p q h => And.casesOn h fun hp hq => ⟨hq, hp⟩
 
 That is the first proof again, with the pattern match spelled as `And.casesOn`. The two styles also mix freely. `by` may appear anywhere a term is expected, so a term can delegate one awkward argument to a tactic block, and `exact` takes any term, so a script can drop into term mode for a step that is easier to write than to describe.
 
-One consequence deserves stating early, because it changes how you should feel about proof code. Lean has *proof irrelevance*: any two proofs of the same proposition are definitionally equal, and compiled code erases them. Nothing can observe which proof you wrote. A program's text matters because it determines behavior; a proof's text matters only to the people who maintain it. That is the license for everything automated in this chapter. If a decision procedure finds a proof that is ten times longer than yours, no one is worse off.
+Which term the script writes does not matter, by *proof irrelevance*: any two proofs of the same proposition are definitionally equal, and compiled code erases them. A program's text determines behavior; a proof's text matters only to the people who maintain it. That is the license for the automation in this chapter. If a decision procedure finds a proof ten times longer than yours, no one is worse off.
 
 ## Reading a goal
 
@@ -75,7 +75,7 @@ hq : q
 ⊢ p
 ```
 
-Each goal has its own context and its own target. The `case` tags are names for the goals; here they come from the field names of `And`. Tactics act on the first goal unless told otherwise.
+Each goal has its own context and its own type to inhabit. The `case` tags are names for the goals; here they come from the field names of `And`. Tactics act on the first goal unless told otherwise.
 
 Term mode shows the same information when you leave a hole. Writing `_` where Lean cannot infer the term gives an error that prints the hole in the same format:
 
@@ -154,7 +154,7 @@ example (p q : Prop) : p ∨ q → q ∨ p := by
   | inr hq => left; exact hq
 ```
 
-The alternatives look like `match` arms, but what follows the bar is a constructor name and then names for its arguments, not a pattern, so nesting is not allowed here. For nested patterns use `obtain` (one constructor, like a destructuring `let`) or `rcases` (several), whose patterns use `⟨_, _⟩` for a constructor's arguments and `|` between alternatives:
+The alternatives look like `match` arms, but what follows the bar is a constructor name and then names for its arguments, not a pattern, so nesting is not allowed here. A `;` puts two tactics on one line. For nested patterns use `obtain` (one constructor, like a destructuring `let`) or `rcases` (several), whose patterns use `⟨_, _⟩` for a constructor's arguments and `|` between alternatives:
 
 ```lean
 example (p q : Prop) : p ∨ q → q ∨ p := by
@@ -194,21 +194,7 @@ For code that branches with `if` or `match`, `split` breaks the goal into one go
 
 ### Equations: `rfl`, `rw`, `unfold`, `show`
 
-`rfl` closes a goal `a = b` when the two sides are definitionally equal, that is, when both compute to the same normal form. As [*Programming with Dependent Types*](08-dependent.md) showed, which equations hold by computation depends on how functions are defined. `Nat` addition recurses on its second argument, so `n + 0 = n` holds by `rfl` and `0 + n = n` does not:
-
-```lean,nocheck
-example (n : Nat) : 0 + n = n := by rfl
-```
-
-```text
-error: Tactic `rfl` failed: The left-hand side
-  0 + n
-is not definitionally equal to the right-hand side
-  n
-
-n : Nat
-⊢ 0 + n = n
-```
+`rfl` closes a goal `a = b` when the two sides are definitionally equal. As [*Programming with Dependent Types*](08-dependent.md) showed, which equations hold by computation depends on how functions are defined: `Nat` addition recurses on its second argument, so `n + 0 = n` holds by `rfl` and `0 + n = n` does not.
 
 Equations that are true but not by computation need proofs, and once proved they are used by *rewriting*. `rw [h]`, with `h : a = b`, replaces every occurrence of `a` in the goal by `b`. `rw [← h]` goes the other way, replacing `b` by `a` (the arrow is `\l` or `<-`). The list may hold several rewrites, performed in order:
 
@@ -217,13 +203,13 @@ example (a b c : Nat) (hab : a = b) (hcb : c = b) : a + 1 = c + 1 := by
   rw [hab, ← hcb]
 ```
 
-After the first rewrite the goal is `b + 1 = c + 1`; the second turns the `b` back into `c`, and `rw` then tries `rfl`, which closes `c + 1 = c + 1`. The rewrite rule may be a library theorem with universally quantified variables, in which case `rw` instantiates it at the first place it matches. That is not always the place you meant. `rw [Nat.add_comm]` on `a + b + c = a + c + b` commutes the outermost addition and produces `c + (a + b) = a + c + b`; supplying arguments, as in `rw [Nat.add_comm b c]`, pins it down. `rw [h] at h'` rewrites in a hypothesis instead of the goal.
+After the first rewrite the goal is `b + 1 = c + 1`; the second turns the `b` back into `c`, and `rw` then tries `rfl`, which closes `c + 1 = c + 1`. The rewrite rule may be a library theorem with universally quantified variables, in which case `rw` instantiates it at the first place it matches. That is not always the place you meant. `rw [Nat.add_comm]` on `a + b + c = a + c + b` commutes the outermost addition and produces `c + (a + b) = a + c + b`. Supplying arguments pins the rule down: `rw [Nat.add_comm a b]` rewrites only `a + b`. `rw [h] at h'` rewrites in a hypothesis instead of the goal.
 
-`unfold f` replaces `f` by its definition. `show t` restates the goal as `t`, which must be definitionally equal to the current goal; it is a type ascription on the hole. It performs a computation step you want to make visible, and it documents where the proof stands.
+`unfold f` replaces `f` by its definition. `show t` restates the goal as `t`, which must be definitionally equal to the current goal; it is a type ascription on the hole. Use it to make a computation step visible and to document where the proof stands.
 
 ### Simplification: `simp`
 
-`rw` performs the rewrites you list, once each, in order. `simp` is the automated version: it rewrites the goal repeatedly with a large library of equations until none applies, and closes the goal if what remains is trivially true. A later section explains the machinery. The forms you will type are these:
+`rw` performs the rewrites you list, once each, in order. `simp`, met in [*Propositions, Proofs, and Indexing*](04-evidence.md), is the automated version: it rewrites the goal repeatedly with a large library of equations until none applies, and closes the goal if what remains is trivially true. A later section explains the machinery. The forms you will type are these:
 
 - `simp` uses the library's default set of simplification lemmas.
 - `simp [f, h]` adds to that set: the defining equations of the function `f`, so that calls to `f` on constructor arguments unfold, and the hypothesis or theorem `h` as a rewrite rule. `simp [← h]` uses `h` right to left, and `simp [*]` adds every hypothesis in the context.
@@ -250,18 +236,18 @@ In the second example, `simp at h` turns `h` into `xs.length = 2`: it knows the 
 
 Some classes of goal are decidable, and for those you should not be thinking at all.
 
-`decide` evaluates a closed decidable proposition, as in the earlier chapter. It works on concrete statements such as `2 ^ 10 = 1024`, and even on a bounded quantifier such as `∀ n, n < 5 → n * n < 25`, but not on a goal with free variables: there is nothing to evaluate.
+`decide` evaluates a closed decidable proposition, as in [*Propositions, Proofs, and Indexing*](04-evidence.md): a concrete statement such as `2 ^ 10 = 1024`, or a bounded quantifier such as `∀ n, n < 5 → n * n < 25`. A goal with free variables gives it nothing to evaluate.
 
-`omega` decides linear arithmetic over `Nat` and `Int`: equalities, `<`, `≤`, `¬`, `∧`, `∨`, `→`, addition, multiplication by literals, and division and `%` by literals. It collects the relevant hypotheses from the context by itself.
+`omega` decides linear arithmetic over `Nat` and `Int`. Its language is `=`, `<` and `≤` between terms built with `+`, `-`, and multiplication, `/` and `%` by literals, combined with `¬`, `∧`, `∨`, `→` and `↔`. It collects the relevant hypotheses from the context by itself.
 
 ```lean
 example (a b c : Nat) (h1 : a < b) (h2 : b ≤ c) : 2 * a + 1 < 2 * c := by
   omega
 ```
 
-Index-bound obligations (`i < xs.size`, `i + 1 ≤ n`) are nearly always of this form, and `omega` is the standard way to discharge them. It treats a product of two variables as an opaque atom, so it cannot prove `a * b = b * a`.
+Index-bound obligations (`i < xs.size`, `i + 1 ≤ n`) are nearly always of this form, and `omega` is the standard way to discharge them. Anything else, a product of two variables or a call to your own function, is an opaque atom to it, so it cannot prove `a * b = b * a`.
 
-`grind` is newer and broader, an automated prover in the style of an SMT solver. It negates the goal, puts every fact it has on a shared board, and looks for a contradiction by combining congruence closure (if `a = b` then `f a = f b`), instantiation of library theorems that have been annotated for it, case splitting, and solvers for linear arithmetic and commutative rings. It uses the local hypotheses without being asked.
+`grind` is newer and broader, an automated prover in the style of an SMT solver. It negates the goal and looks for a contradiction, combining congruence closure (if `a = b` then `f a = f b`), instantiation of library theorems that have been annotated for it, case splitting, and solvers for linear arithmetic and commutative rings. It uses the local hypotheses without being asked.
 
 ```lean
 example (f : Nat → Nat) (a b : Nat) (h1 : a = b) (h2 : f a = 3) : f b = 3 := by
@@ -274,7 +260,7 @@ example (xs : List Nat) (h : xs ≠ []) : 0 < xs.length := by
   grind
 ```
 
-It is not an oracle. `a ≤ b → a * a ≤ b * b` is true and `grind` fails on it in Lean 4.36, because nonlinear inequalities are outside its theories, and the failure report is a page of internal state that takes practice to read. A proof by `grind` also tells the reader nothing about *why* the statement holds. Use it for goals you consider obvious and would rather not spell out; do not expect it to find the idea of a proof for you.
+It is not an oracle. `a ≤ b → a * a ≤ b * b` is true, and `grind` fails on it in Lean 4.36: its arithmetic on inequalities is linear. The failure report is a page of internal state that takes practice to read. A proof by `grind` also tells the reader nothing about *why* the statement holds. Use it for goals you consider obvious and would rather not spell out; do not expect it to find the idea of a proof for you.
 
 ### Local structure: `have`, `calc`, and friends
 
@@ -296,7 +282,7 @@ example (a b c d : Nat) (h1 : a = b) (h2 : b = c + 1) (h3 : c = d) :
     _ = d + 1 := by rw [h3]
 ```
 
-`calc` is a term, and also works as a tactic. It is the most readable way to present equational reasoning of more than two steps.
+`calc` is a term, and also works as a tactic. For equational reasoning of more than two steps it is the most readable form.
 
 When a tactic leaves several goals, you choose how to address them:
 
@@ -311,7 +297,7 @@ example (p q r : Prop) (hp : p) (hq : q) (hr : r) : (p ∧ q) ∧ (q ∧ r) := b
   all_goals first | exact hp | exact hq | exact hr
 ```
 
-`repeat'` is the variant of `repeat` that recurses into all the subgoals; here it yields four goals, tagged `left.left`, `left.right`, `right.left` and `right.right`. The combinators form a small language of failure and backtracking. Parser-combinator users will find `first` and `repeat` familiar.
+`repeat'` is the variant of `repeat` that recurses into all the subgoals; here it yields four goals, tagged `left.left`, `left.right`, `right.left` and `right.right`. The combinators form a small language of failure and backtracking, and `first` and `repeat` behave as their namesakes do in a parser-combinator library.
 
 ### Search and placeholders: `exact?`, `simp?`, `sorry`
 
@@ -335,7 +321,7 @@ In the editor the suggestion is a click away from replacing the `exact?`. Replac
 
 A proof of `∀ n : Nat, P n` is a function from `n` to a proof of `P n`. When no single expression works for every `n`, you write that function the way you write any function on `Nat`: by pattern matching, with a recursive call on the predecessor. The recursive call returns a proof of `P n` while you are building a proof of `P (n + 1)`. Mathematics calls that returned value the *induction hypothesis*, calls the `0` arm the *base case* and the `n + 1` arm the *induction step*. Structural recursion's termination check is what makes this sound: a "proof" that called itself on a larger number would prove anything.
 
-The running example comes from the original book. `Nat.plusR` is addition defined by recursion on the second argument, written out so that nothing about it is built in:
+The running example is `Nat.plusR` from [*Programming with Dependent Types*](08-dependent.md), addition defined by recursion on the second argument:
 
 ```lean
 def Nat.plusR : Nat → Nat → Nat
@@ -343,7 +329,7 @@ def Nat.plusR : Nat → Nat → Nat
   | n, k + 1 => plusR n k + 1
 ```
 
-`Nat.plusR n 0 = n` holds by `rfl`, by the first equation. `Nat.plusR 0 k = k` does not: with a variable in the second position, neither equation fires. It needs induction on `k`. As a recursive function:
+`Nat.plusR n 0 = n` holds by `rfl`, by the first equation. `Nat.plusR 0 k = k` does not: with a variable in the second position, neither equation fires. It needs induction on `k`. That chapter wrote the induction as a recursive function:
 
 ```lean
 theorem plusR_zero_left_rec : (k : Nat) → k = Nat.plusR 0 k
@@ -351,7 +337,7 @@ theorem plusR_zero_left_rec : (k : Nat) → k = Nat.plusR 0 k
   | k + 1 => congrArg (· + 1) (plusR_zero_left_rec k)
 ```
 
-The recursive call has type `k = Nat.plusR 0 k`. `congrArg (· + 1)` applies a function to both sides, giving `k + 1 = Nat.plusR 0 k + 1`, and the right-hand side is definitionally `Nat.plusR 0 (k + 1)` by the second equation. The same proof with the `induction` tactic:
+The same proof with the `induction` tactic:
 
 ```lean
 theorem plusR_zero_left (k : Nat) : k = Nat.plusR 0 k := by
@@ -384,7 +370,7 @@ a✝ : n✝ = Nat.plusR 0 n✝
 ⊢ n✝ + 1 = Nat.plusR 0 (n✝ + 1)
 ```
 
-Two goals, tagged with the constructor names of `Nat`. In `zero`, the statement has `0` for `k`. In `succ`, there is a predecessor `n✝`, an induction hypothesis `a✝` that is the statement at `n✝`, and a target that is the statement at `n✝ + 1`. Both new names are inaccessible. The `with` form names them, and it also checks that every constructor is handled, as `match` does:
+Two goals, tagged with the constructor names of `Nat`. In `zero`, the statement has `0` for `k`. In `succ`, there is a predecessor `n✝`, an induction hypothesis `a✝` that is the statement at `n✝`, and a goal that is the statement at `n✝ + 1`. Both new names are inaccessible. The `with` form names them, and it also checks that every constructor is handled, as `match` does:
 
 ```lean,nocheck
 theorem plusR_zero_left (k : Nat) : k = Nat.plusR 0 k := by
@@ -443,7 +429,7 @@ Every inductive type comes with a *recursor*, generated by Lean when the type is
 
 `motive` is the statement, as a function of the number: here `fun k => k = Nat.plusR 0 k`. The next two arguments are the base case and the step, and the step receives `motive n`, the induction hypothesis. With a constant motive such as `fun _ => String`, this is the ordinary fold over a natural number; the dependency is what lets the result type vary with the input. The `induction` tactic finds the motive by abstracting the goal over the variable you name, applies the recursor, and hands you its remaining arguments as goals. Structurally recursive definitions are compiled to recursors too, so the recursive-function proof and the tactic proof end up as the same kind of term in the kernel.
 
-For `Nat`, the tactic uses a restatement of `Nat.rec` phrased with `0` and `n + 1` in place of `Nat.zero` and `Nat.succ n`. That is why the goals above say `n + 1`. The two spellings are definitionally equal, and Lean's library consistently prefers the arithmetic one. (A library can register such a replacement for its own types with the `@[induction_eliminator]` attribute.)
+For `Nat`, the tactic uses `Nat.recAux`, a restatement of `Nat.rec` phrased with `0` and `n + 1` in place of `Nat.zero` and `Nat.succ n`. That is why the goals above say `n + 1`. The two spellings are definitionally equal, and Lean's library consistently prefers the arithmetic one. The `@[induction_eliminator]` attribute on `Nat.recAux` is what makes the tactic choose it, and a library can register a replacement for its own types the same way.
 
 `cases` is the same tactic without the induction hypothesis. Use it when the proof splits on the shape of a value and does not need the smaller instance.
 
@@ -466,7 +452,7 @@ ih : n = Nat.plusR 0 n
 ⊢ n = Nat.plusR 0 n
 ```
 
-`simp` unfolded `plusR` with its second equation and then cancelled the `+ 1` on both sides, using a library lemma that says successor is injective. What remains is the induction hypothesis, word for word, so `exact ih` or `assumption` finishes.
+`simp` unfolded `plusR` with its second equation and then cancelled the `+ 1` on both sides, using the library lemma `Nat.add_right_cancel_iff`. What remains is the induction hypothesis, word for word, so `exact ih` or `assumption` finishes.
 
 Stage two notices that both cases now start the same way, since `simp [Nat.plusR]` also proves the base case. Drop the `with` and use `<;>` to send one tactic to every case:
 
@@ -622,7 +608,7 @@ acc : Nat
 ⊢ lenAcc acc (x :: xs) = acc + (x :: xs).length
 ```
 
-Now `ih` holds for every accumulator, and `simp` instantiates it at `acc + 1`. Note also what had to happen before the induction started: the theorem you want is `lenAcc 0 xs = xs.length`, and that statement cannot be proved by induction directly, because its hypothesis would be stuck at accumulator `0`. You first state the stronger fact about an arbitrary `acc`. Finding the right generalization is the one creative step in most proofs about accumulator-passing code, and the next chapter treats it at length.
+Now `ih` holds for every accumulator, and `simp` instantiates it at `acc + 1`. The statement itself was already a generalization. The theorem you want is `lenAcc 0 xs = xs.length`, and that cannot be proved by induction directly, because its hypothesis would be stuck at accumulator `0`. You first state the stronger fact about an arbitrary `acc`. Finding the right generalization is the one creative step in most proofs about accumulator-passing code, and [*Programs, Proofs, and Performance*](10-performance.md) treats it at length.
 
 ## Functional induction
 
@@ -646,7 +632,7 @@ half.induct : ∀ (motive : Nat → Prop),
   motive 0 → motive 1 → (∀ (n : Nat), motive n → motive n.succ.succ) → ∀ (a : Nat), motive a
 ```
 
-The `fun_induction` tactic applies it. You name the call you are reasoning about, and each case comes with that call already unfolded:
+The `fun_induction` tactic applies it. You name the call you are reasoning about (the arguments may be omitted when the goal contains only one call), and each case comes with that call already unfolded:
 
 ```lean
 theorem two_mul_half_le (n : Nat) : 2 * half n ≤ n := by
@@ -667,13 +653,13 @@ ih : 2 * half n ≤ n
 
 `half (n + 2)` has become `half n + 1`, the hypothesis covers the one recursive call, and the rest is linear arithmetic. The whole proof golfs to `fun_induction half n <;> omega`. The longer spelling `induction n using half.induct` applies the same principle without the automatic unfolding.
 
-Functional induction pays most for functions with several arguments that change together, with accumulators, or with recursion justified by a termination proof instead of by structure, where the hypothesis you need is hard to phrase by hand. `lenAcc_eq` above can be proved with `fun_induction lenAcc acc xs <;> grind`, with no `generalizing`, because the derived principle already varies the accumulator the way the function does. It has a limit. The derived motive ranges over every argument the definition pattern-matches on, and the tactic generalizes the goal to fit. `Nat.plusR` matches on both of its arguments, so `fun_induction Nat.plusR 0 k` replaces the `0` by a variable and produces a base case `0 = n`, which is false. Ordinary `induction k` is the right tool there.
+Functional induction pays most for functions with several arguments that change together, with accumulators, or with recursion justified by a termination proof instead of by structure, where the hypothesis you need is hard to phrase by hand. `lenAcc_eq` above can be proved with `fun_induction lenAcc acc xs <;> grind`, with no `generalizing`, because the derived principle already varies the accumulator the way the function does. The tactic has a limit. The derived motive ranges over every argument the definition pattern-matches on, and the tactic generalizes the goal to fit. `Nat.plusR` matches on both of its arguments, so `fun_induction Nat.plusR 0 k` replaces the `0` by a variable and produces a base case `0 = n`, which is not provable. Ordinary `induction k` is the right tool there.
 
 ## How `simp` works
 
 `simp` is a term-rewriting engine. Its rule set is every theorem tagged with the `@[simp]` attribute, plus whatever you add in brackets. Each rule is an equation `lhs = rhs` (or an `↔`), always used left to right. `simp` walks the goal, rewrites any subterm matching some rule's left side, and repeats until no rule applies. Then it closes the goal if it has become `True` or an equation with identical sides. Unlike `rw`, it rewrites under binders such as `fun` and `∀`, it can use rules with side conditions if it can prove the conditions by simplifying them, and it evaluates arithmetic on literals.
 
-The design question for a rule set is the one from any rewriting system: does it terminate, and at what normal form? The library's answer is a convention. A `simp` lemma's right-hand side should be simpler than its left, and the tagged lemmas together should push terms toward a single normal form. `List.append_nil : as ++ [] = as` and `List.length_append : (as ++ bs).length = as.length + bs.length` are simp lemmas, and each moves in an agreed direction (fewer operations; `length` pushed inward). You extend the set by tagging your own theorems:
+A rule set raises the two questions of any rewriting system, termination and normal form, and the library answers both with a convention. A `simp` lemma's right-hand side should be simpler than its left, and the tagged lemmas together should push terms toward a single normal form. `List.append_nil : as ++ [] = as` and `List.length_append : (as ++ bs).length = as.length + bs.length` are simp lemmas, and each moves in an agreed direction (fewer operations; `length` pushed inward). You extend the set by tagging your own theorems:
 
 ```lean
 @[simp] theorem BinTree.mirror_mirror (t : BinTree α) :
@@ -686,7 +672,7 @@ example (t : BinTree Nat) : t.mirror.mirror.mirror = t.mirror := by
 
 Tag a theorem when its left side is unambiguously the more complicated one. `mirror_mirror` qualifies. `mirror_count` is debatable, and commutativity never qualifies.
 
-Passing a function name, as in `simp [BinTree.mirror]`, adds the function's *equation lemmas*: one per arm of its definition, generated automatically. That is why the function unfolds only where an arm matches. `BinTree.mirror (.branch l x r)` rewrites; `BinTree.mirror t` for a variable `t` stays put, which is what you want, since unfolding it would produce a `match` that cannot reduce.
+Passing the name of a pattern-matching function, as in `simp [BinTree.mirror]`, adds the function's *equation lemmas*: one per arm of its definition, generated automatically. That is why the function unfolds only where an arm matches. `BinTree.mirror (.branch l x r)` rewrites; `BinTree.mirror t` for a variable `t` stays put, which is what you want, since unfolding it would produce a `match` that cannot reduce.
 
 With this model, the ways `simp` fails become predictable.
 
@@ -728,13 +714,7 @@ Try this:
 
 ## Theorems, names, and finding lemmas
 
-Proofs of propositions are declared with `theorem`. `def` would be accepted, with a linter warning:
-
-```text
-warning: Definition `plusR_zero_left` is a proposition; use `theorem` instead of `def`
-```
-
-The difference is more than style. A `def`'s body is part of its meaning: the elaborator and the kernel unfold it. A `theorem`'s body is checked once and not unfolded afterward, which is safe because of proof irrelevance. Only the statement is visible to the rest of the program. That makes theorems cheap to depend on, and it means changing a proof cannot break a client. `example` is an anonymous declaration of either kind, for checking that something holds without naming it.
+Proofs are declared with `theorem`, for the reason given in [*Propositions, Proofs, and Indexing*](04-evidence.md): a theorem's body is checked once and never unfolded afterward. Only the statement is visible to the rest of the program, so changing a proof cannot break a client.
 
 Library theorem names follow a convention precise enough to guess. A name spells out the statement, left to right, using the names of the functions involved, inside the namespace of the main type:
 
@@ -753,7 +733,7 @@ To find a lemma: guess the name and let editor completion finish it (`List.lengt
 
 ## Limits
 
-Tactic proofs are more brittle than programs. A program depends on the types and behavior of what it calls. A script depends, in addition, on the exact form of intermediate goals, on which lemmas are in the simp set, and on what the automation manages to find in this release. This book's listings were checked with Lean 4.36, and `simp_arith` turning from a tactic into an error is a fair sample of what a few releases do. Expect to repair scripts when you upgrade. The habits that reduce the damage are the ones already mentioned: name hypotheses you refer to, keep `simp` terminal or pin it with `simp only`, prefer small lemmas with one-line proofs to a long script, and keep the `induction … with` skeleton visible wherever the structure is the point.
+Tactic proofs are more brittle than programs. A program depends on the types and behavior of what it calls. A script depends, in addition, on the exact form of intermediate goals, on which lemmas are in the simp set, and on what the automation manages to find in this release. This chapter's listings were checked with Lean 4.36, and `simp_arith` turning from a tactic into an error is a fair sample of what a few releases do. Expect to repair scripts when you upgrade. The habits that reduce the damage are the ones already mentioned: name hypotheses you refer to, keep `simp` terminal or pin it with `simp only`, prefer small lemmas with one-line proofs to a long script, and keep the `induction … with` skeleton visible wherever the structure is the point.
 
 Automation fails without telling you whether the statement is false or merely beyond it. When `simp`, `omega` and `grind` have all given up, go back to what you would do with a recursive function that will not typecheck. Read the goal. Do the next step by hand with `unfold`, `rw` or `show`. Check that the induction hypothesis says something about the term in the goal. Very often the discovery is that the statement is too weak for its own induction and needs generalizing, or that it is not true.
 
@@ -786,7 +766,7 @@ Automation fails without telling you whether the statement is false or merely be
 - `intro` writes a `fun`, `exact` supplies a term, `apply` works backward through a function, `constructor` applies a constructor, `cases`/`obtain`/`rcases` pattern-match and refine the context.
 - `rfl` proves what holds by computation. Everything else is rewriting: `rw [h]` and `rw [← h]` for single controlled steps, `simp` for rewriting to normal form with the `@[simp]` set.
 - `simp [f]` unfolds `f` by its equations; `simp [h]`, `simp [*]`, `simp at h`, `simp_all` bring hypotheses in; `simp only […]` (from `simp?`) pins the rules for non-terminal use. Rules run left to right, so state lemmas with the complicated side on the left.
-- `omega` decides linear arithmetic over `Nat` and `Int`. `decide` evaluates closed decidable propositions. `grind` combines congruence, lemma instantiation and arithmetic, and can fail on true goals. `simp_arith` is gone; write `simp +arith`.
+- `omega` decides linear arithmetic over `Nat` and `Int`, with multiplication, division and `%` by literals only. `decide` evaluates closed decidable propositions. `grind` combines congruence, lemma instantiation and arithmetic, and can fail on true goals. `simp_arith` is gone; write `simp +arith`.
 - `induction x with | ctor args ih => …` is a structurally recursive function whose recursive results are the hypotheses. It compiles to the type's recursor. `generalizing y` makes `y` vary across the recursion. `fun_induction f args` follows the recursion of `f` instead of the constructors of a type.
 - `t1 <;> t2` runs `t2` on every goal from `t1`. `induction x <;> simp [defs, *]` or `<;> grind [defs]` proves a large fraction of routine lemmas; keep the structured form when the cases are worth reading.
-- Use `theorem` for proofs. Library names spell the statement (`List.length_append`), so guess, complete, or ask `exact?`.
+- Library names spell the statement (`List.length_append`), so guess, complete, or ask `exact?`.
