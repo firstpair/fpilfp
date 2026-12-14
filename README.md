@@ -1,0 +1,74 @@
+# Functional Programming in Lean for Functional Programmers
+
+**Alexy Khrabrov**, based on [*Functional Programming in
+Lean*](https://lean-lang.org/functional_programming_in_lean/) by David Thrane
+Christiansen.
+
+A book on [Lean 4](https://lean-lang.org) as a programming language, for
+readers who already program in Haskell, OCaml, Standard ML, Scala, Rust,
+Erlang, Elixir, Clojure or F#. It assumes the REPL, immutable data, pure
+functions, `map` and `fold`, and spends its pages on what Lean adds: totality,
+dependent types, propositions and proofs, tactics, and proofs about the
+performance-minded version of a program.
+
+## Read
+
+| | Chapter |
+|---|---|
+| | [Preface](book/00-preface.md) |
+| 1 | [Lean from Where You Stand](book/01-orientation.md) |
+| 2 | [The Core Language](book/02-core.md) |
+| 3 | [Programs, IO, and Lake](book/03-programs.md) |
+| 4 | [Propositions, Proofs, and Indexing](book/04-evidence.md) |
+| 5 | [Type Classes](book/05-classes.md) |
+| 6 | [Functors, Applicatives, and Monads](book/06-monads.md) |
+| 7 | [Monad Transformers and Imperative `do`](book/07-transformers.md) |
+| 8 | [Programming with Dependent Types](book/08-dependent.md) |
+| 9 | [Tactics, Induction, and Proofs](book/09-tactics.md) |
+| 10 | [Programs, Proofs, and Performance](book/10-performance.md) |
+| | [Next Steps](book/11-next-steps.md) |
+| | [Acknowledgments](book/12-acknowledgments.md) |
+
+## Build and check
+
+```sh
+scripts/check_lean.py          # compile every checked Lean listing in the book
+scripts/build_epub.sh          # build/fpilfp.epub and build/fpilfp.html (needs pandoc)
+(cd examples/feline && lake build)   # each directory under examples/ is a Lake project
+```
+
+The toolchain is pinned in `lean-toolchain`; install
+[elan](https://github.com/leanprover/elan) and it is fetched on first use.
+
+Listings fenced as `lean` are concatenated per chapter and compiled. Listings
+fenced as `lean,nocheck` are fragments, deliberate failures, or files of the
+projects under `examples/`. Compiler output shown in the text was copied from
+the pinned compiler.
+
+`scripts/overlap.py` compares each chapter's prose with the original's using
+the lexical-overlap guard from the litvoice toolkit. `STYLE.md` is the voice
+charter the chapters were written and edited under, and `OUTLINE.md` maps each
+chapter to its source in the original.
+
+## Repository layout
+
+```text
+book/        the chapters, one Markdown file each
+examples/    Lake projects for the multi-file examples
+scripts/     listing checker, overlap check, EPUB build
+original/    an EPUB conversion of the original book and the script that made it
+```
+
+## License and attribution
+
+© 2026 Alexy Khrabrov. Licensed under the [Creative Commons Attribution 4.0
+International License](LICENSE) (CC BY 4.0).
+
+This is an adaptation of *Functional Programming in Lean* by David Thrane
+Christiansen, copyright Microsoft Corporation 2023 and Lean FRO, LLC
+2023–2026, licensed under CC BY 4.0; original at
+<https://lean-lang.org/functional_programming_in_lean/>, source at
+<https://github.com/leanprover/fp-lean>. The text has been rewritten and
+restructured for readers who already know functional programming; the
+[preface](book/00-preface.md) lists the changes. The original author and
+copyright holders have not reviewed or endorsed this adaptation.

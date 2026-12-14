@@ -1,0 +1,21 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  listings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile the book's Lean listings
+        run: python3 scripts/check_lean.py
+      - name: Build the example projects
+        run: |
+          for d in examples/*/; do
+            if [ -f "$d/lakefile.toml" ] || [ -f "$d/lakefile.lean" ]; then (cd "$d" && lake build); fi
+          done
