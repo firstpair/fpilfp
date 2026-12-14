@@ -13,7 +13,7 @@ for f in book/*.md; do
         print $0 " {#" id un "}"; next } { print }' \
       > "build/pandoc/$(basename "$f")"
 done
-common="--from=markdown+smart --toc --toc-depth=2 --number-sections --syntax-highlighting=tango
+common="--from=markdown+smart --toc --toc-depth=2 --number-sections --syntax-highlighting=none
   --metadata=lang:en-US --metadata=rights:CC-BY-4.0"
 title="Functional Programming in Lean for Functional Programmers"
 # shellcheck disable=SC2086

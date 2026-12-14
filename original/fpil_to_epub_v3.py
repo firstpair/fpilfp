@@ -20,6 +20,8 @@ Version 3 reproduces the look of the online edition instead of restyling it:
     drop, is written into the document: the arrows between evaluation steps,
     the ={ ... }= reasons of equational steps, `$ ` shell prompts and `case`
     labels of goals;
+  * CSS custom properties are resolved to plain values, because Kindle's
+    converter and older readers ignore var();
   * TeX mathematics, rendered by KaTeX in the browser, becomes MathML when
     pandoc is installed.
 """
@@ -55,6 +57,10 @@ pre, code { overflow-y: visible; }
 .hl.lean.block, pre { white-space: pre-wrap; overflow-wrap: break-word; }
 img, svg { max-width: 100%; height: auto; }
 nav#toc ol { list-style: none; padding-left: 1em; } nav#toc li { margin: .45em 0; }
+/* The site passes each severity's underline colour down through a custom property set on the element. */
+.hl.lean .has-info.error, .hl.lean .has-info.error * { text-decoration-color: #ff0000; }
+.hl.lean .has-info.warning, .hl.lean .has-info.warning * { text-decoration-color: #e7a71d; }
+.hl.lean .has-info.information, .hl.lean .has-info.information * { text-decoration-color: #4777ff; }
 /* Literal stand-ins for the site's ::before/::after text. */
 .eval-steps .eval-arrow { display: block; margin-left: 1em; font-size: 175%; }
 .eq-steps .reason > .eq-open, .eq-steps .reason > .eq-close { font-family: var(--verso-code-font-family); font-style: normal; font-weight: 600; align-self: center; }
@@ -161,6 +167,30 @@ def strip_dynamic_css(css):
             sel=', '.join(parts)
         out.append(sel+' '+block)
     return '\n'.join(out)
+
+def resolve_vars(css):
+    """Replace CSS custom properties by their values. Kindle's converter and
+    older reading systems ignore var(), which silently drops every colour and
+    font the site defines that way."""
+    table={}
+    for name,value in re.findall(r'(--[\w-]+)\s*:\s*([^;{}]+);',css): table[name]=value.strip()
+    def expand(text,depth=0):
+        out=[]; i=0
+        while True:
+            j=text.find('var(',i)
+            if j<0: out.append(text[i:]); break
+            out.append(text[i:j]); k=j+4; level=1
+            while k<len(text) and level:
+                level+=(text[k]=='(')-(text[k]==')'); k+=1
+            name,_,fallback=text[j+4:k-1].partition(',')
+            value=table.get(name.strip())
+            if value is None or depth>8: value=fallback.strip()
+            out.append(expand(value,depth+1) if 'var(' in value else value); i=k
+        return ''.join(out)
+    css=expand(css)
+    css=re.sub(r'(?<=[{;\s])--[\w-]+\s*:[^;{}]*;','',css)            # the definitions themselves
+    css=re.sub(r'(?<=[{;\s])[\w-]+\s*:\s*(!important)?\s*;','',css)   # declarations left without a value
+    return css
 
 def tex_to_mathml(sources):
     """Render TeX with pandoc, as KaTeX does in the browser. Returns {tex: mathml}."""
@@ -320,7 +350,7 @@ def run(base,out,fonts=True):
                     ext='.woff2' if src.endswith('woff2') else '.ttf'
                     font_files[font_url]=('fonts/'+hashlib.sha256(font_url.encode()).hexdigest()[:16]+ext,data,'font/woff2' if ext=='.woff2' else 'font/ttf')
                 faces.append(f"@font-face {{ font-family: {family.group(1).strip()}; font-weight: {weight.group(1).strip()}; font-style: {style.group(1).strip() if style else 'normal'}; src: url('{font_files[font_url][0]}'); }}")
-    stylesheet='\n'.join(faces+css+[OVERRIDES])
+    stylesheet='\n'.join(faces)+'\n'+resolve_vars('\n'.join(css+[OVERRIDES]))
     version=re.search(r'\b4\.\d+\.\d+\b',pages[base][1].get_text(' ',strip=True))
     version=version.group() if version else 'published online edition'
     for url,(_,content,title) in pages.items():
