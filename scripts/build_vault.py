@@ -9,7 +9,9 @@ is the chapter ledger the First Pair publisher looks for.
 import json, pathlib, re, shutil, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TITLE = json.loads((ROOT / "book.build.json").read_text())["title"]
+CONFIG = json.loads((ROOT / "book.build.json").read_text())
+TITLE = CONFIG["title"]
+COVER = ROOT / CONFIG["epub"]["coverImage"]
 AUTHOR = "Alexy Khrabrov, Compiler"
 BOOK_DIR = "Book"
 OUT = ROOT / "book" / "dist-obsidian" / TITLE
@@ -34,14 +36,9 @@ def sections(text: str) -> list[str]:
     return out
 
 
-def find_cover():
-    for p in sorted((ROOT / "cover").glob("fpilfp-cover.*")):
-        if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
-            return p
-    return None
-
-
 def main() -> None:
+    if not COVER.is_file():
+        sys.exit(f"Missing cover: {COVER}")
     files = sorted((ROOT / "book").glob("[0-9][0-9]-*.md"))
     chapters = []
     for p in files:
@@ -85,11 +82,8 @@ def main() -> None:
 
     toolchain = (ROOT / "lean-toolchain").read_text().strip().split(":v")[-1]
     version = (ROOT / "VERSION").read_text().strip()
-    cover = find_cover()
-    home = [f"# {TITLE}", ""]
-    if cover:
-        shutil.copy(cover, OUT / f"cover{cover.suffix}")
-        home += [f"![[cover{cover.suffix}|320]]", ""]
+    shutil.copy(COVER, OUT / f"cover{COVER.suffix}")
+    home = [f"# {TITLE}", "", f"![[cover{COVER.suffix}|320]]", ""]
     home += [f"{AUTHOR}. Based on [*Functional Programming in Lean*]({ORIGINAL}) by David Thrane Christiansen.", "",
              "Lean 4 as a programming language, for readers who already know functional programming. "
              f"All listings are checked with Lean {toolchain}. New to this vault? Read the [[Guide]].", "",
@@ -157,8 +151,7 @@ Write notes beside the book, not in it: an update replaces the `{BOOK_DIR}` fold
         for p in sorted(OUT.rglob("*")):
             if p.is_file():
                 z.write(p, pathlib.Path(TITLE) / p.relative_to(OUT))
-    print(f"vault: {len(chapters)} chapter notes in {OUT.relative_to(ROOT)}; {archive.relative_to(ROOT)}"
-          + ("" if cover else "; no cover"))
+    print(f"vault: {len(chapters)} chapter notes in {OUT.relative_to(ROOT)}; {archive.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

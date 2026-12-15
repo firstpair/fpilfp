@@ -10,7 +10,7 @@ as they do in the original.  There is no semantic information behind them:
 no hovers, no links from identifiers, no proof-state toggles.
 
 Usage: scripts/build_site.py [--out build/site] [--single build/print.html]
-Needs pandoc.  The cover is cover/fpilfp-cover.{png,jpg,jpeg,webp}.
+Needs pandoc. The web edition uses the EPUB cover from book.build.json.
 """
 from __future__ import annotations
 
@@ -19,7 +19,9 @@ import argparse, filecmp, functools, html, json, pathlib, re, shutil, subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOOK = ROOT / "book"
 VENDOR = ROOT / "web" / "vendor"
-TITLE = json.loads((ROOT / "book.build.json").read_text())["title"]
+CONFIG = json.loads((ROOT / "book.build.json").read_text())
+TITLE = CONFIG["title"]
+COVER = ROOT / CONFIG["epub"]["coverImage"]
 AUTHOR = "Alexy Khrabrov, Compiler"
 REPO = "https://github.com/firstpair/fpilfp"
 ORIGINAL = "https://lean-lang.org/functional_programming_in_lean/"
@@ -345,20 +347,12 @@ def mirror(src: pathlib.Path, dst: pathlib.Path) -> None:
             shutil.copyfile(s, d)
 
 
-def find_cover() -> pathlib.Path | None:
-    for ext in ("png", "jpg", "jpeg", "webp"):
-        p = ROOT / "cover" / f"fpilfp-cover.{ext}"
-        if p.exists():
-            return p
-    return None
-
-
-def title_page(chapters: list[Chapter], root: str, cover: str | None, downloads: bool) -> str:
+def title_page(chapters: list[Chapter], root: str, downloads: bool) -> str:
     items = "".join(
         f'<li><a href="{root}{c.slug}/">' +
         (f'<span class="number">{c.label}</span> ' if c.label else '<span class="unnumbered"></span>') +
         f'{inline(c.title)}</a></li>' for c in chapters)
-    img = f'<img class="cover" src="{cover}" alt="Cover of {TITLE}"/>' if cover else ""
+    img = f'<img class="cover" src="{root}assets/{COVER.name}" alt="Cover of {TITLE}"/>'
     dl = ('<section class="downloads"><h2>Other formats</h2><ul>'
           '<li><a href="downloads/fpilfp.pdf">PDF</a></li><li><a href="downloads/fpilfp.epub">EPUB</a></li>'
           '<li><a href="downloads/fpilfp-vault.zip">Obsidian vault</a></li></ul></section>') if downloads else ""
@@ -386,9 +380,7 @@ def build(out: pathlib.Path, single: pathlib.Path | None, downloads: bool) -> No
             shutil.copy(f, out / "assets" / f.name)
     (out / "assets" / "site.css").write_text(SITE_CSS, encoding="utf-8")
     shutil.copy(ROOT / "web" / "NOTICE.md", out / "assets" / "NOTICE.md")
-    cover = find_cover()
-    if cover:
-        shutil.copy(cover, out / "assets" / cover.name)
+    shutil.copy(COVER, out / "assets" / COVER.name)
 
     # Reading order: title page, then each chapter page followed by its section pages.
     order: list[tuple[str, str]] = [("", TITLE)]
@@ -406,10 +398,10 @@ def build(out: pathlib.Path, single: pathlib.Path | None, downloads: bool) -> No
         return prev, nxt
 
     printable = []
-    body = title_page(chapters, "", f"assets/{cover.name}" if cover else None, downloads)
+    body = title_page(chapters, "", downloads)
     (out / "index.html").write_text(
         page("", TITLE, sidebar(chapters, "", None, None, []), body, *neighbours("", "")), encoding="utf-8")
-    printable.append(f'<section class="chapter">{title_page(chapters, "", f"assets/{cover.name}" if cover else None, False)}</section>')
+    printable.append(f'<section class="chapter">{title_page(chapters, "", False)}</section>')
 
     for c in chapters:
         root = "../"
@@ -457,7 +449,7 @@ def build(out: pathlib.Path, single: pathlib.Path | None, downloads: bool) -> No
     out = final
     pages = sum(1 for _ in out.rglob("index.html"))
     print(f"site: {pages} pages in {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}"
-          + (f"; cover {cover.name}" if cover else "; no cover (cover/fpilfp-cover.png)"))
+          + f"; cover {COVER.name}")
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@
   "title": "Functional Programming in Lean for Functional Programmers, Edition 2D (D for Dudley)",
   "subtitle": "Based on Functional Programming in Lean by David Thrane Christiansen",
   "author": "Alexy Khrabrov, Compiler",
-  "headboardImage": "cover/fpilfp-headboard.png",
+  "headboardImage": "cover/fpilfp-2d-headboard.png",
   "version": { "source": "file", "file": "VERSION" },
   "dist": "book/dist",
   "buildDir": "book/build/firstpair",
@@ -25,13 +25,13 @@
   },
   "pdf": {
     "includeInHeader": ["book/layout.typ"],
-    "coverImage": "cover/fpilfp-cover.png",
+    "coverImage": "cover/fpilfp-2d-cover.png",
     "coverWidth": "6in",
     "coverHeight": "9in",
     "coverFit": "contain"
   },
   "epub": {
-    "coverImage": "cover/fpilfp-cover.png",
+    "coverImage": "cover/fpilfp-2d-cover.png",
     "imprint": true,
     "includeRenderedCover": false
   },

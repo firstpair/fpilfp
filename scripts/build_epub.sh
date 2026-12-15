@@ -16,11 +16,12 @@ done
 common="--from=markdown+smart --resource-path=book:. --toc --toc-depth=2 --number-sections --syntax-highlighting=none
   --metadata=lang:en-US --metadata=rights:CC-BY-4.0"
 title="$(python3 -c 'import json; print(json.load(open("book.build.json"))["title"])')"
+cover="$(python3 -c 'import json; print(json.load(open("book.build.json"))["epub"]["coverImage"])')"
 # shellcheck disable=SC2086
 pandoc $common --metadata title="$title" --metadata author="Alexy Khrabrov, Compiler" \
   --metadata subtitle="Based on Functional Programming in Lean by David Thrane Christiansen" \
-  -o build/fpilfp.epub build/pandoc/*.md
+  --epub-cover-image="$cover" -o build/fpilfp.epub build/pandoc/*.md
 # shellcheck disable=SC2086
 pandoc $common --standalone --embed-resources --metadata title="$title" --metadata author="Alexy Khrabrov, Compiler" \
-  -o build/fpilfp.html build/pandoc/*.md
+  -o build/fpilfp.html book/cover.md build/pandoc/*.md
 ls -l build/fpilfp.epub build/fpilfp.html

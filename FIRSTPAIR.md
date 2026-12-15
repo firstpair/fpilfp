@@ -12,7 +12,8 @@ publisher (`~/src/firstpair`). Keep the key-value header simple and unbulleted.
 This repository owns the manuscript of *Functional Programming in Lean for
 Functional Programmers* (`book/NN-*.md`, assembled into
 `book/build/manuscript.md` by `scripts/prepare_manuscript.py`), its metadata
-(`book/metadata.yaml`), the cover (`cover/fpilfp-cover.png`), `book.build.json`,
+(`book/metadata.yaml`), the 2D cover and banner (`cover/fpilfp-2d-cover.png`
+and `cover/fpilfp-2d-headboard.png`), `book.build.json`,
 the Obsidian vault builder (`scripts/build_vault.py`) with its gate
 (`scripts/check-obsidian-vault.py`), and the web edition
 (`scripts/build_site.py`, `web/`). FirstPair owns the unified builder, catalog,

@@ -108,7 +108,10 @@ copyright holders have not reviewed or endorsed this adaptation.
 | Web edition | `build/site/` | `scripts/build_site.py` |
 
 The web edition has the layout of the original book's site and uses Verso's
-stylesheets; see `web/NOTICE.md`. The cover is `cover/fpilfp-cover.png`.
+stylesheets; see `web/NOTICE.md`. The 2.1.1 cover revision pairs the
+[Dudley cover](cover/fpilfp-2d-cover.png) with a
+[Times Square banner](cover/fpilfp-2d-headboard.png). The manuscript is
+unchanged from [2.1.0](https://github.com/firstpair/fpilfp/tree/734f0db7fb1c9de8548a19b91bfb0018c8bd5f82).
 `FIRSTPAIR.md` holds the publishing contract for firstpair.org.
 
 GitHub Pages serves the first edition at
