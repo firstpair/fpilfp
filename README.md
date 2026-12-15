@@ -11,6 +11,11 @@ functions, `map` and `fold`, and spends its pages on what Lean adds: totality,
 dependent types, propositions and proofs, tactics, and proofs about the
 performance-minded version of a program.
 
+Start with [the counterfeit sum](docs/CounterfeitSum.lean). Change one
+line and see if you can fool both the test and the proof. Chapter 1
+guides you through the experiment. Chapter 10 settles how much mischief
+you can get away with.
+
 ## Read
 
 | | Chapter |

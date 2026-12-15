@@ -1,14 +1,35 @@
 # Programming with Dependent Types
 
-A type describes, before a program runs, which values an expression may produce. A *dependent type* is a type whose description mentions a value: "a vector of length `n`", "a row of the table whose schema is `s`", "a proof that `i < xs.size`". You have been using them since [*Propositions, Proofs, and Indexing*](04-evidence.md), where `xs[i]` demanded evidence about the particular `i` and `xs` at hand. This chapter uses them for data and programs.
+Imagine you've asked a database for the names of four mountains.
+You'd like a `List String` back. Add their elevations to the request
+and you'd like a list of pairs instead. It would be pleasant if
+changing the request were enough to change the result type, right
+down to the types of the individual cells.
 
-Most typed functional languages have a piece of this. Haskell has GADTs, `DataKinds` to promote data constructors into types, type families to compute with the promoted copies, and singletons to carry a run-time twin of a type-level value. OCaml has GADTs indexed by types. Scala has path-dependent types, literal types and match types. Rust has const generics. Each one is a restricted route to the same place, and each keeps a border between the language of types and the language of terms. Lean has no such border. Types are values of type `Type`, a function may return one, and any expression of any type may appear inside one. A `Nat` in a type is the same `Nat` you add at run time, and the function that computes a type is written with `def` and `match` like any other.
+You already have a small example of a type that depends on a value.
+In [*Propositions, Proofs, and Indexing*](04-evidence.md) the proof
+we needed to get the snail out of a list mentioned the list itself.
+A *dependent type* is a type whose description can mention a value
+like that. This time we'll use the dependency to decide what data
+comes back.
 
-The price is that the type checker must run your programs to compare types, and what it can and cannot conclude by running them becomes your concern. The last section is about that price.
+Haskell and OCaml have GADTs, Scala has match types and Rust has
+const generics. If you've used any of those, keep an eye on how
+little translation there is between the two jobs a number can do in
+Lean. The `Nat` that turns up in a type is the very same `Nat` you
+can add one to at run time.
+
+The awkward part comes when two different calculations give the
+same answer. We'll meet a perfectly good definition of append that
+Lean refuses on both lines. By then you'll have the tools to find
+out why.
 
 ## Types that depend on values
 
-A function's return type may be computed from its argument:
+Let's start with a database small enough to have one entry, the
+number three. You can order it in figures or in words. Read the
+right-hand sides first, then see if you can guess what goes after
+the colon.
 
 ```lean
 def natOrStringThree (b : Bool) : if b then Nat else String :=
@@ -154,7 +175,14 @@ Working this way, with the type telling you what remains, is the normal mode of 
 
 ### Impossible cases
 
-The refinement runs in the other direction too: matching on a `Vect` teaches Lean about its index. Here is `zip` for vectors of equal length:
+Suppose you zip names with elevations. One list runs out and you
+still have a mountain in hand. Do you drop it, invent a height or
+report an error?
+
+There's a fourth option. Ask the caller for two vectors of equal
+length. Look for the two places the letter `n` occurs on the input
+side of the type. Now try to draw a pair of inputs where only the
+first vector is empty.
 
 ```lean
 def Vect.zip : Vect α n → Vect β n → Vect (α × β) n
@@ -513,7 +541,20 @@ An instance declared as `instance {t : Finite} : BEq t.asType` is accepted and t
 
 ## Worked example: typed queries
 
-The techniques so far combine in a small typed query language, a cut-down relational algebra embedded in Lean. It is the original book's worked example, shortened. The goal is concrete: a query that names a missing column, compares an integer to a string, or joins two tables with clashing column names should fail to compile, and the type of a query's result should be computed from the query.
+We have two travel diaries, one for mountains and one for waterfalls.
+The plan is to pick a mountain and a waterfall we can visit in a day.
+We'll start with a less ambitious outing, a list of peaks above 500
+meters.
+
+This is a small version of the query language from Christiansen's
+book. By the end, misspelling a column name will get us a complaint
+from Lean before a single row has been read. A few decidedly unwise
+travel plans will still get through.
+
+There are several definitions to keep track of here. On a first pass
+follow the column called `"elevation"`. Watch it go from a name in a
+list to a position in a row and finally to the number we compare
+with 500. You can follow the same route with another column later.
 
 ### Schemas and rows
 
@@ -573,7 +614,14 @@ def waterfallDiary : Table waterfall := [
 ]
 ```
 
-`Row peak` reduces to `String × String × Int × Int`, so rows are written as ordinary tuples, and a tuple of the wrong shape is a type error. The singleton case in `Row` exists to make that reduction come out without a trailing `Unit`. It has a cost, which shows up in the first function over rows. The natural two-case recursion is rejected:
+`Row peak` reduces to `String × String × Int × Int`, so rows are written as ordinary tuples, and a tuple of the wrong shape is a type error. We gave a one-column row a special case so that a query for names
+alone will give us strings without a trailing `Unit`.
+
+There's a small bill to pay for this convenience. Suppose we want
+to print each row. Before you read the error below, take the row
+for a *single* name, say `"Mount Nebo"`, and try matching it against
+the pair `(v, r)`. Assume for now that we have a function `render`
+for printing one cell.
 
 ```lean,nocheck
 def Row.cells : (s : Schema) → Row s → List String
@@ -621,7 +669,7 @@ Shoshone Falls | USA | 2014
 
 ### Evidence that doubles as a pointer
 
-A query that mentions a column needs to know the column is there. The claim "schema `s` has a column named `n` of type `t`" is expressed as an indexed family whose values are the possible justifications:
+A query that mentions a column needs to know the column is there. The statement "schema `s` has a column named `n` of type `t`" is expressed as an indexed family whose values are the possible justifications:
 
 ```lean
 inductive HasCol : Schema → String → DBType → Type where
@@ -643,13 +691,62 @@ def Row.get (row : Row s) (col : HasCol s n t) : t.asType :=
 
 The return type is `t.asType`, computed from an index of the evidence, and there is no `Option`. The empty-schema case is absent because no `HasCol` fits it, and so is `.there` for a one-column schema, because its argument would be a `HasCol []`.
 
-Writing `there (there here)` by hand is no better than writing an index by hand. Since the indices determine which constructor applies, Lean can find the value by trying constructors until none is needed, which is what the tactic script `by repeat constructor!` does:
+Writing `there (there here)` by hand feels much like writing an index
+by hand. Here the name and type together identify a single column.
+We can let Lean search for the path.
 
 ```lean
 example : HasCol peak "elevation" .int := by repeat constructor!
 ```
 
-Tactics were introduced in [*Propositions, Proofs, and Indexing*](04-evidence.md) and are the subject of [*Tactics, Induction, and Proofs*](09-tactics.md). Here, `constructor!` applies the first constructor whose type fits the goal, and `repeat` keeps going on whatever goals remain. The plain `constructor` does the same and adds a warning when more than one constructor fits, as happens here whenever a name matches, since `there` fits any non-empty schema. The warning is fair. With duplicate column names the type `HasCol s n t` has several values, they point at different columns, and which one you get matters. That is the difference between evidence in `Type` and a proof in `Prop`, where any two proofs of the same proposition are interchangeable.
+`constructor!` tries the constructors in order, taking the first
+one whose result fits. `repeat` keeps going on the remaining goals.
+If you haven't written a tactic script before, you can use
+`.there (.there .here)` for this one and come back to the automation
+after [*Tactics, Induction, and Proofs*](09-tactics.md).
+
+### Whose name?
+
+The plain `constructor` can warn us when more than one constructor
+fits. To see why that might matter, borrow Spot and Floof from
+[*The Core Language*](02-core.md). The dog goes on the left and
+the cat on the right. We've inherited a very poorly labeled table.
+
+```lean
+abbrev pets : Schema := [⟨"name", .string⟩, ⟨"name", .string⟩]
+def roommates : Row pets := ("Spot", "Floof")
+def dog : HasCol pets "name" .string := .here
+def cat : HasCol pets "name" .string := .there .here
+
+#eval roommates.get dog
+#eval roommates.get cat
+```
+
+```text
+"Spot"
+"Floof"
+```
+
+Look back at the types of `dog` and `cat`. They're identical. If
+we let Lean pick a column, whose name will go on the vet's bill?
+
+```lean
+#eval roommates.get (by repeat constructor! : HasCol pets "name" .string)
+```
+
+```text
+"Spot"
+```
+
+`.here` worked on the first try. The cat has escaped on a technicality.
+
+This is why `HasCol` lives in `Type`. Two inhabitants of the same
+type can guide a program to different answers. Had we asked only for
+a proof in `Prop` that such a column exists, any two proofs would
+be interchangeable. We could learn that the table has a name in it
+and still have no way to choose the right pet from that proof.
+
+### Choosing columns
 
 Projection onto a smaller schema needs one pointer per column kept, and a second family packages them:
 
@@ -691,7 +788,7 @@ def DBExpr.evaluate (row : Row s) : DBExpr s t → t.asType
   | .const v => v
 ```
 
-This is the well-typed evaluator that every GADT tutorial builds, with two additions. The result type `t.asType` is computed from a code, so `evaluate` needs no tag on its result and no failure case. And a column reference carries its own `HasCol`, so an expression can mention only columns that its schema has. In the `.eq` arm, the pattern `(t := t)` binds the constructor's implicit code, which then serves as the dictionary for comparing two values of a type known only at run time.
+Read the last arm first. Its entire job is to hand back `v`. The result type `t.asType` is computed from a code, so `evaluate` needs no tag on its result and no failure case. A column reference carries its own `HasCol`, so an expression can mention only columns that its schema has. In the `.eq` arm, the pattern `(t := t)` binds the constructor's implicit code, which then serves as the dictionary for comparing two values of a type known only at run time.
 
 A one-line macro hides the evidence search behind a column name:
 
@@ -708,6 +805,8 @@ def tallInDenmark : DBExpr peak .bool :=
 ```text
 false
 ```
+
+Valby Bakke is a little short of the qualifying height. Try 1000 in place of 31, then 1001. The strict comparison earns its keep at the boundary.
 
 The tactic runs at each use site against whatever schema is expected there. The constants needed no annotation: an expected `DBExpr peak .int` makes the argument type `DBType.int.asType`, which reduces to `Int`.
 
@@ -766,11 +865,50 @@ def Query.exec : Query s → Table s
 
 `prefixRow` returns the data it was given, unchanged. It exists to convince the type checker that a row for `s` is also a row for the renamed schema. Lean cannot see that without a walk down the schema, because `Row (s.map …)` is stuck until `s` is split, and the walk happens at run time. Such re-indexing functions are a recurring cost of indexed designs.
 
-A query over both diaries puts the pieces together:
+### An afternoon in the mountains
+
+Find the four elevations in `mountainDiary`. Which one name should
+disappear if we insist on more than 500 meters? Keep only the name
+column in the result.
 
 ```lean
 open Query in
-def example2 :=
+def highPeaks :=
+  (table mountainDiary)
+    |>.select (.lt (.const 500) (c! "elevation"))
+    |>.project [⟨"name", .string⟩] (by repeat constructor!)
+
+#eval highPeaks.exec
+```
+
+```text
+["Mount Nebo", "Moscow Mountain", "Mount St. Helens"]
+```
+
+Himmelbjerget, at 147 meters, gets the afternoon off. Lower the
+cutoff to 100 and it's back.
+
+Look at the quotation marks around each name. We've got the
+`List String` we came for. The singleton case of `Row` did that.
+`select` kept the entire schema while it inspected the height.
+Only then did `project` drop the other columns. Try reversing those
+two steps on paper. Which schema would `c! "elevation"` have to
+search?
+
+### Planning a day trip
+
+Now for a mountain and a waterfall in the same location. Both tables
+have a column called `"name"`. We know from Spot and Floof how well
+that can go. Give each table's columns a prefix before forming the
+product. Then we're free to compare the two locations and keep the
+two names.
+
+Count the US mountains and the US waterfalls before running the
+query. How many trips should you get?
+
+```lean
+open Query in
+def dayTrips :=
   let mountain := table mountainDiary |>.prefixWith "mountain"
   let waterfall := table waterfallDiary |>.prefixWith "waterfall"
   mountain.product waterfall (by decide)
@@ -778,16 +916,16 @@ def example2 :=
     |>.project [⟨"mountain.name", .string⟩, ⟨"waterfall.name", .string⟩]
         (by repeat constructor!)
 
-#check example2
+#check dayTrips
 
 def Query.run {s : Schema} (q : Query s) : String :=
   Table.render s q.exec
 
-#eval IO.println example2.run
+#eval IO.println dayTrips.run
 ```
 
 ```text
-example2 :
+dayTrips :
   Query
     [{ name := "mountain.name", contains := DBType.string }, { name := "waterfall.name", contains := DBType.string }]
 mountain.name | waterfall.name
@@ -799,9 +937,20 @@ Mount St. Helens | Multnomah Falls
 Mount St. Helens | Shoshone Falls
 ```
 
-Nobody wrote the type of `example2`. Lean computed the schema by running `List.map` and `++` on the input schemas during elaboration, found `"mountain.location"` in the result, and checked that both sides of the `.eq` have the same column type. `Query.run` then prints the header from its implicit argument `s`: the schema that existed at compile time to check the query is passed at run time to label the output. Nothing requires it to be a literal, either: a function `(s : Schema) → Table s → HasCol s "name" .string → …` works for a schema read from a file, provided the caller can produce the evidence.
+Nobody wrote the type of `dayTrips`. Lean computed the schema by running `List.map` and `++` on the input schemas during elaboration, found `"mountain.location"` in the result, and checked that both sides of the `.eq` have the same column type. `Query.run` then prints the header from its implicit argument `s`: the schema that existed at compile time to check the query is passed at run time to label the output. Nothing requires it to be a literal, either: a function `(s : Schema) → Table s → HasCol s "name" .string → …` works for a schema read from a file, provided the caller can produce the evidence.
 
-The errors are where the design shows its limits. A misspelled column:
+There's a small problem with this itinerary. Every US peak has been
+paired with every US waterfall. Before booking a rental car, take
+another look at what we meant by `"location"`. We asked for the same
+country. We might have preferred a distance in miles.
+
+It's the counterfeit sum all over again. Lean has checked exactly
+what we asked for. Choosing a better question is still our job.
+
+### When a column goes missing
+
+Try changing `"elevation"` to `"height"` in `highPeaks`. Here's the
+same mistake on its own.
 
 ```lean,nocheck
 def bad : DBExpr peak .bool := .lt (.const 1000) (c! "height")
@@ -812,7 +961,13 @@ unsolved goals
 ⊢ HasCol [] "height" DBType.int
 ```
 
-The search walked off the end of the schema, and the message reports where it stopped. It is accurate, and it is phrased in terms of the encoding. Omitting the prefixes in `example2` does better: `decide` reports that it proved `disjoint (List.map Column.name peak) (List.map Column.name waterfall) = true` to be false. A library built this way would keep `Query` as its typed core and put a macro layer with its own error messages on top.
+If that `[]` makes you wonder where the diary went, your data is
+safe. It's the part of the schema left to search. Each `.there`
+used up one column. Lean is showing you the empty list at the *end*
+of the search. Restore `"elevation"` and the search can stop at the
+third column again.
+
+Omitting the prefixes in `dayTrips` does better: `decide` reports that it proved `disjoint (List.map Column.name peak) (List.map Column.name waterfall) = true` to be false. A library built this way would keep `Query` as its typed core and put a macro layer with its own error messages on top.
 
 ### Exercises
 
@@ -822,7 +977,10 @@ The search walked off the end of the schema, and the message reports where it st
 
 ## Pitfalls: what the type checker can see
 
-Everything above rests on Lean deciding whether two types are the same, where the types contain programs. The way it decides is the main constraint on dependently typed programming, and the source of most of the frustration.
+If you've spent a while on the query language, this is a good place
+to take a break. When you come back, all we'll need from the diaries
+is the memory of a function, `Row`, that got stuck until it knew
+whether a list had one column or two. Addition can get stuck too.
 
 ### Definitional equality
 
@@ -893,7 +1051,12 @@ but is expected to have type
   Vect α (n✝ + 1 + k)
 ```
 
-Both arms are correct and both are rejected. (The `n✝` is a name Lean invented for the length of `xs`; the dagger marks it as inaccessible to your code.) The function recurses on its first argument and `+` recurses on its second, so the index never reduces where the program needs it to. Either change gets a definition through without further work:
+If both errors arrived at once, set the second aside. In the first
+arm you're holding `ys`, exactly the vector you wanted to return.
+Compare the two lengths. Can Lean reduce `0 + k` while `k` is
+unknown? Now try `k + 0`.
+
+Both arms are mathematically correct and both are rejected. (The `n✝` is a name Lean invented for the length of `xs`; the dagger marks it as inaccessible to your code.) The function recurses on its first argument and `+` recurses on its second, so the index never reduces where the program needs it to. Either change gets a definition through without further work:
 
 ```lean
 def Vect.appendL : Vect α n → Vect α k → Vect α (n.plusL k)

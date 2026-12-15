@@ -1,18 +1,75 @@
 # Lean from Where You Stand
 
-This chapter is a map. It says what Lean is in terms you already use, lists
-what you can skim because it works the way you expect, and marks the places
-where your habits from Haskell, OCaml, Scala, Rust, Erlang, or Clojure will
-mislead you. Each new idea gets a few lines and a pointer to the chapter that
-treats it. Syntax is shown here without being taught; the next chapter,
-[*The Core Language*](02-core.md), does that in order.
+Here's a small challenge. Break a program, leave its proof alone, and
+see if you can get away with it.
 
-## What Lean is
+If you have Lean running, open a fresh `Scratch.lean` and go straight to
+*The counterfeit sum*. You can also play on paper. There's only one line
+to change.
 
-Lean is a strict, pure, statically typed functional language with dependent
-types, and it is also a proof assistant. These are one system, not two glued
-together. The language in which you write `map` is the language in which you
-state that `map` preserves length, and the language in which you prove it.
+## Setting up
+
+Lean toolchains are managed by `elan`, which does what `rustup` and `ghcup`
+do: it installs compilers side by side and picks one per project. On Linux
+and macOS:
+
+```sh
+curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
+```
+
+On Windows, and for current instructions on every platform, see
+<https://lean-lang.org/install/>. The easiest route is to install Visual
+Studio Code and its *Lean 4* extension, which offers to install `elan` for
+you. Emacs (`lean4-mode`) and Neovim (`lean.nvim`) are supported through the
+same language server.
+
+A toolchain contains `lean` (the compiler and language server), `lake` (the
+build tool and package manager, covered in
+[*Programs, IO, and Lake*](03-programs.md)), and the standard library. This
+book is checked against Lean 4.36.0:
+
+```sh
+elan toolchain install leanprover/lean4:v4.36.0
+elan default leanprover/lean4:v4.36.0
+lean --version
+```
+
+```text
+Lean (version 4.36.0, …)
+```
+
+A project pins its version with a one-line file named `lean-toolchain`
+containing `leanprover/lean4:v4.36.0`; `elan` reads it and fetches that
+toolchain on demand. Lean changes between releases, mostly in library names,
+so use the same version while you read.
+
+To try a listing, create a file ending in `.lean`, open it in the editor,
+and type. A `#eval` or `#check` gets a blue underline when it has an answer;
+the answer shows on hover and in the *Lean InfoView* panel when the cursor
+is on that line. Errors are underlined in red at the offending term. The
+whole file is rechecked from the edit point down on each change, which
+includes rerunning every `#eval` below it, so do not `#eval` an `IO` action
+you would mind running many times. From a shell, `lean File.lean` prints the
+same messages to standard output.
+
+Non-ASCII symbols are typed with a backslash abbreviation that the editor
+expands: `\to` for `→`, `\a` for `α`, `\x` for `×`, `\.` for `·`. Hovering
+over a symbol in VS Code shows how to type it.
+
+If you're trying a listing from the middle of a chapter and Lean
+doesn't recognize a name, look back for the definition earlier in
+the chapter. Each chapter's checked listings share one file. Starting
+fresh at the next chapter saves you from keeping several definitions
+of `sum` on speaking terms.
+
+## The counterfeit sum
+
+The first definition adds up a list of natural numbers (`Nat`). The second makes
+a promise about it. Cut the list anywhere, add up the two pieces separately,
+and add the answers. You get the same result as adding up the whole list.
+
+Copy the whole block. Read the theorem as far as `by`. After that comes
+the proof, and for the duration of the game you're forbidden to touch it.
 
 ```lean
 def sum : List Nat → Nat
@@ -25,23 +82,71 @@ theorem sum_append (xs ys : List Nat) :
   | nil => simp [sum]
   | cons x xs ih => simp [sum, ih, Nat.add_assoc]
 
-#eval sum [1, 2, 3]
+#eval sum [0, 1, 2]
 #check sum_append
 ```
 
 ```text
-6
+3
 sum_append (xs ys : List Nat) : sum (xs ++ ys) = sum xs + sum ys
 ```
 
-The first definition is a program. The second is a theorem about it, checked
-by the same tool in the same file, and its statement is a type. This book's
-subject is programming, and you can write Lean without proving anything. The
-proof side still reaches into ordinary code: array indexing, for one, needs
-no bounds check when the type system has seen evidence that the index is in
-range.
+If the two lines starting with `#` seem to have done nothing, put
+the cursor on each one. In the editor the answers live in the
+InfoView, even when the terminal is silent.
 
-A few facts about the implementation shape everything else:
+The `#eval` line runs the program. The `#check` line asks for the type
+of `sum_append`. Its type is the promise itself. Lean checked the proof
+when it accepted the theorem.
+
+Replace the last line of `sum` with this one, keeping the indentation.
+
+```lean,nocheck
+  | _ :: xs => 1 + sum xs
+```
+
+Check the answer to `#eval` again. Did Lean object to the proof? If
+everything looks fine, keep the change. Find the shortest input you
+can that will give the game away. You can edit the list on the `#eval`
+line as often as you like.
+
+### A list of one
+
+I used `[7]`. The new function gives `1`. If you happened to pick `[1]`,
+you've had a run of bad luck.
+
+We wrote a perfectly good length function. Length obeys the rule about
+cutting a list, too. And by a stroke of remarkably convenient luck,
+`[0, 1, 2]` has both length three and sum three. The proof and the
+example survived for quite different reasons.
+
+Try adding one more demand. On a list containing a single number `n`,
+the answer has to be `n`.
+
+```lean
+example (n : Nat) : sum [n] = n := rfl
+```
+
+With the counterfeit still in place, Lean objects at `rfl`. Here `rfl`
+asks Lean to compute the two sides until they agree. The left side
+computes to `1`, and `n` could be anything. Put back the original line
+`| x :: xs => x + sum xs`. The left side now computes to `n + 0`, which
+Lean reduces to `n`. The error disappears.
+
+Here's a puzzle to take along. With both demands in force, is there
+still a way to cheat? Try cutting off the first element. And spare a
+thought for the empty list. We'll come back to this in
+[*Programs, Proofs, and Performance*](10-performance.md).
+
+## What Lean is
+
+That file is a small sample of what it means for Lean to be both a
+programming language and a proof assistant. You can write programs for
+quite a while without writing a theorem. Even then you'll sometimes
+meet a request for a proof in the middle of ordinary code. Indexing an
+array is one such occasion.
+
+A few facts about the implementation will help you get your bearings.
 
 - **Strict.** Arguments are evaluated before the call, as in ML, Scala, and
   Rust, and unlike Haskell.
@@ -62,9 +167,9 @@ source-compatible with Lean 3.
 
 ## What carries over
 
-If you know one typed functional language, most of Lean's surface will read
-as a dialect. You can skim the following on first meeting them, and the
-Rosetta tables below give the spelling.
+Use this list as a menu. If you recognize an entry, the Rosetta tables
+below may give you all the syntax you need. Leave the unfamiliar entries
+for the chapters that use them.
 
 - Inductive types (algebraic data types), with exhaustive pattern matching.
 - Structures (records) with field access and functional update.
@@ -77,16 +182,16 @@ Rosetta tables below give the spelling.
 - Namespaces, a package manager with a build system (Lake), a language
   server.
 
-Erlang, Elixir, and Clojure readers meet a static type system at the same
-time. The mechanics are plain: every expression has a type that is known
-before the program runs, and a program whose types do not line up is
-rejected. What takes practice is letting the types guide the design.
+If you're coming from Erlang, Elixir or Clojure, you may be meeting a
+static type system here too. Try changing `#eval` to `#check` on a line
+you understand. You're asking Lean what it can tell about the expression
+before it runs. That's a useful habit even after years of writing types.
 
 ## What is new
 
-Each item below is something a competent functional programmer could not
-have guessed from another language. The list is in rough order of how soon
-it will bite.
+Feel free to jump to your language below and come back here when a
+difference catches you by surprise. Each entry points to a chapter where
+you can try it in a larger program.
 
 ### Every function terminates
 
@@ -206,8 +311,8 @@ how proofs like `sum_append` are built.
 When types contain expressions, the checker must decide when two types are
 the same, and it does so by computing. Two expressions that evaluate to a
 common form are *definitionally equal*, and Lean treats them as
-interchangeable without being asked. Anything else needs a proof, even when
-it is obviously true.
+interchangeable without being asked. Even a familiar equation can need a proof
+if Lean cannot get there by computing.
 
 ```lean
 example (n : Nat) : n + 0 = n := rfl
@@ -298,10 +403,10 @@ monomorphic.
 
 Arguments are evaluated before a function is called, and `let` bindings are
 evaluated in order. `if`, `&&`, and `||` still short-circuit. Laziness is
-opt-in through `Thunk`. This is routine for everyone except Haskell
-programmers, for whom it changes which idioms work: there are no infinite
-lists, no knot-tying, and a function you write that recurses down a long
-list without a tail call uses stack in proportion to its length.
+opt-in through `Thunk`. If you rely on laziness in Haskell, try sketching
+where you would put a `Thunk` in a stream. A plain Lean list has to
+end. And a function that recurses down the list with work left to do
+after each call can use stack in proportion to its length.
 
 ### `Nat` first
 
@@ -665,6 +770,11 @@ where the traps are.
 
 ## If you come from OCaml or Standard ML
 
+If you write F#, start here too. Your familiar `|>` works in Lean.
+Try `[0, 1, 2] |> sum` in the file from the opening experiment. The
+place to slow down is the first recursive function that Lean questions,
+even though you've written its twin many times.
+
 The evaluation model is yours already. The differences are purity, the
 module system, and how much the type checker infers.
 
@@ -827,68 +937,15 @@ shared. The disagreements are about when things are known.
   are unbounded `Nat` and `Int` unless you ask for machine integers. State
   lives in `IO.Ref` or in a state monad.
 
-## Setting up
+## A few experiments
 
-Lean toolchains are managed by `elan`, which does what `rustup` and `ghcup`
-do: it installs compilers side by side and picks one per project. On Linux
-and macOS:
+Try one in your scratch file. Pick whichever result you feel least sure of.
 
-```sh
-curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-```
-
-On Windows, and for current instructions on every platform, see
-<https://lean-lang.org/install/>. The easiest route is to install Visual
-Studio Code and its *Lean 4* extension, which offers to install `elan` for
-you. Emacs (`lean4-mode`) and Neovim (`lean.nvim`) are supported through the
-same language server.
-
-A toolchain contains `lean` (the compiler and language server), `lake` (the
-build tool and package manager, covered in
-[*Programs, IO, and Lake*](03-programs.md)), and the standard library. This
-book is checked against Lean 4.36.0:
-
-```sh
-elan toolchain install leanprover/lean4:v4.36.0
-elan default leanprover/lean4:v4.36.0
-lean --version
-```
-
-```text
-Lean (version 4.36.0, …)
-```
-
-A project pins its version with a one-line file named `lean-toolchain`
-containing `leanprover/lean4:v4.36.0`; `elan` reads it and fetches that
-toolchain on demand. Lean changes between releases, mostly in library names,
-so use the same version while you read.
-
-To try a listing, create a file ending in `.lean`, open it in the editor,
-and type. A `#eval` or `#check` gets a blue underline when it has an answer;
-the answer shows on hover and in the *Lean InfoView* panel when the cursor
-is on that line. Errors are underlined in red at the offending term. The
-whole file is rechecked from the edit point down on each change, which
-includes rerunning every `#eval` below it, so do not `#eval` an `IO` action
-you would mind running many times. From a shell, `lean File.lean` prints the
-same messages to standard output.
-
-Non-ASCII symbols are typed with a backslash abbreviation that the editor
-expands: `\to` for `→`, `\a` for `α`, `\x` for `×`, `\.` for `·`. Hovering
-over a symbol in VS Code shows how to type it.
-
-The listings in this book are checked mechanically. All the Lean code blocks
-of a chapter, in order, form one file that must compile without errors under
-the toolchain above, and the output shown after a listing is copied from
-that compiler run. Fragments and listings that exist to show an error are
-excluded from the check; their error text is still the compiler's own.
-
-### Exercises
-
-1. Install the toolchain, create `Scratch.lean`, and evaluate `2 - 5`,
+1. Evaluate `2 - 5`,
    `(2 - 5 : Int)`, and `2 ^ 100`. Then `#check` each of the three
    expressions and account for the types.
 2. Evaluate `[1, 2, 3][7]` and read the error. It proposes four ways out;
-   find the one that returns an `Option` and the one that can crash.
+   find the one that returns an `Option` and the one that can panic.
 3. Remove `partial` from `collatz` and read the table in the error message.
    Which recursive call did Lean manage to justify, and by which argument?
 

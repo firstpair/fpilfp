@@ -2,9 +2,12 @@
 
 The first debt is to David Thrane Christiansen, who wrote *Functional
 Programming in Lean* and released it under a license that permits books like
-this one. The plan of chapters, the examples, the order in which ideas are
-introduced, and the care about showing real error messages are his. Where
-this book explains something well, the explanation usually started as his.
+this one. I owe him particular thanks for the stretches of the book
+where a proof goes wrong in front of the reader. A finished proof
+can leave you wondering how anyone thought to write it. A proof
+that grows a little worse before it gets better gives you a way in.
+The woodland animals, the travel diaries and much of the route we
+took through Lean come from his book.
 
 Microsoft Research paid for the original to be written and given away, and the
 Lean FRO maintains it and keeps it current with the language. The original's
@@ -19,10 +22,12 @@ developers at the Lean FRO and in the wider community, who built a language in
 which a programmer can ask the compiler to check an argument and get a useful
 answer.
 
-The drafting and checking of this adaptation were done with Claude, Anthropic's
-AI model, working under the voice charter in `STYLE.md`; every Lean listing
-was compiled against the pinned toolchain, and the prose was compared with the
-original using the lexical-overlap guard from the litvoice toolkit.
+The initial drafting and checking of this adaptation were done with
+Claude, Anthropic's AI model. OpenAI's Codex assisted with the revision
+and the new experiments. The voice charter is in `STYLE.md`. The build
+compiles the checked Lean listings with the pinned toolchain, and the
+prose was compared with the original using the lexical-overlap guard
+from the litvoice toolkit.
 
 ## License
 

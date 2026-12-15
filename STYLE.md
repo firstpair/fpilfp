@@ -51,9 +51,21 @@ the language and tells you what you need in the order you need it.
 - Concrete before abstract: a listing, then the rule it illustrates.
 - Sentences vary in length; a long one that carries a chain of reasoning is
   welcome if a short one lands after it.
-- Every paragraph earns its place by telling a functional programmer
-  something they could not have guessed.
-- Dry humour is allowed, sparingly. Enthusiasm is shown by precision.
+- A paragraph can earn its place by teaching a fact, giving the reader
+  a chance to make a guess, helping them recognize progress, or showing
+  how to recover from a reasonable mistake. Let readers finish thinking
+  before you show them the answer.
+- Respect experience by letting readers skim. Avoid announcing what
+  everyone already knows, how easy a proof is, or how quickly a reader
+  ought to finish. When a topic is new, give a concrete sign that the
+  reader has enough to continue.
+- Work through a first failure together. Name the part of the diagnostic
+  to read, try one edit, and show what changes. In a first proof, let
+  the reader see the unfinished goal before the finished script.
+- Dry humor works best when the program supplies it. The reader who
+  catches a counterfeit sum has also learned something about specifications.
+  Let a familiar example return when a new skill changes what we can do
+  with it.
 
 ### Forbidden
 
@@ -62,7 +74,7 @@ the language and tells you what you need in the order you need it.
   "simply", "just", "of course", "basically", "essentially", "powerful",
   "elegant", "leverage", "delve", "robust", "seamless".
 - Rhetorical set-ups: "X isn't just A — it's B"; "Not only … but also";
-  questions the next sentence answers; lists of exactly three for rhythm.
+  questions used as filler without time to try an answer; lists of exactly three for rhythm.
 - Em-dashes as an all-purpose joint. Use a comma, a colon, a full stop, or
   parentheses. At most one em-dash pair per section, and prefer none.
 - Summaries that repeat the section just read, and "In summary"/"In
@@ -121,7 +133,8 @@ Spelling is American (behavior, color) to match the Lean documentation.
   Classes*"), with a relative link: `[*Type Classes*](05-classes.md)`.
 - Exercises: each chapter ends its main sections with a short `### Exercises`
   list where the original had them or where the new material invites them.
-  Exercises should demand the Lean-specific skill, not general FP fluency.
+  Give the reader a small experiment inside the lesson before asking
+  for a longer exercise. Focus exercises on a Lean-specific skill.
 - Unicode in Lean code follows Lean practice (`→`, `×`, `∀`, `λ` avoided in
   favor of `fun`, `α β γ` for type variables). Mention the ASCII spelling and
   the `\`-abbreviation on first use of each symbol.

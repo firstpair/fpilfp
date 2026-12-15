@@ -1,6 +1,30 @@
 # Monad Transformers and Imperative `do`
 
-[*Functors, Applicatives, and Monads*](06-monads.md) built `Except`, `State` and `Reader` one at a time. Real programs want several effects at once: a configuration, a counter, failure, and `IO` underneath. Lean composes them with monad transformers, as Haskell's mtl and Scala's cats do, and then goes somewhere neither of those goes. The compiler inserts every lift for you, and `do`-notation grows `let mut`, `for`, `while`, `break`, and early `return`, all of which compile to the same transformers. The second half of this chapter covers that translation, which is as new to Haskell programmers as to anyone.
+Here's the start of a directory listing from a little program called
+`doug`. It's named for the Douglas fir. Watch the indentation when the
+program gets back from visiting `b`.
+
+```text
+├── doug-demo/
+│   ├── a/
+│   │   ├── b/
+│   │   │   ├── c/
+│   │   │   ├── hello
+│   │   ├── d/
+…
+```
+
+The file `hello` belongs to `b`. The directory `d` is a sibling of `b`.
+Somewhere in our program we have to remember the old indentation while
+using the new one. A recursive function can pass it around by hand.
+We'll try that first. Then we'll arrange for the old indentation to
+come back on its own.
+
+Reading the file system takes `IO`. Keeping track of a local setting
+sounds like the `Reader` from [*Functors, Applicatives, and
+Monads*](06-monads.md). A transformer lets us use both. If the table
+below is your first encounter with transformers, read the first row
+and come back for the others when we need them.
 
 ## Transformers in One Page
 
@@ -21,7 +45,7 @@ If you have used transformers before, the rest of the kit will look familiar, an
 
 ## `doug`: a Configuration Threaded through `IO`
 
-The original book's example is `doug`, a small clone of the Unix `tree` utility named for the Douglas fir. It prints the directory tree under the current directory, with Unicode box-drawing characters or, given `--ascii`, plain ASCII ones. The complete program is a Lake package in `examples/doug/`.
+Christiansen’s `doug` is a small clone of Unix `tree`. The flag `--ascii` trades the box-drawing characters for plain ASCII ones. The complete program is a Lake package in `examples/doug/`.
 
 Two pieces of information travel down the recursion: the choice of character set, and the prefix to print before each line, which grows as the traversal descends.
 
@@ -66,7 +90,7 @@ def dirLT (e1 e2 : IO.FS.DirEntry) : Bool :=
 
 ### Passing the Configuration by Hand
 
-The first version does what you would do in any language without a reader: every function takes a `Config`.
+In this version we pass a `Config` to every function that needs to know how far to indent.
 
 ```lean
 namespace Explicit
@@ -92,7 +116,15 @@ end Explicit
 
 `dirTree` is `partial` because nothing tells Lean that a directory tree is finite, and with symbolic links it need not be. The entries are sorted so the output is deterministic.
 
-The code works, and it has the usual weakness of explicit plumbing. Two configurations are in scope in the directory arm, `cfg` and `newConfig`, both of type `Config`, and passing the wrong one to the recursive call type-checks.
+Try substituting `cfg` for `newConfig` in the last line. Both have
+the right type. Lean may warn that we've left a variable unused, but
+the program still compiles. Sketch the first few lines of the tree
+it would print. What happened to `hello`?
+
+Every call now gets the original prefix. All those carefully nested
+directories look like neighbors. Put `newConfig` back. We'd like to
+keep the indentation local to each directory while giving ourselves
+fewer opportunities to pass the wrong value.
 
 ### `ReaderT`, Defined
 
@@ -252,14 +284,16 @@ name = "doug"
 root = "Main"
 ```
 
-Build it, make a small directory tree, and run it there:
+Build it, make a small directory tree, and run it there. The shell
+variable saves the path to the executable before we change directories.
 
 ```sh
 $ cd examples/doug && lake build
+$ doug="$PWD/.lake/build/bin/doug"
 $ mkdir -p /tmp/doug-demo && cd /tmp/doug-demo
 $ mkdir -p a/b/c a/d a/e/f
 $ touch a/b/hello a/d/another-file a/e/still-another-file-again
-$ /path/to/examples/doug/.lake/build/bin/doug
+$ "$doug"
 ```
 
 ```text
@@ -275,7 +309,7 @@ $ /path/to/examples/doug/.lake/build/bin/doug
 │   │   │   ├── still-another-file-again
 ```
 
-With `--ascii`:
+Try `"$doug" --ascii`. Check the indentation of `d` against `b`.
 
 ```text
 |-- doug-demo/
@@ -311,7 +345,7 @@ def OptionT (m : Type u → Type v) (α : Type u) : Type v :=
   m (Option α)
 ```
 
-The obvious instance is rejected:
+Try the instance that follows directly from the definition. Lean objects here.
 
 ```lean,nocheck
 instance [Monad m] : Monad (OptionT m) where
@@ -553,7 +587,17 @@ def useTwo : Two Unit := do
 
 ## Order Matters
 
-A stack of the same transformers in a different order is a different monad. The standard demonstration counts letters and throws on anything that is not a letter, written against the classes so that it can run in either stack:
+The input is `"hello!"`. Our program counts vowels and consonants.
+It gets through five letters, then trips over the exclamation point.
+
+Would you keep those five letters? If you're counting the letters
+of accepted words, keeping them sounds like a bug. If you're collecting
+statistics about how far the parser got, throwing them away sounds
+like one. Choose a job for the program before you read the code.
+
+We'll write the counter once. `MonadState` lets it update the counts
+and `MonadExcept` lets it complain. Then we'll use the same two
+transformers in opposite orders.
 
 ```lean
 structure LetterCounts where
@@ -594,7 +638,9 @@ Except.ok ((), { vowels := 2, consonants := 3 })
 (Except.ok (), { vowels := 2, consonants := 3 })
 ```
 
-On bad input, one of them loses the counts:
+Now put the exclamation point back. In the two successful results
+above, imagine replacing each whole `Except.ok …` with an error.
+Which counts would still be on the page?
 
 ```lean
 #eval countLetters (m := M1) "hello!" ⟨0, 0⟩
@@ -608,7 +654,10 @@ Except.error (Err.notALetter '!')
 
 Unfold the types and the reason is on the page. `M1 α` is `LetterCounts → Except Err (α × LetterCounts)`: the state is inside the `Except`, so an error has no state to return. `M2 α` is `LetterCounts → Except Err α × LetterCounts`: a state always comes back, next to either an error or a value.
 
-Neither is the better one, and with a handler in the program they compute different answers:
+We can make the difference visible even on a successful run. On an
+error the handler counts the letters in `"Fallback"`. That word has
+two vowels and six consonants. Write down the two final tallies before
+you run the handler.
 
 ```lean
 def countWithFallback [Monad m] [MonadState LetterCounts m] [MonadExcept Err m]
@@ -636,7 +685,14 @@ Two transformers commute when swapping them changes only the packaging. Two `Sta
 
 ## Imperative `do`
 
-A Lean `do`-block can contain mutable variables, loops, `break`, `continue`, and `return` that returns. Haskell programmers will suspect an `ST` monad or an `IORef` behind this, and programmers coming from Rust or Scala will assume real assignment. It is neither. Every construct in this section is rewritten, at elaboration time, into the pure monadic code of the first half of the chapter, and the result is an ordinary term that the kernel checks and that you can prove things about. First the surface, then the translation.
+Put the stack diagrams aside for a while. If you've been waiting for
+a chance to write a loop with a local variable and leave it halfway
+through, here it is.
+
+Lean accepts `let mut`, `for`, `break`, `continue` and early `return`
+inside `do`. You can use all of them in a pure function. Once we've
+tried them we'll follow the elaborator back to the ordinary terms the
+kernel checks, and see which proofs still work.
 
 The one-armed `if` and `unless c do …` of [*Programs, IO, and Lake*](03-programs.md) belong to the same family and work in every monad. The library has no `when` function; the one-armed `if` is what Lean has in its place.
 

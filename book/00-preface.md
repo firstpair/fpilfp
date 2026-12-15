@@ -1,63 +1,57 @@
 # Preface
 
-*Functional Programming in Lean* by David Thrane Christiansen is the standard
-introduction to Lean as a programming language. It assumes a reader who can
-program but has never programmed functionally, and so it teaches two subjects
-at once: functional programming, and Lean.
+Suppose you've sped up a function. The tests pass. The new version takes a
+quarter of the time, and you can still read the old one. Which do you keep?
 
-You already know the first subject. You have written Haskell, OCaml, Standard
-ML, Scala, Rust, Erlang, Elixir, Clojure, or F#. You know what a REPL is for.
-You do not need persuading that data should be immutable or that a function
-should return the same result for the same arguments, and you have reached for
-`map`, `filter` and a fold more times than you could count. Pages that explain
-these things cost you attention and give nothing back.
+In Lean you can keep both. Write down what it would mean for them to agree,
+prove it once, and have the compiler run the fast one whenever you call the
+clear one. We'll do that with a function small enough to fit on a postcard.
+The part that takes some thought is deciding what to promise in the first
+place. In the opening pages you'll get a chance to cheat.
 
-This book is the second subject alone. It follows Christiansen's book chapter
-by chapter, keeps its running examples, and removes the first course in
-functional programming. The space that frees up goes to the parts of Lean that
-a functional programmer has not met before:
+David Thrane Christiansen's *Functional Programming in Lean* teaches
+functional programming and Lean together. This book is for people who
+already reach for `map` and a fold. Perhaps you write Haskell, OCaml,
+Standard ML, Scala, Rust, Erlang, Elixir, Clojure or F#. You can bring the
+habits you like best. A few of them will get you into interesting trouble.
 
-- Every function must terminate, and the compiler checks it.
-- Types are ordinary values. Functions compute them, and they may mention
-  data.
-- A proposition is a type and a proof is a program, so the specification of a
-  function can live in its signature and be checked by the compiler.
-- Two expressions can be equal because they compute to the same thing or
-  because someone proved it, and the type checker treats the two cases
-  differently.
-- `do`-notation has mutable variables, loops and early return, and stays pure.
-- Arrays are updated in place when nothing else refers to them, with no
-  ownership annotations.
+You can start here without ever having written a proof. If your editor
+lights up halfway through one, leave it that way for a moment. Lean is
+often showing you exactly what remains to be done. Reading that message
+is a skill we'll practice together.
 
-## How the book is arranged
+## Finding your way
 
-[*Lean from Where You Stand*](01-orientation.md) is a map. It says what
-carries over from the language you know, lists what does not, and gives
-side-by-side tables for Haskell, OCaml and Standard ML, Scala, and Rust, with
-notes for Erlang, Elixir and Clojure. Read the section for your language and
-skim the rest.
+Start with the experiment in [*Lean from Where You Stand*](01-orientation.md).
+Then pick your language section. The ML section is a good starting point
+for F# readers too. Keep the tables handy for the day you want to look up
+which of `:`, `::` and `:=` means what. You can skip the tour of the
+other languages.
 
-[*The Core Language*](02-core.md) and [*Programs, IO, and
-Lake*](03-programs.md) cover the ground you would expect to cover in an
-afternoon with any new functional language: definitions, data, pattern
-matching, polymorphism, effects, and the build tool.
+In [*The Core Language*](02-core.md) try the arithmetic even if you skim
+the syntax. In [*Programs, IO, and Lake*](03-programs.md) you'll have a
+little command-line tool of your own by the time you're done.
 
-[*Propositions, Proofs, and Indexing*](04-evidence.md) is the first chapter
-with no counterpart in a mainstream functional language. It is short, and
-everything after it depends on it.
+Give [*Propositions, Proofs, and Indexing*](04-evidence.md) a file of its
+own and some room to experiment. Getting the third animal out of a list
+will take us surprisingly far into logic. If you can explain what the
+caller of `third` has to supply, you have enough to go on. The tables of
+logical symbols will be there when you need them.
 
-[*Type Classes*](05-classes.md), [*Functors, Applicatives, and
-Monads*](06-monads.md), and [*Monad Transformers and Imperative
-`do`*](07-transformers.md) revisit familiar abstractions. Each moves quickly
-through what you know and slows down where Lean departs from it: literals
-overloaded by value, out-params, coercions, universe levels, automatic
-lifting, and the imperative features of `do`.
+[*Type Classes*](05-classes.md) helps you work out what Lean inferred
+and where it got stuck. [*Functors, Applicatives, and Monads*](06-monads.md)
+has a good stopping place after the little arithmetic evaluator. Come
+back for the application form, especially if you have strong opinions
+about the way software treats people who make two mistakes at once.
+[*Monad Transformers and Imperative `do`*](07-transformers.md) puts
+several effects to work in one program.
 
-[*Programming with Dependent Types*](08-dependent.md), [*Tactics, Induction,
-and Proofs*](09-tactics.md), and [*Programs, Proofs, and
-Performance*](10-performance.md) are the reason to learn Lean instead of
-another ML. They take the most care, and they are where this book is closest
-in length to the original.
+In [*Programming with Dependent Types*](08-dependent.md) you'll build a
+query language that catches misspelled column names before it runs.
+[*Tactics, Induction, and Proofs*](09-tactics.md) is best read with the
+cursor moving through a proof. In [*Programs, Proofs, and
+Performance*](10-performance.md) we'll settle the question we left open
+on the first page and put that fast function to work.
 
 ## Conventions
 
@@ -75,19 +69,19 @@ The compiler's reply follows in a separate block:
 16
 ```
 
-Every listing of this kind is compiled as part of building the book, against
-the Lean release named in the repository's `lean-toolchain` file (4.36.0 at
-the time of writing). Listings that are fragments, or that are shown because
-they fail, are marked as unchecked in the source, and the error text beside
-them is what that same compiler printed.
+Each chapter starts a fresh file. Within a chapter, keep earlier definitions
+around. Later examples often use them. When a listing is meant to fail,
+try it, read the reply, then undo the edit or comment it out with `--`.
+If two versions of a function share a name, replace the old one.
+
+The book's build checks the complete Lean listings in order against the
+release in the repository's `lean-toolchain` file (4.36.0). Fragments,
+deliberate failures and files from separate projects are marked in the
+source. The compiler messages come from the same release.
 
 Lean uses Unicode freely. In an editor with Lean support you type `\a` for
 `α`, `\to` or `->` for `→`, `\x` for `×`, and `\l` or `<-` for `←`. Most
 symbols have an ASCII spelling, given where each first appears.
-
-Comparisons with other languages are there to save time. Each one is a
-sentence long, and the explanation around it does not depend on your knowing
-the language it names.
 
 ## Credit and license
 
@@ -101,12 +95,13 @@ Commons Attribution 4.0 International
 License](https://creativecommons.org/licenses/by/4.0/). The original authors
 have not reviewed or endorsed this adaptation.
 
-What changed: the text was rewritten throughout for readers who already know
-functional programming. The introductory material on functional programming
-was removed, the chapters on monads were merged, comparisons with other
-functional languages and a chapter of orientation were added, long proofs
-were shortened where current automation makes them short, and all code was
-re-checked against Lean 4.36.0. Errors introduced along the way are mine.
+The text was rewritten for readers who already program functionally.
+The introductory course in functional programming gave way to a tour
+of Lean from several languages. The two chapters on monads were merged,
+and some long proofs were shortened using current automation. The
+counterfeit sum, the experiments along the way and the parting puzzle
+about reversal are additions to this adaptation. Errors introduced
+along the way are mine.
 
 This adaptation was compiled by Alexy Khrabrov and is released under the same license,
 CC BY 4.0. [*Acknowledgments*](12-acknowledgments.md) gives fuller thanks.

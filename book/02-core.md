@@ -1,8 +1,13 @@
 # The Core Language
 
-Lean's core is a strict, pure, typed lambda calculus with inductive types and pattern matching. You have used one of those before. This chapter goes through it at reading speed and stops where Lean does something your current language does not: natural numbers that never go negative, types that are ordinary values, dot notation that is a namespace lookup, a compiler that refuses a recursive function until it is convinced the function terminates.
+Try this before you read the section on numbers. In a fresh Lean file,
+ask for `#eval 2 - 5 + 5`. If you have an answer in mind, write it in a
+comment first. I like to keep my predictions around. Every so often the
+comment turns out to describe a program in a different language.
 
-Everything here runs in a single file with no imports. Open one in an editor with Lean support and type along; the feedback appears next to the code.
+Everything here runs in one file with no imports. You can skim familiar
+syntax. The places to linger are the ones where Lean surprises you, even
+if the surprise is a program it quietly accepts.
 
 ## Asking Lean Questions
 
@@ -50,9 +55,16 @@ The third query is `#reduce`, which normalizes a term by the kernel's reduction 
 fun x => x.succ.succ
 ```
 
-These are two evaluators. `#eval` is the program you will ship: compiled, fast, using machine representations. `#reduce` is the symbolic computation Lean performs while type checking, and it works under binders, which is why the second line could unfold `+ 2` into two applications of the successor constructor with `x` still unknown. Use `#eval` to see what a program does and `#reduce` to see what the type checker sees. On real data `#reduce` is slow and its output is unreadable (try `#reduce "a" ++ "b"`).
+The second line unfolded `+ 2` into two applications of the successor
+constructor even with `x` still unknown. Use `#eval` to see what a program
+does and `#reduce` to investigate what the type checker can compute.
+Start small with `#reduce`. Try `#reduce "a" ++ "b"` once and you'll see
+why.
 
-`#eval` has two limits you will meet in the first hour. The first is that it must print its result, and functions have no printed form:
+### When Lean can't print the answer
+
+Try leaving off the second argument here. Partial application worked a
+moment ago, so there's every reason to expect it to work again.
 
 ```lean,nocheck
 #eval String.append "it is "
@@ -63,13 +75,34 @@ error: could not synthesize a `Repr` or `ToString` instance for type
   String → String
 ```
 
-Read this message as "you forgot an argument". `Repr` and `ToString` are the type classes `#eval` uses for display, the counterparts of Haskell's `Show` and Rust's `Debug` and `Display`. [*Type Classes*](05-classes.md) covers them.
+If you meant to make a function, you succeeded. Try asking for its type.
+If you meant to make a greeting, give it the other argument.
 
-The second is that evaluation is strict, as in OCaml, Scala, or Rust: a `let` or an argument is computed when it is reached. `if`, `&&`, and `||` evaluate only what they need, and explicit laziness is available through functions from `Unit` and the library type `Thunk`. Haskell programmers lose the idiom of building an infinite structure and taking a prefix.
+```lean
+#check String.append "it is "
+#eval String.append "it is " "alive"
+```
+
+```text
+"it is ".append : String → String
+"it is alive"
+```
+
+The problem was the last step of `#eval`. It needs a way to display the
+result. `Repr` and `ToString` are the type classes it looks for, the
+counterparts of Haskell's `Show` and Rust's `Debug` and `Display`. Lean
+has neither for arbitrary functions. Keep `#check` handy when a message
+mentions one of these classes. The type can tell you what you built even
+when Lean can't print the value.
+
+### When arguments run
+
+Evaluation is strict, as in OCaml, Scala, or Rust: a `let` or an argument is computed when it is reached. `if`, `&&`, and `||` evaluate only what they need, and explicit laziness is available through functions from `Unit` and the library type `Thunk`. Haskell programmers lose the idiom of building an infinite structure and taking a prefix.
 
 ## Numbers
 
-A bare numeric literal is a `Nat`, a natural number of arbitrary precision. That default drives several results a newcomer reads as bugs.
+Time to check that prediction. Read the second and third results
+together. Which step decides whether you get back to `2`?
 
 ```lean
 #eval 2 ^ 100
@@ -87,12 +120,13 @@ A bare numeric literal is a `Nat`, a natural number of arbitrary precision. That
 0
 ```
 
-`Nat` never overflows; small values are machine words at run time and large ones switch to a bignum representation. Subtraction on `Nat` truncates at zero, so `2 - 5` is `0` and `2 - 5 + 5` is `5`. Division rounds down, and division by zero returns `0`. None of these throws, because a Lean function is total: `Nat → Nat → Nat` promises a `Nat` for every pair of inputs, and the library keeps the promise by picking a value. Theorems about subtraction and division then carry side conditions such as `k ≤ n` or `k ≠ 0` where the conventional value would matter.
+A bare natural number literal defaults to `Nat`. `Nat` never overflows. Small values are machine words at run time and large ones switch to a bignum representation. Subtraction on `Nat` truncates at zero, so `2 - 5` is `0` and `2 - 5 + 5` is `5`. Division rounds down, and division by zero returns `0`. None of these throws, because a Lean function is total: `Nat → Nat → Nat` promises a `Nat` for every pair of inputs, and the library keeps the promise by picking a value. Theorems about subtraction and division then carry side conditions such as `k ≤ n` or `k ≠ 0` where the conventional value would matter.
 
 To get integers, say so. A type ascription is written `(e : T)` and tells the elaborator what type to expect:
 
 ```lean
 #eval (2 - 5 : Int)
+#eval (2 - 5 : Int) + 5
 #check (2 : Int) - 5
 #eval (-7 : Int) / 2
 #check -5
@@ -100,12 +134,37 @@ To get integers, say so. A type ascription is written `(e : T)` and tells the el
 
 ```text
 -3
+2
 2 - 5 : Int
 -4
 -5 : Int
 ```
 
-An ascription is not a cast. Numeric literals are overloaded (the mechanism is the `OfNat` type class, the analogue of Haskell's `fromInteger`), and the ascription fixes which type both `2` and `5` are read at before any arithmetic happens. Ascribing one operand is enough, since `-` wants both sides at the same type. Negation has no meaning on `Nat`, so `-5` alone elaborates as an `Int`. Integer division rounds so that the remainder is never negative, which is why `-7 / 2` is `-4`; `Int.tdiv` truncates toward zero as C does.
+An ascription tells Lean which numbers you meant before any
+arithmetic happens. In `(2 - 5 : Int)`, the `2` and the `5` are both
+integers from the start. The mechanism is the `OfNat` type class,
+the analogue of Haskell's `fromInteger`. Here ascribing one operand is enough.
+
+Negation has no meaning on `Nat`, so `-5` alone elaborates as an `Int`. Integer division rounds so that the remainder is never negative, which is why `-7 / 2` is `-4`; `Int.tdiv` truncates toward zero as C does.
+
+Now give the subtraction a type of its own. In each line the final
+addition is on integers. Will the two lines agree?
+
+```lean
+#eval (3 - 5 : Int) + 4
+#eval ((3 - 5 : Nat) : Int) + 4
+```
+
+```text
+2
+4
+```
+
+On the second line the inner ascription made the subtraction take place on `Nat`. Lean
+converts the resulting zero to an integer. By then the damage is done.
+If you got the same answer twice on paper, try putting `#check` in front
+of each subtraction on its own. It's often the smallest expression in a
+line that gives the game away.
 
 `Float` is an IEEE 754 double. A literal with a decimal point is a `Float`, and the same overloading explains the next two lines:
 
@@ -498,7 +557,13 @@ def even (n : Nat) : Bool :=
 true
 ```
 
-Lean accepted `even` because the recursive call is on `k`, a piece of the argument `n` exposed by pattern matching. This is *structural recursion*, and Lean checks it by translating the definition into the recursor that every inductive type is born with. A call on anything that is not syntactically a sub-piece of an argument does not fit the scheme:
+Lean accepted `even` because the recursive call is on `k`, a piece of the argument `n` exposed by pattern matching. This is *structural recursion*, and Lean checks it by translating the definition into the recursor that every inductive type is born with. A call on anything that is not syntactically a sub-piece of an argument needs another justification.
+
+### When Lean asks whether a loop will stop
+
+Here is division by repeated subtraction. Trace `div 5 2` on paper and
+try to find an input that gets it into trouble. The error message makes
+a good second hint.
 
 ```lean,nocheck
 def div (n k : Nat) : Nat :=
@@ -528,11 +593,41 @@ h✝ : ¬n < k
 
 The message has two halves, one for each strategy Lean tried. First it looked for a parameter to recurse on structurally: `k` never changes, and `n - k` is not a sub-term of `n`. Then it fell back to *well-founded recursion*, which accepts any call whose argument is smaller by some measure, provided that can be proved. The last three lines are the proof it could not finish. Knowing only that `n < k` is false, show `n - k < n`.
 
-That goal is false when `k` is zero, and so the termination checker has found a real bug: `div 5 0` would loop forever. An ML or Haskell compiler would have accepted the function without comment.
+Try `k = 0`. The last line asks for `n - 0 < n`. And indeed, `div 5 0`
+would call `div 5 0` again. You can stop reading the error here. We've
+caught a real bug.
+
+If you're unsure whether a recursive function will finish, give it a
+budget. Spend one unit each time you look at the arguments and return
+`none` when the budget runs out. Lean can see that the budget shrinks.
+
+```lean
+def divFuel (n k : Nat) : Nat → Option Nat
+  | 0 => none
+  | fuel + 1 =>
+    if n < k then some 0
+    else (divFuel (n - k) k fuel).map (· + 1)
+
+#eval divFuel 5 2 3
+#eval divFuel 5 0 100
+#eval divFuel 5 2 2
+```
+
+```text
+some 2
+none
+none
+```
+
+`.map (· + 1)` adds one to a successful answer and leaves `none` alone.
+The last two calls both give `none`. Try increasing their budgets.
+The last call needed one more look, at `1 < 2`. No budget would have
+saved the middle call. Running out of patience tells us surprisingly
+little about a loop.
 
 Lean insists on termination because of what types are allowed to contain. `SignedThree s` showed a type with a function call in it, and the type checker ran that function. If definitions could loop, type checking could loop. Worse, Lean's types double as logical statements, and a non-terminating definition is an inconsistent axiom. Were `def bad (n : Nat) : Nat := bad n + 1` accepted, the equation `bad 0 = bad 0 + 1` would hold by definition, `0 = 1` would follow by arithmetic, and from there every statement has a proof. So every `def` denotes a total mathematical function, and the equations you write for it are true.
 
-You have three ways forward when the checker says no. Restructure the function so that the recursion is structural, which is often possible and is what the rest of this chapter does. Mark the function `partial`, which compiles it as written and hides its body from the logic so that it can do no harm there; [*Programs, IO, and Lake*](03-programs.md) uses this for loops that read input. Or supply the measure and the proof with `termination_by` and `decreasing_by`, covered in [*Programs, Proofs, and Performance*](10-performance.md), where `div` takes evidence that `k ≠ 0` and is accepted.
+For the original function we still want an answer without a budget. Often you can rearrange a definition so that the recursive call works on part of the input. You can also mark a function `partial`. Lean then compiles it as written and hides its body from the logic so that it can do no harm there. [*Programs, IO, and Lake*](03-programs.md) uses this for loops that read input. Or supply the measure and the proof with `termination_by` and `decreasing_by`, covered in [*Programs, Proofs, and Performance*](10-performance.md), where `div` takes evidence that `k ≠ 0` and is accepted.
 
 ## Polymorphism
 
@@ -1174,6 +1269,10 @@ A string literal prefixed with `s!` evaluates expressions in braces and splices 
 The spliced value must have a `ToString` instance. `deriving Repr` does not provide one, so a structure goes through `repr` first, as here; writing `{origin}` alone reports a failure to synthesize `ToString Point`. A function in the braces fails the same way, and as with `#eval` it usually means an argument is missing.
 
 ### Exercises
+
+If you want to practice reading a message, start with the empty list
+in the first exercise. If the termination checker has been on your mind,
+try the second one. Keep both versions side by side while you work.
 
 1. Write `List.last? : List α → Option α` as a pattern-matching definition and call it as `[1, 2, 3].last?`. Then evaluate `[].last?` and make the error go away in two different ways.
 2. Write `take : Nat → List α → List α` with a simultaneous match so that Lean accepts the recursion as structural. `take 3 ["bolete", "oyster"]` should return both entries. Rewrite it to match on the pair `(n, xs)` and read the termination error to see which parameters Lean considered.

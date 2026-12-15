@@ -1,6 +1,12 @@
 # Programs, IO, and Lake
 
-Everything in [*The Core Language*](02-core.md) ran inside the editor, through `#eval`. This chapter produces executables: a `main`, a package built by Lake, and a small clone of `cat` that reads files and standard input and sets an exit code. It also settles how Lean reconciles side effects with a language whose definitions must make sense inside proofs.
+By the end of this chapter you'll be able to pipe a line of text into
+a program you built and have it slip that line between two files.
+The program is `feline`, a small relative of Unix `cat`. It has one
+particularly useful habit. Even if the first file is missing, it carries
+on to the second.
+
+First we need to get a single line out of the editor and onto a terminal.
 
 ## Actions are values
 
@@ -22,9 +28,18 @@ Hello, world!
 
 No project, no build directory. `lean --run` elaborates the file and then interprets its `main`, which is the quickest way to try a program that fits in one file.
 
-The type of `main` is `IO Unit`. A value of type `IO α` is an *action*: a description of some effects that, when carried out, yield an `α` or throw an exception. `IO.println "Hello, world!"` is an expression like any other. Evaluating it prints nothing; it produces the action. Printing happens when the run-time system *executes* the action bound to `main`. Haskell readers have this model already and can skim to the next section. For readers coming from OCaml, Scala, Rust, Erlang, or Clojure, where any function may print or read as it pleases, the rule to absorb is that in Lean a function of type `String → Nat` cannot touch the outside world, and the only way to say that something does is to put `IO` in its result type. No function opts out, and no convention needs remembering: the effect is always in the type.
+The type of `main` is `IO Unit`. A value of type `IO α` is an *action*: a description of some effects that, when carried out, yield an `α` or throw an exception. `IO.println "Hello, world!"` is an expression like any other. Evaluating it prints nothing; it produces the action. Printing happens when the run-time system *executes* the action bound to `main`.
 
-The distinction between evaluation and execution can be seen without leaving the file. An action can be named, stored in a list, and proved equal to another:
+If you're used to being able to slip a print statement into any function,
+this distinction may feel fussy. Here a function of type `String → Nat`
+has no access to the terminal. A function that prints can advertise that
+ability by returning an `IO` action. In a moment we'll put a whole launch
+sequence in a list and get a chance to reconsider the order of events
+before anything leaves the ground.
+
+For these next examples, start a scratch file beside `Hello.lean`.
+Leave `main` in the other file so that when you see a greeting you'll
+know exactly who printed it. First, put three greetings in a list.
 
 ```lean
 def greet : IO Unit := IO.println "Hello"
@@ -137,7 +152,8 @@ Hello
 
 In a strict language with unrestricted effects, `nTimes (print "Hello") 3` would print once, while evaluating the argument, and then repeat nothing three times; you would have to pass a thunk. In Lean the argument is evaluated once, to an action, and that action is executed three times. `IO α` is the thunk, and the type records it.
 
-Actions can equally be built first and executed later, or never:
+Here comes the launch sequence. Before you run the last line, write
+down everything you expect to see in the output, in order.
 
 ```lean
 def countdown : Nat → List (IO Unit)
@@ -169,6 +185,25 @@ Computing the length evaluates `countdown 3` to a list of four actions and execu
 1
 Blast off!
 ```
+
+One small change to the flight plan. Reverse the list *before* passing
+it to `runActions`. Please stand clear of the launchpad.
+
+```lean
+#eval runActions (countdown 3).reverse
+```
+
+```text
+Blast off!
+1
+2
+3
+```
+
+The list gave us a chance to rearrange the actions. We could also
+inspect its length, drop the last action, or throw the whole list away.
+Try taking the first three actions of the original list if you'd prefer
+a rehearsal.
 
 ### `#eval` executes actions
 
@@ -634,7 +669,9 @@ It's time to find a warm spot
 and curl up!
 ```
 
-A dash splices in standard input:
+The cat has found a warm spot. Give it something to do before it curls
+up. Put a dash between the two file names to read the middle of the
+sentence from standard input.
 
 ```sh
 echo "and purr" | ./.lake/build/bin/feline test1.txt - test2.txt
@@ -656,7 +693,9 @@ echo "It works!" | ./.lake/build/bin/feline
 It works!
 ```
 
-A missing file is reported, the rest are still printed, and the exit code records the failure:
+One last test before trusting `feline` in a pipeline. Give it a missing
+file followed by a good one. Predict the last line in particular. Does
+the successful read get to change the exit code back to zero?
 
 ```sh
 ./.lake/build/bin/feline nope.txt test2.txt; echo "exit=$?"
@@ -667,6 +706,11 @@ File not found: nope.txt
 and curl up!
 exit=1
 ```
+
+Find the call immediately after `dump stream` in `process`. Passing
+`exitCode` on unchanged is what keeps the evidence of the earlier
+failure. Changing that one argument to `0` would make the output look
+right to a person and tell a shell script that everything went well.
 
 And a path that exists but cannot be read shows what an uncaught `IO.Error` looks like, with the exit code the run-time system assigns:
 
@@ -710,6 +754,10 @@ end Feline
 Both uses are safe under the lifting rule. `(← IO.getStdout)` sits in a statement inside the `else` arm of a statement-level `if`, so it lifts to that arm and runs only when there is something to write. `(← filename.pathExists)` is the condition of the `if` and must run first in any case. `handle` could be inlined as well, but the resulting line is harder to read than the two it replaces.
 
 ### Exercises
+
+The first two fit in your scratch file. For an afternoon with `feline`,
+pick a feature you would like it to have. Exercises 4 and 5 go together
+and borrow the idea of a budget from `divFuel`.
 
 1. Without running it, write out the `let x ← …` form that the elaborator produces for the body of `(← IO.getStdout).putStrLn s!"{(← getNumB) - (← getNumA)}"`. Predict the order of the printed letters, then check with `#eval`.
 2. This definition is rejected. Say why, in terms of where the nested action would be lifted to, and fix it so that `getNumB` is executed only for the `none` case.

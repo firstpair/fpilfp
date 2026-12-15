@@ -1,12 +1,12 @@
 # Propositions, Proofs, and Indexing
 
-Every language with lists or arrays has to decide what `xs[i]` means when `i` is too large. You know the usual answers. Return an optional value and make every caller unwrap it, as Rust's `get` and OCaml's `List.nth_opt` do. Check at runtime and fail with a panic or an exception, as Haskell's `!!`, Rust's `xs[i]`, Erlang's `lists:nth` and Clojure's `nth` do. Or skip the check and trust the programmer, as C does.
-
-Lean offers the first two under other spellings and gives the plain notation to a fourth answer: `xs[i]` compiles only if Lean can find *evidence* that `i` is in bounds. No check runs, nothing is unwrapped, and an out-of-range index is a compile-time error. This chapter explains what that evidence is. The explanation takes a detour through logic, because in Lean a statement such as "`i` is less than the length of `xs`" is a type, and evidence for it is a value of that type. Once that idea is in place, indexing turns out to be the first of many places where a function asks its caller for a proof.
+There are three animals on our list, and we're going to ask for
+a fourth. Keep a fresh file open. If the first bit of logic feels
+unfamiliar, keep an eye on the snail. Our first job is to write a
+function that can return the third animal without asking the caller
+to unwrap an `Option`.
 
 ## The index problem
-
-Here is a list and three lookups.
 
 ```lean
 def woodlandCritters : List String :=
@@ -23,7 +23,9 @@ def snail := woodlandCritters[2]
 "snail"
 ```
 
-`snail` has type `String`, not `Option String`. Ask for a fourth element and the definition is rejected:
+Notice the absence of `some`. The type of `snail` is `String`. Try a
+fourth lookup with the same spelling. Where would you expect to hear
+about the problem? Here we haven't even asked Lean to run it.
 
 ```lean,nocheck
 def oops := woodlandCritters[3]
@@ -38,9 +40,66 @@ error: failed to prove index is valid, possible solutions:
 ⊢ 3 < woodlandCritters.length
 ```
 
-Read the message from the bottom. The line beginning with `⊢` (a turnstile) is the statement Lean tried and failed to prove: `3 < woodlandCritters.length`. Lean did not evaluate the lookup and watch it fail. It formed a statement about the index, went looking for a proof, and reported that it found none. The four bullet points are the ways out. This chapter uses the last three; the first, `have`, waits for [*Tactics, Induction, and Proofs*](09-tactics.md).
+### Lean wanted a proof here
 
-The statement after the turnstile is an ordinary Lean expression, and you can ask for its type:
+Read the message from the bottom. The line beginning with `⊢` (a turnstile) is the statement Lean tried and failed to prove: `3 < woodlandCritters.length`. Lean did not evaluate the lookup and watch it fail. It formed a statement about the index, went looking for a proof, and reported that it found none. The four bullet points are the ways out. We'll use the last three. The first, `have`, waits for [*Tactics, Induction, and Proofs*](09-tactics.md).
+
+Comment out `oops`. If coming home empty-handed is a possibility,
+there's an extra character for that.
+
+```lean
+#eval woodlandCritters[3]?
+```
+
+```text
+none
+```
+
+Or we could bring a rabbit.
+
+```lean
+#eval (woodlandCritters ++ ["rabbit"])[3]
+```
+
+```text
+"rabbit"
+```
+
+Same index. This time Lean could see four animals. Take a moment to
+try both spellings on the *same* four animals. Which one gives you
+`some "rabbit"`?
+
+### A list in the mail
+
+Now imagine the list arrives in the mail. You can no longer count the
+animals while you're writing the program. Try wrapping the successful
+snail lookup in a function. The third element is at index `2`.
+
+```lean,nocheck
+def third (xs : List α) : α := xs[2]
+```
+
+```text
+error: failed to prove index is valid, possible solutions:
+  …
+α : Type ?u.3
+xs : List α
+⊢ 2 < xs.length
+```
+
+Read the two goals side by side.
+
+| What Lean needs | What we know |
+|---|---|
+| `3 < woodlandCritters.length` | We can count the animals. There are three. This is false. |
+| `2 < xs.length` | We know the type of `xs`. We have no idea how long it is. |
+
+These are different problems, though Lean opens both messages the same
+way. Adding a rabbit changed the answer to the first question. For the
+second, the caller might already know something useful. We'd like to
+ask for that information as an argument. What type would it have?
+
+Copy the expression after the first turnstile and ask Lean.
 
 ```lean
 #check 3 < woodlandCritters.length
@@ -50,7 +109,9 @@ The statement after the turnstile is an ordinary Lean expression, and you can as
 3 < woodlandCritters.length : Prop
 ```
 
-Not `Bool`. `Prop`.
+`Prop` is where Lean keeps statements, including false ones. The
+expression we asked about makes sense even though the fourth animal
+was missing.
 
 ## Propositions are types
 
@@ -64,15 +125,70 @@ def InBounds (xs : List α) (i : Nat) : Prop := i < xs.length
 
 The second definition is a function that returns a statement. Nothing has been proved yet; `InBounds woodlandCritters 3` is a well-formed proposition that happens to be false.
 
-The step that makes Lean a proof assistant is this: each proposition is itself a type, and its values are the proofs of the proposition. A true proposition is a type with a value in it, and a false one is an empty type. This is the Curry–Howard correspondence, which Haskell and OCaml programmers have usually heard quoted as "types are propositions, programs are proofs". Lean takes it literally and builds its logic out of it.
+Here's the step that makes the whole trick work. A proposition
+is itself a type. The values of that type are proofs. If a statement
+is false, the type has no values.
 
-So to prove `1 + 1 = 2` you write a definition whose type is `1 + 1 = 2`:
+You may have heard this connection called the *Curry–Howard
+correspondence*. You can try it out right now using the same trick
+you'd use to get a file handle into a function. Add a parameter.
+
+### Asking the caller
+
+Now we have a type we can use. Replace the failed definition of
+`third` with this one. The new parameter is the statement Lean wanted
+us to prove, written with the sides swapped.
+
+```lean
+def third (xs : List α) (ok : xs.length > 2) : α := xs[2]
+```
+
+`ok` is an argument like any other, whose type is a proposition that mentions the earlier argument `xs`. It is not a test that runs. It is a requirement that the caller hand over a proof. Inside the body, `ok` is in the context, and the indexing notation uses it (`xs.length > 2` and `2 < xs.length` are the same proposition, since `a > b` is notation for `b < a`).
+
+Try the old list. For the moment you can read `by decide` as
+"work out whether this is true and give me the proof if it is."
+We'll look inside that request shortly.
+
+```lean
+#eval third woodlandCritters (by decide)
+```
+
+```text
+"snail"
+```
+
+There's our snail. Now try sending the rabbit on its own. Before
+you run this line, decide which argument to `third` you expect Lean
+to object to.
+
+```lean,nocheck
+#eval third ["rabbit"] (by decide)
+```
+
+```text
+error: Tactic `decide` proved that the proposition
+  ["rabbit"].length > 2
+is false
+```
+
+The list is fine. It's the second argument, `by decide`, that can't
+deliver. Notice how much more definite this message is. We now know
+the statement is false.
+
+If you can point to the person who knows the length, and say what
+they have to hand to `third`, you've made the big step of this chapter.
+Try a list of your own before going on. The element type is yours to
+choose too.
+
+### A proof with a name
+
+The call to `third` used a proof once and gave it no name. To keep a proof around, use `theorem`. Here the statement we want to prove goes where you would put the type in a `def`.
 
 ```lean
 theorem onePlusOneIsTwo : 1 + 1 = 2 := rfl
 ```
 
-The syntax is that of `def`: a name, a colon, a type, `:=`, and a value of the type. The elaborator checks the value against the type exactly as it would check `def n : Nat := 2`. What `rfl` is comes in the next section. The point here is that there is one checking mechanism, used for programs and proofs alike, and a proof that passes it is as trustworthy as the kernel that checks types.
+The syntax is that of `def`: a name, a colon, a type, `:=`, and a value of the type. The elaborator checks the value against the type exactly as it would check `def n : Nat := 2`. We met `rfl` in the game with `sum`. Below we will see exactly what it can do. The point here is that there is one checking mechanism, used for programs and proofs alike, and a proof that passes it is as trustworthy as the kernel that checks types.
 
 This gives two layers of classification, and they are easy to confuse. `Nat` is a type, with `Nat : Type`, and its values are numbers. `1 + 1 = 2` is a type too, with `1 + 1 = 2 : Prop`, and its values are proofs. `Prop` and `Type` are both universes, types whose values are types; [*Functors, Applicatives, and Monads*](06-monads.md) explains how universes are arranged.
 
@@ -125,7 +241,7 @@ Eq.refl : ∀ {α : Sort u_1} (a : α), a = a
 
 The only way to build a proof of an equality is `Eq.refl a`, whose type is `a = a`. `rfl` is the same constructor with `a` left implicit. Haskell readers will recognize `Refl` from `Data.Type.Equality`, the one constructor of `a :~: b`. That type relates two types; Lean's `Eq` relates two values of any type.
 
-That raises the obvious objection: `rfl` proves `a = a`, and `1 + 1 = 2` does not have that shape. It is accepted because the elaborator compares types up to computation. When it must decide whether `?a = ?a` matches `1 + 1 = 2`, it evaluates both sides, finds `2` on each, and is satisfied. Two expressions that become identical after unfolding definitions and running reductions are *definitionally equal*, and Lean treats them as interchangeable everywhere, without being asked. A proof by `rfl` therefore says: evaluate both sides and they coincide.
+There is a small puzzle here. `rfl` proves `a = a`, and `1 + 1 = 2` does not have that shape. It is accepted because the elaborator compares types up to computation. When it must decide whether `?a = ?a` matches `1 + 1 = 2`, it evaluates both sides, finds `2` on each, and is satisfied. Two expressions that become identical after unfolding definitions and running reductions are *definitionally equal*, and Lean treats them as interchangeable everywhere, without being asked. A proof by `rfl` therefore says: evaluate both sides and they coincide.
 
 ```lean
 example : 15 - 8 = 7 := rfl
@@ -200,7 +316,7 @@ A proof is a value, but you rarely write the value yourself. The keyword `by` sw
 example : 5 < 18 := by decide
 ```
 
-`by` can appear anywhere a term is expected, including in the middle of a program, which is how proofs get passed as arguments later in this chapter. Three tactics, each of which finishes a goal in one step, are enough until [*Tactics, Induction, and Proofs*](09-tactics.md), which shows how to build a proof in several.
+`by` can appear anywhere a term is expected, including in the middle of a program, as it did in the call to `third`. Three tactics, each of which finishes a goal in one step, are enough until [*Tactics, Induction, and Proofs*](09-tactics.md), which shows how to build a proof in several.
 
 **`decide`** proves a proposition by evaluating it. It works on closed statements (no free variables) built from pieces for which Lean has a decision procedure: comparisons of numbers and strings, the logical connectives, and quantifiers over finite ranges.
 
@@ -382,7 +498,14 @@ Inside the `then` arm the hypothesis `h : i < xs.length` is in scope, and the in
 
 ## Connectives are data types
 
-Logic textbooks define "and", "or", "not" and "implies" by truth tables. Lean defines them the way you would define them if asked to model evidence as data, and to a functional programmer the definitions are familiar things under new names.
+Suppose the sender promises two things about a list. It has at
+least three elements *and* at most five. If the evidence is going
+to arrive as a single argument, how would you pack it? Sketch the
+type you'd use. Then compare it with `And` below.
+
+For an *or*, the sender can supply evidence for either promise.
+A proof that uses it may need to handle both possibilities. Look for that choice in the
+constructors of `Or`.
 
 ```lean
 #print And
@@ -474,7 +597,7 @@ None of this needed a tactic. Tactics are worth their keep when a proof grows pa
 
 ### Proofs stay in `Prop`
 
-The one place where the analogy with `Prod` and `Sum` breaks is the restriction promised earlier. You may match on a proof of `p ∨ q` to produce another proof, as `orSwap` does. You may not match on it to produce data:
+The place where the analogy with `Prod` and `Sum` breaks is the restriction promised earlier. You may match on a proof of `p ∨ q` to produce another proof, as `orSwap` does. You may not match on it to produce data:
 
 ```lean,nocheck
 def whichSide (p q : Prop) (h : p ∨ q) : Bool :=
@@ -493,62 +616,43 @@ The reason is erasure together with proof irrelevance. At runtime there is no `h
 
 `And`, `True`, `False` and `Eq` are exempt, because matching on them reveals no information: each has at most one constructor, with only proofs inside. That exemption is what lets `nomatch` on a proof of `False` produce a value of any type, and it is why a function may use an equality proof to convert data from one type to another.
 
-## Evidence as arguments
+### Try the two promises together
 
-Back to indexing. A function that returns the third element of an arbitrary list cannot use `xs[2]` as it stands:
-
-```lean,nocheck
-def third (xs : List α) : α := xs[2]
-```
-
-```text
-error: failed to prove index is valid, possible solutions:
-  …
-α : Type ?u.3
-xs : List α
-⊢ 2 < xs.length
-```
-
-The goal now comes with a context above the turnstile: the things Lean knows at this point. It knows `α` is a type and `xs` is a list, and nothing about the length, so `2 < xs.length` is unprovable, as it should be.
-
-The fix is to make the missing fact a parameter:
+Here's a caller that takes the pair of promises we started with.
+One of them will do all the work.
 
 ```lean
-def third (xs : List α) (ok : xs.length > 2) : α := xs[2]
-```
+def thirdOfSmallGroup (xs : List α) (h : 3 ≤ xs.length ∧ xs.length ≤ 5) : α :=
+  third xs h.left
 
-`ok` is an argument like any other, whose type is a proposition that mentions the earlier argument `xs`. It is not a test that runs. It is a requirement that the caller hand over a proof. Inside the body, `ok` is in the context, and the indexing notation uses it (`xs.length > 2` and `2 < xs.length` are the same proposition, since `a > b` is notation for `b < a`).
-
-A caller with a concrete list discharges the obligation by evaluation:
-
-```lean
-#eval third woodlandCritters (by decide)
+#eval thirdOfSmallGroup woodlandCritters (by decide)
 ```
 
 ```text
 "snail"
 ```
 
-A caller that cannot is stopped at compile time:
+Try `h.right` in place of `h.left`. The first field gives us the
+lower bound we need, since `2 < xs.length` on natural numbers means
+`3 ≤ xs.length`. The second gives us an upper bound. A list with
+one rabbit meets that condition too.
 
-```lean,nocheck
-#eval third ["rabbit"] (by decide)
-```
+## Passing evidence along
 
-```text
-error: Tactic `decide` proved that the proposition
-  ["rabbit"].length > 2
-is false
-```
-
-A caller in the middle, holding a list it knows something about, derives the evidence from what it has:
+This time the sender promises exactly five animals. The promise has
+a different type from the one `third` asks for. See if you can spot
+both statements in this definition. The second one is hiding in the
+type of `third`.
 
 ```lean
 def thirdOfFive (xs : List α) (h : xs.length = 5) : α :=
   third xs (by omega)
 ```
 
-`omega` finds `h` among the hypotheses and concludes `xs.length > 2` from `xs.length = 5`.
+`omega` finds `h` among the hypotheses and concludes `xs.length > 2`
+from `xs.length = 5`. Change the sender's promise to `xs.length ≥ 3`
+and try again. Then see if you can replace `by omega` with a
+single letter.
 
 Compare this with returning `Option α`. An `Option` result pushes the failure case forward to every consumer, including consumers who know the index is fine and must invent something to do with a `none` that cannot occur (in practice `unwrap`, `fromJust`, or a comment). A proof argument pushes the obligation backward to the place where the knowledge lives. The check happens once, where the list is built or measured, and every function downstream takes the fact as given. Since proofs are erased, `third` compiles to code that receives one argument and reads the third cell.
 
@@ -699,6 +803,10 @@ Lean's answer is the general one. Types may mention values, propositions are typ
 
 ### Exercises
 
+For a first outing, try exercise 4 with a list from your own program.
+Exercises 1 and 2 are good company if you want to know why a tactic
+stopped. Exercises 5 through 7 let you write the proofs yourself.
+
 1. Prove each of `2 + 3 = 5`, `15 - 8 = 7` and `"Hello, ".append "world" = "Hello, world"` with `rfl`, then with `by decide`. Then try `by simp` on each. In Lean 4.36 the string example fails with `` `simp` made no progress ``, although `rfl` and `decide` both succeed on it. What does that tell you about how `simp` works, compared with the other two?
 2. `example : 5 < 18 := rfl` fails with the type mismatch shown earlier. Prove `5 < 18` with `by decide`, `by simp` and `by omega`. Then explain why `example : (decide (5 < 18)) = true := rfl` is accepted.
 3. Predict the result of `example : 3 - 5 = 0 := rfl` before trying it. Which fact about `Nat` does it reveal?
@@ -712,7 +820,7 @@ Lean's answer is the general one. Types may mention values, propositions are typ
 
 - A proposition is a type in the universe `Prop`; a proof is a value of that type. `theorem name : statement := proof` is checked by the same elaborator and kernel as a `def`.
 - Proofs are erased by the compiler, any two proofs of one proposition are equal, and a program cannot match on a proof of `∨` or `∃` to compute data.
-- `rfl` proves `a = b` when both sides compute to the same thing (definitional equality). It fails on true statements that need induction, such as `0 + n = n`, and on anything that is not an equality.
+- `rfl` proves `a = b` when both sides compute to the same thing (definitional equality). For a variable `n`, proving `0 + n = n` takes more work.
 - `by` runs tactics that construct a proof term. `decide` evaluates closed decidable propositions, `simp` rewrites with library equations (name your own definitions in brackets to unfold them), `omega` does linear arithmetic over `Nat` and `Int` using the hypotheses in scope.
 - `Bool` is data; `Prop` is a statement. `==`, `&&`, `||` produce `Bool`; `=`, `∧`, `∨` produce `Prop`. `if` takes a `Prop` with a `Decidable` instance, a `Bool` coerces to the proposition `b = true`, and a decidable `Prop` coerces to `Bool` through `decide`.
 - `if h : c then … else …` puts a proof of `c` (or `¬c`) in scope in each arm.

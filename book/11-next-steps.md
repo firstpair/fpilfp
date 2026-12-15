@@ -1,8 +1,44 @@
 # Next Steps
 
-You can now read Lean code, write programs that compile to native binaries,
-state properties of those programs, and prove the easy ones. That is the
-foundation. Which direction to take from here depends on why you came.
+Pick a function you like from a library you use. Give it the type
+you always wished you could write down. Think of one promise its
+callers rely on. Now see if you can write a thoroughly unhelpful
+implementation that keeps the promise.
+
+If you'd like a little company getting started, here's mine.
+
+## One last counterfeit
+
+I'm writing a very fast list reversal. It preserves the length of
+every list. Reversing twice gets you back where you started. I've
+proved both theorems and I'm particularly pleased with the running
+time.
+
+```lean
+def reverseFast (xs : List α) := xs
+
+example (xs : List α) : (reverseFast xs).length = xs.length := rfl
+example (xs : List α) : reverseFast (reverseFast xs) = xs := rfl
+```
+
+Find the shortest list on which you can catch me. If your first
+attempt has two identical elements, I'd like to thank you for your
+business.
+
+Our old rule for singletons doesn't help. Reversing `[x]` really
+should give `[x]`. Try cutting a list in two instead. If you reverse
+each piece separately, which piece should go first when you put
+them back together?
+
+Write that as an equation. Try it on a pair of one-element lists
+with different entries. If it rules out my function, see whether
+it holds for the slow reversal in [*Programs, Proofs, and
+Performance*](10-performance.md). You might even be able to adapt
+`onlySum` to show that your rules leave no room for cheating.
+
+You can put the book down here and go work on your own function.
+The rest of this chapter is a list of places to look when something
+interesting goes wrong.
 
 ## The language itself
 
@@ -72,6 +108,11 @@ The Lean Zulip, <https://leanprover.zulipchat.com/>, is where the community
 answers questions, and it does so quickly and kindly. Search before asking;
 ask anyway if the search fails.
 
-Then write something. Port a small library you know well from the language you
-came from, give its central function the type you always wished you could
-write down, and see how far the compiler lets you take it.
+When you ask for help, include the smallest example you can get to
+misbehave, the message Lean gave you and the result you expected.
+Sometimes getting a program down to that size is enough to see the
+answer. If it isn't, you've given the next person a place to put
+their cursor.
+
+Keep that first scratch file. It's fun to go back a little later
+and see how far past `by` you can read.

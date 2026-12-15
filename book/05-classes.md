@@ -1,18 +1,54 @@
 # Type Classes
 
-You have met this feature under another name. Haskell calls it a type class and Rust a trait; Scala writes a trait with `given` instances (implicits before Scala 3); OCaml and SML programmers get the same effect by passing modules to functors by hand. Clojure and Elixir protocols are the dynamically typed relatives: a named set of operations that several types implement, with the implementation picked at run time from the value in hand. An Erlang behaviour is the same contract with the implementing module named explicitly. Lean's version picks the implementation at compile time, from types, and it can pick on the *result* type as well as on the arguments, which is how a bare `0` or `default` gets a meaning.
+Two programs. Two complaints about `ToString`. One of them can be
+fixed by adding a type annotation. Try to pick it before you read on.
 
-Four facts place Lean among its neighbors.
+```lean,nocheck
+#eval toString []
+```
 
-A class is a structure. Declaring `class Add (α : Type)` declares a structure type whose fields are the methods. This is the dictionary that Haskell compilers build behind the scenes, except that in Lean it is an ordinary type you can name, inspect with `#print`, and construct with `{ … }` or `⟨…⟩`.
+```text
+error: typeclass instance problem is stuck
+  ToString (List ?m.4)
+…
+```
 
-An instance is a value of that structure, registered in a table. `instance : Add Pos` is a definition with an extra attribute. It has a name, it lives in a namespace, and it can be passed around like any other value.
+```lean,nocheck
+#eval toString (fun (n : Nat) => n + 1)
+```
 
-An *instance-implicit argument*, written in square brackets as in `[Add α]`, is an argument the elaborator fills in by searching that table. The search is a small logic program: instances may themselves take instance-implicit arguments, and the search recurses and backtracks.
+```text
+error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  ToString (Nat → Nat)
+…
+```
 
-A class can take any arguments at all: several types, type constructors, other instances, and ordinary values such as the number `3` or a particular list. Haskell's type-level literals and Rust's const generics come nearest to a class indexed by a value, but in Lean the argument is an ordinary term. The chapter leans on such classes twice: for numeric literals and for coercions.
+Look inside the parentheses. The little question mark in the first
+message is the clue. Lean is waiting to find out what kind of list
+this is. The second message gives the entire type. We've met that
+problem before, trying to print a function in
+[*The Core Language*](02-core.md).
 
-What Lean does not give you is global coherence. Haskell expects at most one instance per class and type in a whole program, and Rust's coherence and orphan rules enforce the same thing for traits; libraries such as ordered maps depend on it. Lean, like Scala, makes no such promise. Two instances of `Ord Nat` may coexist, instances can be local to a section, scoped to a namespace, or given priorities, and which one a call site uses depends on what is visible there. In practice the standard library declares one canonical instance per class and type and everybody uses it, but that is a convention and not a guarantee. When the choice of instance matters to the meaning of a type, Lean's answer is to put the instance in the type, or to prove that the choice does not matter. Dependent types make both possible.
+```lean
+#eval toString ([] : List Nat)
+#eval toString ((fun (n : Nat) => n + 1) 41)
+```
+
+```text
+"[]"
+"42"
+```
+
+We gave the list a type and the function an argument. In both cases
+Lean could now find instructions for turning the result into a string.
+Those instructions are an *instance* of the *type class* `ToString`.
+
+If you've used Haskell classes, Rust traits or Scala's `given` instances,
+you'll recognize some of the machinery. OCaml and SML programmers can
+think of the module passed to a functor. Elixir and Clojure protocols
+give you a similar way to name a set of operations. In Lean the compiler
+chooses an instance using types. Sometimes it even uses a value, such as
+the very number you wrote in your program.
 
 ## Classes Are Structures, Instances Are Values
 
@@ -333,7 +369,10 @@ end Naive
 8
 ```
 
-With the result type annotated, the instance is found. Without the annotation, in a context that does not fix the result type, it is not:
+Now take away the final `: Pos`. If you were doing the search
+yourself, you could look at the only instance in sight and fill in the
+answer. Before you try it, pick one of our two opening messages.
+Will Lean run the search and fail, or will it wait?
 
 ```lean,nocheck
 #eval toString (Naive.HPlus.hPlus (3 : Nat) (5 : Pos))
@@ -485,6 +524,11 @@ example : Add (PPoint Pos) := inferInstance
 
 ### Choosing Among Instances
 
+Think back to our counterfeit sum. This time we'll leave the list
+and the function alone. All we're going to change is what counts as
+addition. Predict the sum of `[1, 7, 3]` if every `+` chooses the
+larger of its arguments.
+
 Because instances are definitions, the tools that control definitions control instances. A `local instance` disappears at the end of the enclosing section or namespace. A `scoped instance` is active only while its namespace is open. `instance (priority := low)` and `(priority := high)` reorder candidates. And any instance-implicit argument can be supplied by hand, by name or with `@`:
 
 ```lean
@@ -511,11 +555,19 @@ def List.sumWith [inst : Add α] [OfNat α 0] : List α → α
 7
 ```
 
-The same list at the same type has two sums, depending on which instance of `Add Nat` the call site sees. This is the incoherence that Haskell and Rust rule out, and in exchange you never need a newtype wrapper to get a second instance. The risk is the one Scala programmers know: a data structure built with one instance and consumed with another. Lean's libraries deal with it by restraint (one global instance per class and type, alternatives scoped or passed explicitly) and, where it matters, by stating lemmas about a specific instance.
+It's tempting to say that we've changed the meaning of `+` in
+`List.sumOfContents`. The definition hasn't moved. Each caller supplied
+an `Add Nat` argument, and the second caller had a different one handy.
+Try one more call outside `open Tropical in`. You should be back at eleven.
+
+The same list at the same type has two sums, depending on which instance of `Add Nat` the call site sees. The guarantee that every use of a class at the same type will pick the same instance is called *coherence*. Lean lets you give up that guarantee. In return you can try a second instance without wrapping the type. The risk is the one Scala programmers know: a data structure built with one instance and consumed with another. Lean's libraries deal with it by restraint (one global instance per class and type, alternatives scoped or passed explicitly) and, where it matters, by stating lemmas about a specific instance.
 
 ### Reading Search Failures
 
-Nearly every instance problem takes one of three forms.
+Time to put the trick from the opening to work on less cooperative
+examples. Start with the class Lean names. A question mark can be
+innocent here, so check which *position* it occupies before deciding
+to add an annotation.
 
 `failed to synthesize instance of type class`, followed by a class application with no metavariables in its inputs, means the search ran and found nothing. Read the displayed goal literally: it tells you which type, after all elaboration, the instance was wanted at, and that type is often not the one you had in mind.
 
@@ -531,7 +583,7 @@ error(lean.synthInstanceFailed): failed to synthesize instance of type class
 
 The `1` became a `Nat` by default, because no `Sub Pos` instance was there to suggest otherwise, and the trailing `?m.1` is the out-param nobody got to assign. When the goal has a compound type such as `ToString (Nat × (Nat → Nat))`, the failure is usually in a subgoal, and the trace shows which.
 
-`typeclass instance problem is stuck` means the search never ran, because an input parameter was unknown. The fix is a type annotation, not an instance:
+`typeclass instance problem is stuck` means the search never ran, because an input parameter was unknown. Give Lean the missing type, or pass an instance as a parameter.
 
 ```lean,nocheck
 def describe := fun x => toString x
@@ -547,7 +599,7 @@ Note: Lean will not try to resolve this typeclass instance problem because the t
 
 For the function binding `describe x = show x`, Haskell infers `Show a => a -> String`. Lean never infers a class constraint for you. Either `x` gets a type, or you write the `[ToString α]` binder yourself.
 
-The third problem produces no message: the program compiles and uses an instance you did not expect. `#synth`, or hovering over the operator in your editor, shows which one was chosen.
+The third problem produces no message. Remember the sum that came out as seven? Your program can compile and use an instance you didn’t expect. `#synth`, or hovering over the operator in your editor, shows which one was chosen.
 
 ## Indexing Is a Class
 
@@ -643,7 +695,10 @@ The index need not be a number, and `valid` need not exclude anything: an instan
 
 ## The Standard Classes
 
-The classes you expect exist under predictable names. The table lists the ones this book uses, and the notes after it cover what is particular to Lean.
+Use this table as an index. If you're writing a key for a map,
+start with the two equalities and ordering. If you want your values
+to print nicely, skip to *Display*. You can come back for the others
+when a message mentions them.
 
 | Class | Methods and notation | Remarks |
 |---|---|---|
@@ -718,7 +773,7 @@ false
 
 `ltOfOrd` defines `a < b` as `compare a b = .lt`, an equation between computed values, and the library has a `Decidable` instance for it.
 
-When you define `<` yourself, decidability does not come along, even if the definition is an obviously decidable proposition:
+When you define `<` yourself, decidability does not come along, even if you can see how to decide the proposition:
 
 ```lean
 instance : LT Pos where

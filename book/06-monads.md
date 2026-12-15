@@ -1,22 +1,26 @@
 # Functors, Applicatives, and Monads
 
-You have threaded an `Option` through a chain of lookups, or a `Result` through
-a parser, or state through a tree walk. This chapter does not argue that the
-pattern exists. It shows what the pattern is called in Lean, how the classes
-are cut, how `do` translates into them, and where Lean's version differs from
-the one you know: a thunk in `<*>`, laws that can be stated and proved inside
-the language, a class hierarchy built from structure inheritance, and universe
-levels in every signature.
+A calculator is asked to divide 90 by zero. It could give up, tell us
+what went wrong, or go back and try another denominator. We'll build
+one evaluator that can do all of those things. You get to choose the
+policy when you call it.
 
-Haskell and Scala readers can skim the first section for names. Readers from
-OCaml (`let*`), Rust (`?`, `and_then`), Elixir (`with`) or Clojure (`some->`)
-have used instances of the pattern without a common interface, and the first
-section is the bridge.
+That's a good first sitting with this chapter. The second starts with
+a form that has two mistakes on it. There's a small but consequential
+difference between how we'd like the calculator and the form to handle
+failure.
+
+If you've written monadic code in Haskell or Scala, the table under
+*Names* will get you to the Lean spellings. If you've used OCaml's `let*`,
+Rust's `?`, Elixir's `with` or Clojure's `some->`, start with the two
+lookups below. Watch where the second lookup goes when the first fails.
 
 ## The pattern, in Lean's notation
 
-Four small programs, each with a different thing going on besides the value
-being computed.
+Here are four small programs. Each one has a function whose name
+starts with `andThen`. As you go, try to write its type before you
+read its body. It's fine to stop after the first two and come back
+for the others when you want to see how far the pattern goes.
 
 **Failure.** Indexing a list with `xs[i]?` returns an `Option`. Getting two
 elements means checking twice, and the check can be factored into a function
@@ -72,6 +76,22 @@ def firstThirdE (xs : List α) : Except String (α × α) :=
 ```text
 Except.error "index 2 out of range (length 2)"
 ```
+
+Try an empty list. There are two missing entries. Which one gets a
+complaint? Remember to give the list an element type so Lean can
+get as far as the lookups.
+
+```lean
+#eval firstThirdE ([] : List Nat)
+```
+
+```text
+Except.error "index 0 out of range (length 0)"
+```
+
+The first lookup failed. The function holding the second lookup
+never got an argument, so it never ran. Remember this when we get
+to the application form.
 
 **Logging.** A value paired with a list of things noted along the way. Here
 sequencing never stops early; it concatenates the logs.
@@ -402,9 +422,15 @@ for `Applicative`.
 
 ## One evaluator, many effects
 
-The original book demonstrates the interface with an arithmetic evaluator
-that is generic twice over: in the monad, and in a set of extra operators
-whose meaning needs that monad.
+Imagine you're reviewing a change to a calculator. The author wants
+to add division. The review has stalled over what should happen at
+zero. For now, let both sides have their way.
+
+In Christiansen's evaluator the ordinary arithmetic stays put. Two
+things are left open. The type `special` tells us what extra operations
+can occur in an expression. The monad `m` tells us what can happen when
+we run one. Read the last four lines first if you'd like to see where
+the two meet.
 
 ```lean
 inductive Expr (op : Type) where
@@ -520,8 +546,15 @@ line of the `#eval` supplies it. In real code the library's `ReaderT` and
 its `read` play these roles; both are in [*Monad Transformers and
 Imperative `do`*](07-transformers.md).
 
-**Nondeterminism.** With no `Monad List`, the original defines a lazy stream of
-results. Lean is strict, so laziness is spelled out as a function from `Unit`:
+**Nondeterminism.** The calculator has acquired a key marked
+`choose`. Someone presses it twice. We now have three possible
+denominators for 90, namely 0, 2 and 5. Write down all the answers
+you'd like back. In particular, should hitting zero first cost you
+the other two?
+
+One way to keep the alternatives open is to return a stream of
+results. Lean is strict, so we delay the tail with a function from
+`Unit`. We'll give the stream its own `Monad` instance.
 
 ```lean
 inductive Many (α : Type) where
@@ -563,14 +596,59 @@ def applySearch : NeedsSearch → Int → Int → Many Int
   | .div, x, y => if y == 0 then .none else pure (x / y)
 
 open Expr Prim in
-#eval (evaluateM applySearch
-  (prim (other .div) (const 90)
-    (prim (other .choose) (const 0) (prim (other .choose) (const 2) (const 5))))).takeAll
+def divisors (first : Int) : Expr (Prim NeedsSearch) :=
+  prim (other .choose) (const first)
+    (prim (other .choose) (const 2) (const 5))
+
+open Expr Prim in
+def divide90 (first : Int) :=
+  prim (other .div) (const 90) (divisors first)
+
+#eval (evaluateM applySearch (divide90 0)).takeAll
 ```
 
 ```text
 [45, 18]
 ```
+
+The zero contributed no answers. Replace it with another `2`.
+There are now two twos in the expression. Write down how many
+times you expect to see 45.
+
+```lean
+#eval (evaluateM applySearch (divide90 2)).takeAll
+```
+
+```text
+[45, 45, 45, 18]
+```
+
+Three copies. If you were expecting two, so was I. Let's take the
+division out of the experiment and look at the denominators.
+
+```lean
+#eval (evaluateM applySearch (divisors 0)).takeAll
+#eval (evaluateM applySearch (divisors 2)).takeAll
+```
+
+```text
+[0, 2, 0, 5]
+[2, 2, 2, 5]
+```
+
+Look back at the two arrows in `evaluateM`. By the time we call
+`applyPrim`, we already have a value for each operand. The inner
+`choose` gives us `2` and `5`. So the outer `choose` runs twice.
+
+| Inner answer | First argument `0` | First argument `2` |
+|---|---|---|
+| `2` | `[0, 2]` | `[2, 2]` |
+| `5` | `[0, 5]` | `[2, 5]` |
+
+In the first run both zeros disappeared in the division. They'd
+been hiding an extra trip through the left side of the outer
+`choose`. If you want to see that trip without any repeated numbers
+in the input, try `divide90 3`. Look for the two thirties.
 
 **Tracing.** A special operator can wrap an ordinary one and record its
 operands on the way through:
@@ -710,12 +788,245 @@ the same `throw` and `try` work.
    only `IO.Error.noFileOrDirectory` and returning `none` for it, and letting
    every other error propagate.
 
+## Two mistakes on one form
+
+This is a good spot to put the file aside. When you come back, keep
+one detail from the calculator. A failed division had no number to
+pass to the next operation.
+
+Now leave the name box on a form blank. For year of birth enter
+`syzygy`. Press Submit.
+
+> Name required.
+
+Fair enough. Type your name. Press Submit again.
+
+> Birth year must be digits.
+
+You could have told me that the first time.
+
+We can check both boxes on the first visit. There's one question
+we'll have to postpone, though. Until we have a number, we can't
+tell whether you were born in the future.
+
+### Saving both complaints
+
+For `Option`, you can picture `<*>` applying `some f` to
+`some x` to get `some (f x)`. If either is `none`, the answer is `none`.
+On our form either side can arrive with a list of complaints. When both do, we want the whole list. The class that
+lets us make this choice is `Applicative`.
+
+Read the `.errors errs` arm of `seq` first. Lean hands it the right
+side as a function `x` that takes `()`. We can choose whether to ask
+for the second result. We've already decided what would be kind to
+the person filling out this form.
+
+[*Type Classes*](05-classes.md) introduced `NonEmptyList`. Here it is
+again with the one instance we need.
+
+```lean
+structure NonEmptyList (α : Type) where
+  head : α
+  tail : List α
+deriving Repr
+
+instance : Append (NonEmptyList α) where
+  append xs ys := { head := xs.head, tail := xs.tail ++ ys.head :: ys.tail }
+
+inductive Validate (ε α : Type) : Type where
+  | ok : α → Validate ε α
+  | errors : NonEmptyList ε → Validate ε α
+deriving Repr
+
+instance : Functor (Validate ε) where
+  map f
+    | .ok x => .ok (f x)
+    | .errors errs => .errors errs
+
+instance : Applicative (Validate ε) where
+  pure := .ok
+  seq f x :=
+    match f with
+    | .ok g => g <$> x ()
+    | .errors errs =>
+      match x () with
+      | .ok _ => .errors errs
+      | .errors errs' => .errors (errs ++ errs')
+```
+
+The data has the shape of `Except` with a non-empty list of errors.
+Look for the two calls to `x ()`. The second one runs even when the
+function side has failed. That's where we get a chance to append
+another complaint.
+
+### Subtypes
+
+The validated form should have types that record what was checked. Lean's
+tool for "a value that satisfies a predicate" is `Subtype`:
+
+```lean,nocheck
+structure Subtype {α : Sort u} (p : α → Prop) where
+  val : α
+  property : p val
+```
+
+A value of `Subtype p` is a pair of a value and a proof that `p` holds of it,
+written `{ x : α // p x }`. The second field's type mentions the first field,
+which makes this a dependent pair and something a Hindley-Milner language
+cannot express; refinement types in Liquid Haskell or F* are the nearest
+relatives, and [*Programming with Dependent Types*](08-dependent.md) sets
+it beside `Sigma` and `∃`. Proofs are erased, so at run time a
+`{ n : Nat // n > 0 }` is a `Nat`. There is a coercion from the subtype to the underlying type, and `.val`
+and `.property` when you want them by name. Constructing one requires the
+evidence:
+
+```lean
+def two : { n : Nat // n > 0 } := ⟨2, by decide⟩
+
+#eval two.val + 1
+#check two.property
+```
+
+```text
+3
+two.property : two.val > 0
+```
+
+The raw form is strings. The checked form depends on the current year, a
+value, which appears in the type of a field:
+
+```lean
+structure RawInput where
+  name : String
+  birthYear : String
+
+structure CheckedInput (thisYear : Nat) : Type where
+  name : { n : String // n ≠ "" }
+  birthYear : { y : Nat // y > 1900 ∧ y ≤ thisYear }
+deriving Repr
+```
+
+(`≠` is `\ne`, `∧` is `\and` or `/\`, `≤` is `\le` or `<=`.) Each check
+returns its value packaged with the evidence, and the evidence comes from the
+`if h : c then … else …` of
+[*Propositions, Proofs, and Indexing*](04-evidence.md): `h : c` in the first
+arm, `h : ¬c` in the second.
+
+```lean
+abbrev Field := String
+
+def reportError (f : Field) (msg : String) : Validate (Field × String) α :=
+  .errors { head := (f, msg), tail := [] }
+
+def checkName (name : String) : Validate (Field × String) { n : String // n ≠ "" } :=
+  if h : name = "" then reportError "name" "Required"
+  else pure ⟨name, h⟩
+
+def checkYearIsNat (year : String) : Validate (Field × String) Nat :=
+  match year.trimAscii.toNat? with
+  | none => reportError "birth year" "Must be digits"
+  | some n => pure n
+
+def checkBirthYear (thisYear year : Nat) :
+    Validate (Field × String) { y : Nat // y > 1900 ∧ y ≤ thisYear } :=
+  if h : year > 1900 then
+    if h' : year ≤ thisYear then pure ⟨year, by simp [*]⟩
+    else reportError "birth year" s!"Must be no later than {thisYear}"
+  else reportError "birth year" "Must be after 1900"
+```
+
+In `checkName` the `else` arm has `h : ¬name = ""`, which is what `n ≠ ""`
+unfolds to, so `⟨name, h⟩` type checks as written. In `checkBirthYear` the
+conjunction is proved by `simp [*]`, which uses every hypothesis in scope.
+
+### Press Submit
+
+The year checks have to run in sequence. There is no number to
+range-check until the string has parsed. `andThen` lets the second
+check use the result of the first. We'll give it an ordinary function
+definition and see how it gets on with `<*>`.
+
+```lean
+def Validate.andThen (val : Validate ε α) (next : α → Validate ε β) : Validate ε β :=
+  match val with
+  | .errors errs => .errors errs
+  | .ok x => next x
+
+def checkOneAtATime (year : Nat) (input : RawInput) :
+    Validate (Field × String) (CheckedInput year) :=
+  (checkName input.name).andThen fun name =>
+    (checkYearIsNat input.birthYear).andThen fun n =>
+      CheckedInput.mk name <$> checkBirthYear year n
+
+def eclipse : RawInput := { name := "", birthYear := "syzygy" }
+
+#eval checkOneAtATime 2026 eclipse
+```
+
+```text
+Validate.errors { head := ("name", "Required"), tail := [] }
+```
+
+There's the form we started with. The first `andThen` wants a name
+before it will even look at the year. Try filling in the name to
+see the second complaint.
+
+Now take the constructor `CheckedInput.mk`, which needs two arguments.
+Map it over the checked name with `<$>`. Success gives us a function
+waiting for a year. Failure gives us a complaint. Either way, `<*>`
+can look at the box on the right.
+
+```lean
+def checkInput (year : Nat) (input : RawInput) : Validate (Field × String) (CheckedInput year) :=
+  CheckedInput.mk <$>
+    checkName input.name <*>
+    (checkYearIsNat input.birthYear).andThen fun birthYearAsNat =>
+      checkBirthYear year birthYearAsNat
+
+#eval checkInput 2026 eclipse
+```
+
+```text
+Validate.errors { head := ("name", "Required"), tail := [("birth year", "Must be digits")] }
+```
+
+Before trying `"2045"`, predict which complaint will disappear and
+which new one will take its place. See if you can point to the first
+line of code that will run this time and didn't run last time.
+
+```lean
+#eval checkInput 2026 { eclipse with birthYear := "2045" }
+#eval checkInput 2026 { name := "David", birthYear := "1984" }
+```
+
+```text
+Validate.errors { head := ("name", "Required"), tail := [("birth year", "Must be no later than 2026")] }
+Validate.ok { name := "David", birthYear := 1984 }
+```
+
+The parser got a number, so `checkBirthYear` got a turn. The blank
+name still got its own complaint. On the last line both checks
+succeeded, and the result carries evidence that the year is in range.
+
+The independent checks are joined with `<*>` and both report. The dependent
+ones are joined with `andThen` and the first failure wins. In `f <$> a <*> b`
+the shape of the computation is fixed before any of it runs, so the instance
+may inspect both `a` and `b`, where `bind` hides everything after the first
+step inside a function.
+
+We now have two ways to combine checks and a concrete example where
+the answers differ. Keep `eclipse` handy. There's a rule in Lean's
+library that will stop us from offering both behaviors through one
+lawful `Monad` instance.
+
 ## Structures that extend structures
 
-The simplified `Monad` class above hid the fact that Lean's `Monad` is
-assembled from smaller classes by inheritance. A class is a structure (see
-[*Type Classes*](05-classes.md)), so class inheritance is structure
-inheritance, and plain data shows it best.
+We wrote two fields for `Applicative`. The library will let us use
+`<*` and `*>` as well. Where did the rest of the instance come from?
+
+The answer involves inheritance. As [*Type Classes*](05-classes.md)
+showed, a class is a structure. We can work out what Lean builds
+without any operators at all. A troll will do.
 
 ```lean
 structure MythicalCreature where
@@ -919,7 +1230,9 @@ not object. The laws below say they must agree.
 seq : f (α → β) → (Unit → f α) → f β
 ```
 
-The second argument is not an `f α` but a function producing one. Lean is a
+Remember the `x ()` in our form? That little pair of parentheses
+was a choice. The second argument of `seq` is a function producing
+an `f α`. Lean is a
 strict language: arguments are evaluated before the call. With a plain `f α`
 argument, `none <*> expensive` would compute `expensive` and then discard it,
 and for a parser or any other short-circuiting applicative "discard" could
@@ -955,7 +1268,11 @@ function and you call it with `x ()` at the moment you want the effects.
 
 ### Laws, and classes that hold proofs
 
-The laws are the standard ones. For a functor:
+Here are the laws in one place for reference. If you're following the
+form, look for `bind_map` a little further down. That's the one we'll
+try to break.
+
+For a functor we want both of these equations.
 
 ```text
 id <$> x = x
@@ -1065,159 +1382,12 @@ last third of the book relies on it: the specification of an interface is
 one more class, stated in the language of the code, optional for running and
 required for reasoning.
 
-## An applicative that is not a monad
+### The law the form would break
 
-`<*>` earns a class of its own when a type supports it and cannot support
-`bind`. The standard example is validation that reports every problem with a
-form instead of the first. [*Type Classes*](05-classes.md) defined
-`NonEmptyList`; here it is again with the one instance needed.
-
-```lean
-structure NonEmptyList (α : Type) where
-  head : α
-  tail : List α
-deriving Repr
-
-instance : Append (NonEmptyList α) where
-  append xs ys := { head := xs.head, tail := xs.tail ++ ys.head :: ys.tail }
-
-inductive Validate (ε α : Type) : Type where
-  | ok : α → Validate ε α
-  | errors : NonEmptyList ε → Validate ε α
-deriving Repr
-
-instance : Functor (Validate ε) where
-  map f
-    | .ok x => .ok (f x)
-    | .errors errs => .errors errs
-
-instance : Applicative (Validate ε) where
-  pure := .ok
-  seq f x :=
-    match f with
-    | .ok g => g <$> x ()
-    | .errors errs =>
-      match x () with
-      | .ok _ => .errors errs
-      | .errors errs' => .errors (errs ++ errs')
-```
-
-`Validate` is `Except` with a non-empty list of errors. The difference is in
-`seq`: when the function side has failed, the argument side is run anyway,
-and its errors are appended. Note the explicit `x ()`.
-
-### Subtypes
-
-The validated form should have types that record what was checked. Lean's
-tool for "a value that satisfies a predicate" is `Subtype`:
-
-```lean,nocheck
-structure Subtype {α : Sort u} (p : α → Prop) where
-  val : α
-  property : p val
-```
-
-A value of `Subtype p` is a pair of a value and a proof that `p` holds of it,
-written `{ x : α // p x }`. The second field's type mentions the first field,
-which makes this a dependent pair and something a Hindley-Milner language
-cannot express; refinement types in Liquid Haskell or F* are the nearest
-relatives, and [*Programming with Dependent Types*](08-dependent.md) sets
-it beside `Sigma` and `∃`. Proofs are erased, so at run time a
-`{ n : Nat // n > 0 }` is a `Nat`. There is a coercion from the subtype to the underlying type, and `.val`
-and `.property` when you want them by name. Constructing one requires the
-evidence:
-
-```lean
-def two : { n : Nat // n > 0 } := ⟨2, by decide⟩
-
-#eval two.val + 1
-#check two.property
-```
-
-```text
-3
-two.property : two.val > 0
-```
-
-The raw form is strings. The checked form depends on the current year, a
-value, which appears in the type of a field:
-
-```lean
-structure RawInput where
-  name : String
-  birthYear : String
-
-structure CheckedInput (thisYear : Nat) : Type where
-  name : { n : String // n ≠ "" }
-  birthYear : { y : Nat // y > 1900 ∧ y ≤ thisYear }
-deriving Repr
-```
-
-(`≠` is `\ne`, `∧` is `\and` or `/\`, `≤` is `\le` or `<=`.) Each check
-returns its value packaged with the evidence, and the evidence comes from the
-`if h : c then … else …` of
-[*Propositions, Proofs, and Indexing*](04-evidence.md): `h : c` in the first
-arm, `h : ¬c` in the second.
-
-```lean
-abbrev Field := String
-
-def reportError (f : Field) (msg : String) : Validate (Field × String) α :=
-  .errors { head := (f, msg), tail := [] }
-
-def checkName (name : String) : Validate (Field × String) { n : String // n ≠ "" } :=
-  if h : name = "" then reportError "name" "Required"
-  else pure ⟨name, h⟩
-
-def checkYearIsNat (year : String) : Validate (Field × String) Nat :=
-  match year.trimAscii.toNat? with
-  | none => reportError "birth year" "Must be digits"
-  | some n => pure n
-
-def checkBirthYear (thisYear year : Nat) :
-    Validate (Field × String) { y : Nat // y > 1900 ∧ y ≤ thisYear } :=
-  if h : year > 1900 then
-    if h' : year ≤ thisYear then pure ⟨year, by simp [*]⟩
-    else reportError "birth year" s!"Must be no later than {thisYear}"
-  else reportError "birth year" "Must be after 1900"
-```
-
-In `checkName` the `else` arm has `h : ¬name = ""`, which is what `n ≠ ""`
-unfolds to, so `⟨name, h⟩` type checks as written. In `checkBirthYear` the
-conjunction is proved by `simp [*]`, which uses every hypothesis in scope.
-
-The year checks are sequential by nature. There is no number to range-check
-until the string has parsed. That dependency is `bind`-shaped, so `Validate`
-gets a plain function for it, pointedly not an instance:
-
-```lean
-def Validate.andThen (val : Validate ε α) (next : α → Validate ε β) : Validate ε β :=
-  match val with
-  | .errors errs => .errors errs
-  | .ok x => next x
-
-def checkInput (year : Nat) (input : RawInput) : Validate (Field × String) (CheckedInput year) :=
-  CheckedInput.mk <$>
-    checkName input.name <*>
-    (checkYearIsNat input.birthYear).andThen fun birthYearAsNat =>
-      checkBirthYear year birthYearAsNat
-
-#eval checkInput 2026 { name := "David", birthYear := "1984" }
-#eval checkInput 2026 { name := "", birthYear := "2045" }
-#eval checkInput 2026 { name := "", birthYear := "syzygy" }
-```
-
-```text
-Validate.ok { name := "David", birthYear := 1984 }
-Validate.errors { head := ("name", "Required"), tail := [("birth year", "Must be no later than 2026")] }
-Validate.errors { head := ("name", "Required"), tail := [("birth year", "Must be digits")] }
-```
-
-The independent checks are joined with `<*>` and both report. The dependent
-ones are joined with `andThen` and the first failure wins. In `f <$> a <*> b`
-the shape of the computation is fixed before any of it runs, so the instance
-may inspect both `a` and `b`, where `bind` hides everything after the first
-step inside a function.
+Find `bind_map` in the output of `#print LawfulMonad` above. Try
+reading `f` as the result of checking the name and mapping the
+constructor over it. Let `x` be the result of checking the year.
+We've run both sides of that equation on `eclipse`.
 
 `andThen` type checks as the `bind` of a `Monad (Validate ε)` instance, and
 the instance would be unlawful. `LawfulMonad.bind_map` requires `f <*> x` to
@@ -1313,6 +1483,12 @@ This is the list-comprehension idiom (Haskell's `guard`, a Scala `for` with
 `if`), available in any monad that is also an `Alternative`.
 
 ## Universes
+
+If you're here for the directory tree in the next chapter, you can
+take a shortcut. Read through the first `#check` results and remember
+that a function on types can land at a different level from the one
+where it started. Come back for the calculation when you're trying to
+fit your own type into `Functor`.
 
 Signatures in this chapter kept saying `Type u_1 → Type u_2`. The numbers are
 universe levels. A language with types as values has to give `Type` a type,
@@ -1443,8 +1619,8 @@ in place of `Type → Type`.
    without `bind`, then check with `example … := rfl` on a few concrete values
    that `<*>` agrees with the one the `Monad` instance derives. Which of the
    two would a `LawfulMonad (WithLog w)` instance force you to keep?
-2. Write a `Monad (Validate ε)` instance using `Validate.andThen`, in a
-   namespace so it does not escape. Find concrete `f` and `x` for which
+2. Write a `Monad (Validate ε)` instance using `Validate.andThen`, as a
+   `local instance` inside a `section` so it does not escape. Find concrete `f` and `x` for which
    `f <*> x` computed by the `Applicative` instance above differs from
    `f >>= fun g => g <$> x`, and state which field of `LawfulMonad` cannot be
    proved.

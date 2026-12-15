@@ -1,14 +1,27 @@
 # Programs, Proofs, and Performance
 
-You already know how to make a functional program fast: turn the recursion into a loop with an accumulator, replace the linked list with an array, avoid copying. In most languages each of those steps trades away some of the clarity that made you write the slow version first, and the only thing connecting the two versions afterwards is a test suite.
+Our sum is back. Last time we tried to get away with changing its
+answer. This time we'd like to change almost everything else about it,
+including how much stack it uses.
 
-Lean changes the terms of that trade in two ways. The first is that the slow version does not have to go away. It stays in the file as the specification, the fast version sits next to it, and a theorem states that they are the same function. The compiler can even be told to run the fast one wherever the program mentions the clear one. The second is that arrays in Lean are immutable values with no monad around them, yet a loop that updates one cell at a time runs in place, because the runtime counts references and mutates anything that has exactly one.
+Keep the original open beside the faster version. We'll prove that
+the two agree on every list. Then we'll tell the compiler to run the
+fast one wherever the program calls the original. There's a loose end
+from [*Lean from Where You Stand*](01-orientation.md), too. We owe
+ourselves an answer about whether anyone else can get away with
+cheating.
 
-Both come with obligations that your current language does not impose. Array indexing wants evidence that the index is in bounds. A loop that counts *up* to the size of an array is not structurally recursive, so Lean wants a reason to believe it terminates. Those reasons are inequalities between natural numbers, and this chapter shows how much of that work the automation now does for you and what to do when it stops. The tactics are the ones from [*Tactics, Induction, and Proofs*](09-tactics.md); the new skill is choosing what to state.
+Later we'll sort an array and have Lean tell us when it has to make a
+copy. A single extra use of the input can make the difference. The
+experiment works best in a compiled program, and there's one ready
+to build in `examples/insertion-sort/`.
 
 ## Tail recursion in Lean
 
-The running example is the one you would pick yourself. Here is a sum over a list, written the obvious way and then with an accumulator:
+The first definition is the one from the opening experiment, with a
+namespace so we can keep both versions in one file. As you read the
+second, follow the first element of `[7, 2]`. Where does the seven
+wait while the two is being processed?
 
 ```lean
 def NonTail.sum : List Nat → Nat
@@ -24,6 +37,11 @@ def Tail.sum (xs : List Nat) : Nat :=
 ```
 
 Inside `def NonTail.sum`, the recursive call can be written `sum`, because a definition's namespace is open in its own body.
+
+In `NonTail.sum` the addition of seven is still waiting for the
+recursive call to come back. In `Tail.sumHelper` the seven has already
+gone into `acc`. Once the helper makes its recursive call it has
+nothing left to do.
 
 Lean's compiler turns a self-recursive tail call into a jump, so `Tail.sumHelper` compiles to a loop and uses constant stack. In Lean 4.36 that is the only tail call it eliminates. A tail call to a *different* function, including a partner in a `mutual` block, is compiled as an ordinary call, and in the test below such calls consumed stack. If you were counting on Scheme's or Erlang's general tail-call guarantee to run a state machine as a ring of mutually recursive functions, fold the states into one function with a state argument instead.
 
@@ -50,9 +68,17 @@ def Tail.reverse (xs : List α) : List α :=
   Tail.reverseHelper [] xs
 ```
 
-Nothing here is new to you except one consequence for later: all four recursive functions are structurally recursive on the list, so Lean accepts them without comment, and they unfold by `rfl` and `simp` in proofs. Accumulator-passing over an inductive type costs nothing in provability. The trouble starts with arrays, where the loop variable grows.
+All four recursive functions consume a list. The accumulator may
+grow, but the unprocessed tail shrinks. That's enough for Lean to
+accept the definitions and let us use their equations with `rfl` and
+`simp`. Later we'll try a loop that counts *up* through an array.
+It will take a little more persuasion.
 
-Functions with two recursive calls, such as mirroring a binary tree, do not become tail recursive by adding an accumulator. The continuation-passing and defunctionalization techniques you know from elsewhere work in Lean too, with the extra job of convincing the termination checker; since the recursion depth of a balanced tree is logarithmic, it is rarely worth it.
+An accumulator alone won't do the same job for functions with two
+recursive calls, like mirroring a tree. You can make the remaining
+work explicit with continuations or a stack of your own. For a
+balanced tree, where the recursion depth is logarithmic, first check
+whether you have a problem worth solving.
 
 ### Exercises
 
@@ -90,7 +116,9 @@ xs : List Nat
 ⊢ NonTail.sum xs = Tail.sum xs
 ```
 
-Haskell programmers do this step in their heads when they reason equationally. Here it is explicit, and it is available because Lean functions are pure and total: there is nothing else to a function than its results.
+If you were writing a property test, `xs` is the argument your
+test generator would supply. Here it stays a variable. Whatever
+we do next has to work for any list the caller hands us.
 
 ### The direct induction gets stuck
 
@@ -118,11 +146,33 @@ ih : NonTail.sum ys = Tail.sumHelper 0 ys
 
 Read `ih` and the goal side by side. The induction hypothesis describes `Tail.sumHelper` started with accumulator `0`. The goal asks about `Tail.sumHelper` started with accumulator `y`, because one step of the loop has already moved `y` into it. The hypothesis is about a state the loop never returns to. No amount of rewriting will connect them, since the statement being proved says nothing about any accumulator but zero.
 
-Every accumulator-passing function produces this dead end, and you will recognize it quickly: an induction hypothesis that mentions the initial value of some argument, and a goal that mentions a later one.
+Try a small experiment before starting over. Keep the tail `[2]`
+fixed. Use three different starting values.
+
+```lean
+#eval Tail.sumHelper 0 [2]
+#eval Tail.sumHelper 7 [2]
+#eval Tail.sumHelper 40 [2]
+```
+
+```text
+2
+9
+42
+```
+
+The middle call is the one we needed for `[7, 2]`. We have a
+hypothesis for the top line. Write one equation that would give
+you all three lines, leaving a space for the starting value. It's
+fine to do this on paper. We haven't reached for a tactic because
+the statement is the part we're changing.
 
 ### Generalize over the accumulator
 
-The cure is to prove more. State what the helper computes for *every* starting accumulator, and the theorem about `0` falls out as a special case. For `sumHelper`, an accumulator of `n` ends up added to the sum of the list:
+For `sumHelper`, an initial `n` ends up added to the sum of the list.
+Ask for that equation for *every* starting accumulator. It sounds
+like we've made our job harder. Watch what we get in exchange when
+Lean hands us the induction hypothesis.
 
 ```lean
 theorem sumHelper_eq (xs : List Nat) :
@@ -179,9 +229,63 @@ theorem sum_eq : NonTail.sum = Tail.sum := by
 
 Unfolding `Tail.sum` exposes `Tail.sumHelper 0 xs`; rewriting backwards with the lemma turns that into `0 + NonTail.sum xs`; `simp` knows `0 + k = k`.
 
+### Can we still cheat?
+
+Here's the unfinished business from the opening chapter. A length
+function passed our first test. It obeyed the rule about cutting a
+list anywhere and adding the answers. We caught it by asking that
+a list containing only `n` give back `n`.
+
+Perhaps a more inventive cheat could pass both tests. You get to
+write any function `f : List Nat → Nat` you like. You'll have to
+keep these two promises for *all* the inputs they mention.
+
+- `cut` says `f (xs ++ ys) = f xs + f ys`.
+- `one` says `f [n] = n`.
+
+Try to sneak an extra penny into the answer for `[7, 2]`. Cut the
+list between the two numbers. Both pieces have their prices fixed
+by `one`. On a longer list we can cut off the first element and play
+the same game with the tail. There's our induction step.
+
+There's one list we forgot to ask about. Give yourself a moment with
+the empty list. Which two lists could you put into `cut` to find
+out what `f []` has to be?
+
+Cut the empty list into two empty lists. Whatever price you give it
+must equal twice itself. On `Nat` that leaves you exactly zero.
+
+```lean
+theorem onlySum (f : List Nat → Nat)
+    (cut : ∀ xs ys, f (xs ++ ys) = f xs + f ys)
+    (one : ∀ n, f [n] = n) (xs : List Nat) :
+    f xs = NonTail.sum xs := by
+  induction xs with
+  | nil =>
+    have h : f [] = f [] + f [] := cut [] []
+    change f [] = 0
+    omega
+  | cons x xs ih =>
+    calc
+      f (x :: xs) = f [x] + f xs := cut [x] xs
+      _ = x + NonTail.sum xs := by rw [one, ih]
+      _ = NonTail.sum (x :: xs) := rfl
+```
+
+`change` restates the goal in a form that computes to the same
+thing. Here it unfolds `NonTail.sum []` to `0` so that `omega` can
+see the arithmetic. The first step of the `calc` works because
+`[x] ++ xs` reduces to `x :: xs`. The rest follows the argument we
+made on paper.
+
+There's no room left to cheat. Our two rules determine the answer
+on every list. And `sum_eq` tells us that the faster program gives
+that answer too. At the start of the book we left everything after
+`by` alone. You can now read right through the part that caught us.
+
 ### Functional induction
 
-The proof above does induction on the *data* and then steers the goal until it matches what the *function* does. When a function's recursion does not follow the constructors of its argument so neatly, that steering becomes the bulk of the proof. `fun_induction`, which that chapter also introduced, avoids it. The induction principle it applies is derived from the function's own control flow: one case per path through the body, with an induction hypothesis for each recursive call on that path, already instantiated at the arguments the call uses.
+The proof of `sumHelper_eq` does induction on the *data* and then steers the goal until it matches what the *function* does. When a function's recursion does not follow the constructors of its argument so neatly, that steering becomes the bulk of the proof. `fun_induction`, from [*Tactics, Induction, and Proofs*](09-tactics.md), avoids it. The induction principle it applies is derived from the function's own control flow: one case per path through the body, with an induction hypothesis for each recursive call on that path, already instantiated at the arguments the call uses.
 
 ```lean
 theorem sumHelper_eq'' (n : Nat) (xs : List Nat) :
@@ -215,7 +319,7 @@ That one-liner is a fair transcript of how you would justify the function to a c
 
 ### The recipe
 
-The proof of every accumulator-passing function follows the same plan, and only its first step needs thought.
+Here's the plan I try first for an accumulator proof. If I get stuck on the second step, I usually go back to the first.
 
 1. Find the invariant: an equation saying what the helper returns for an arbitrary accumulator, in terms of the specification. Trying two or three accumulator values on paper usually reveals it.
 2. Prove it by induction on the argument the helper recurses on, generalizing the accumulator (or by `fun_induction` on the helper).
@@ -608,7 +712,9 @@ The argument `(by omega)` turns `h : ¬xs.length < 2` into the `xs.length ≥ 2`
 
 The total came to two short lemmas, one `have`, and a measure. Along the way Lean caught a false belief (that splitting always shortens), which is the kind of off-by-one that a termination argument made in your head lets through.
 
-One more example shows the checker earning its keep. Division by repeated subtraction, written naively, is rejected:
+There's an old debt to settle. Back in [*The Core Language*](02-core.md)
+we gave division a budget and occasionally ran out one step short of
+the answer. Let's go back to the version that worried Lean.
 
 ```lean,nocheck
 def div (n k : Nat) : Nat :=
@@ -622,12 +728,26 @@ h✝ : ¬n < k
 ⊢ n - k < n
 ```
 
-The goal is unprovable, and rightly so, since with `k = 0` the function loops. Adding the missing precondition as an argument is enough for the default automation, with no clause at all:
+Read the last line as a request from the termination checker.
+We know exactly what went wrong at `k = 0`. This time we can ask
+for evidence that rules out that input, the same way `third` asked
+for evidence about the length of its list.
 
 ```lean
 def div (n k : Nat) (ok : k ≠ 0) : Nat :=
   if n < k then 0 else 1 + div (n - k) k ok
+
+#eval div 5 2 (by decide)
 ```
+
+```text
+2
+```
+
+The same `ok` works on every recursive call because the divisor
+stays put. Lean has enough information to prove the decrease on
+its own. We've lost the fuel argument, and the caller gets a `Nat`
+back even if the division takes a very long time.
 
 ### Exercises
 
@@ -893,7 +1013,11 @@ flint
 …
 ```
 
-The second prints one trace line on standard error, which arrives first when standard output is piped and therefore buffered:
+The other version prints the original lines after the sorted ones.
+This input takes twenty swaps. Place your bet on the number of trace
+messages before running it. If you expect the array to be shared at
+the first swap, ask who will still be holding on to the *copy* at
+the second.
 
 ```sh
 $ .lake/build/bin/sort --shared < test-data 2>&1 | cat
@@ -911,7 +1035,7 @@ feldspar
 …
 ```
 
-In `mainShared` the variable `lines` is still needed after the sort, so the sort receives an array with two references. The first swap copies it. The copy belongs to the sort alone, and the remaining nineteen swaps happen in place: one message, one allocation. This is the behavior you would have coded by hand in an imperative language (clone if the caller still wants the original), except that nobody had to decide. Getting it wrong in the other direction, mutating an array the caller still holds, is not possible.
+One message. The trace arrives first here because standard output is piped and buffered. In `mainShared` the variable `lines` is still needed after the sort, so the sort receives an array with two references. The first swap copies it. The copy belongs to the sort alone, and the remaining nineteen swaps happen in place: one message, one allocation. This is the behavior you would have coded by hand in an imperative language (clone if the caller still wants the original), except that nobody had to decide. Getting it wrong in the other direction, mutating an array the caller still holds, is not possible.
 
 ### How to lose the optimization
 
@@ -1033,7 +1157,10 @@ The fields and constructors of the special structures are for proofs. `Array.mk`
 
 ## When to prove
 
-This chapter proved four kinds of statement: that a fast function equals a clear one, that an index is in bounds, that a loop terminates, and that a helper preserves a size. They have something in common. Each is cheap to *state*, usually one line that you already believed, and each is about the program's own structure, not about the outside world. Statements like these repay proving. The automation is strong exactly there (`omega` for the arithmetic, `simp` for the library facts, `fun_induction` to follow the recursion), the proof is checked on every build, it removes a run-time check or a class of tests, and it costs nothing in the executable.
+Consider the statements we proved about the sort and the two sums.
+A helper preserves a size. An index is in bounds. A loop terminates.
+A fast function agrees with its specification. These statements
+have something in common. Each is cheap to *state*, usually one line that you already believed, and each is about the program's own structure, not about the outside world. Statements like these repay proving. The automation is strong exactly there (`omega` for the arithmetic, `simp` for the library facts, `fun_induction` to follow the recursion), the proof is checked on every build, it removes a run-time check or a class of tests, and it costs nothing in the executable.
 
 Other things are better left to other tools, and Lean supplies them without disapproval:
 
@@ -1043,6 +1170,13 @@ Other things are better left to other tools, and Lean supplies them without disa
 - `sorry` as a placeholder while you find out which lemma you need. It makes the definition compile with a warning, so you can test before investing. It must not stay: a `sorry` in a bounds proof is an unchecked array access in the compiled program.
 
 A workable habit is to let Lean's complaints set the agenda. Write the function you want. If Lean accepts it, move on. If it asks for a bound or a measure, read the goal; most of the time it is a line of arithmetic. If it is a fact about your own code, as with `splitList` and `insertSorted`, you have found a lemma worth having, and it will probably be `@[simp]` and used again.
+
+If you're wondering where to stop, try explaining one of your
+theorems to a caller. "The sort preserves the length" might sound
+modest. It earns its place every time the next iteration needs an
+index to be valid. "The result is sorted" would be lovely too,
+though a program returning the empty array every time would pass
+that test. Can you make a counterfeit sort that also preserves length?
 
 ## What to keep
 
