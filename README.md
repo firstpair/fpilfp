@@ -1,5 +1,9 @@
 # Functional Programming in Lean for Functional Programmers
 
+**[Second Edition](https://firstpair.org/read/fpilfp/second-edition/)** ·
+[First Edition](https://firstpair.org/read/fpilfp/) ·
+[Original FPIL](https://firstpair.org/read/fpilfp/original/)
+
 **Alexy Khrabrov, Compiler**, based on [*Functional Programming in
 Lean*](https://lean-lang.org/functional_programming_in_lean/) by David Thrane
 Christiansen.
@@ -20,7 +24,7 @@ you can get away with.
 
 | | Chapter |
 |---|---|
-| | [Preface](book/00-preface.md) |
+| | [Preface to the Second Edition](book/00-preface.md) |
 | 1 | [Lean from Where You Stand](book/01-orientation.md) |
 | 2 | [The Core Language](book/02-core.md) |
 | 3 | [Programs, IO, and Lake](book/03-programs.md) |
@@ -79,11 +83,16 @@ restructured for readers who already know functional programming; the
 [preface](book/00-preface.md) lists the changes. The original author and
 copyright holders have not reviewed or endorsed this adaptation.
 
-## Editions
+## Editions and formats
 
-`scripts/build_all.sh` checks the listings and builds every edition:
+[First Pair](https://firstpair.org/books/fpilfp/) hosts both editions of
+the adaptation and Christiansen's original. This branch builds the second
+edition. The [first edition source](https://github.com/firstpair/fpilfp/tree/eebaeb904ad9ddb569ecda8d915e55c2584116c3)
+matches the first edition on First Pair.
 
-| Edition | Output | Built by |
+`scripts/build_all.sh` checks the listings and builds all formats.
+
+| Format | Output | Built by |
 |---|---|---|
 | PDF, EPUB, reader HTML | `book/dist/` | the First Pair builder, configured by `book.build.json` |
 | Obsidian vault | `book/dist-obsidian/`, `build/fpilfp-vault.zip` | `scripts/build_vault.py` |
@@ -93,6 +102,6 @@ The web edition has the layout of the original book's site and uses Verso's
 stylesheets; see `web/NOTICE.md`. The cover is `cover/fpilfp-cover.png`.
 `FIRSTPAIR.md` holds the publishing contract for firstpair.org.
 
-The web edition is served by GitHub Pages at
-<https://firstpair.github.io/fpilfp/>; `scripts/publish_pages.sh` pushes
+GitHub Pages serves the first edition at
+<https://firstpair.github.io/fpilfp/>. The separate `scripts/publish_pages.sh` pushes
 `build/site/` to the `gh-pages` branch.

@@ -32,16 +32,26 @@ That checks the listings, then runs the FirstPair builder
 (`"$HOME/src/firstpair/publishing/scripts/build-library-book.sh" --repo-root "$(git rev-parse --show-toplevel)"`),
 the vault builder and the site builder.
 
-## Publish
+## Publish the second edition
 
-Dry run first, then the same command without the last line of flags.
+The [book page](https://firstpair.org/books/fpilfp/) lists three texts.
+The [first edition](https://firstpair.org/read/fpilfp/) keeps the base
+routes and its published 1.0.0-eebaeb90 files. Christiansen's
+[original](https://firstpair.org/read/fpilfp/original/) has the version
+ID `original`. This checkout builds the
+[second edition](https://firstpair.org/read/fpilfp/second-edition/).
+Always include `--version second-edition` to preserve the first edition.
+Select the vault by name so that an older build cannot be picked up.
+
+Quit Obsidian before building or packaging the vault. Build from a clean,
+pushed commit. Dry run first, then repeat without the last line of flags.
 
 ```sh
+repo="$(git rev-parse --show-toplevel)"
+vault="book/dist-obsidian/$(python3 -c 'import json; print(json.load(open("book.build.json"))["title"])')"
 cd "$HOME/src/firstpair"
-npm run library:publish -- "$HOME/icloud/Lean/FPIL" \
-  --title "Functional Programming in Lean for Functional Programmers" \
-  --kicker "Finished book" --tags "finished,lean,functional-programming,dependent-types,proofs" \
-  --description "Lean 4 as a programming language, for readers who already program in Haskell, OCaml, Standard ML, Scala, Rust, Erlang, Elixir, Clojure or F#. An adaptation of Functional Programming in Lean by David Thrane Christiansen: totality, dependent types, propositions and proofs, tactics, and proofs about fast code." \
-  --vault \
+npm run library:publish -- "$repo" \
+  --version second-edition --version-label "Second Edition" \
+  --vault-dir "$vault" \
   --dry-run --no-build --no-smoke --no-deploy --no-icloud
 ```

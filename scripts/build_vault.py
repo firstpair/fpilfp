@@ -9,7 +9,7 @@ is the chapter ledger the First Pair publisher looks for.
 import json, pathlib, re, shutil, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TITLE = "Functional Programming in Lean for Functional Programmers"
+TITLE = json.loads((ROOT / "book.build.json").read_text())["title"]
 AUTHOR = "Alexy Khrabrov, Compiler"
 BOOK_DIR = "Book"
 OUT = ROOT / "book" / "dist-obsidian" / TITLE

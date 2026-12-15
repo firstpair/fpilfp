@@ -1,15 +1,14 @@
 ---
-title: "Functional Programming in Lean for Functional Programmers"
+title: "Functional Programming in Lean for Functional Programmers, Second Edition"
 title_stem: "fpilfp"
 subtitle: "Based on Functional Programming in Lean by David Thrane Christiansen"
 author: "Alexy Khrabrov, Compiler"
 description: >-
-  Lean 4 as a programming language, for readers who already program in
-  Haskell, OCaml, Standard ML, Scala, Rust, Erlang, Elixir, Clojure or F#. An
-  adaptation of Functional Programming in Lean by David Thrane Christiansen
-  that drops the first course in functional programming and spends its pages
-  on totality, dependent types, propositions and proofs, tactics, and proofs
-  about fast code.
+  Can you break a program and still get Lean to accept its proof? In this
+  second edition, a one-line change to a sum leads from a passing test to
+  a proof about every list. A hands-on introduction to Lean 4 for functional
+  programmers, adapted from Functional Programming in Lean by David Thrane
+  Christiansen.
 cover_image: "cover/fpilfp-cover.png"
 headboard_image: "cover/fpilfp-headboard.png"
 publisher: "First Pair Press"

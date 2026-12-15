@@ -10,7 +10,8 @@ builder="${FIRSTPAIR_HOME:-$HOME/src/firstpair}/publishing/scripts/build-library
 python3 scripts/check_lean.py
 "$builder" --repo-root "$root"
 python3 scripts/build_vault.py
-python3 scripts/check-obsidian-vault.py "book/dist-obsidian/Functional Programming in Lean for Functional Programmers"
+title="$(python3 -c 'import json; print(json.load(open("book.build.json"))["title"])')"
+python3 scripts/check-obsidian-vault.py "book/dist-obsidian/$title"
 python3 scripts/build_site.py --downloads
 mkdir -p build/site/downloads
 cp book/dist/fpilfp.pdf book/dist/fpilfp.epub build/fpilfp-vault.zip build/site/downloads/

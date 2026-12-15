@@ -1,4 +1,4 @@
-# Preface
+# Preface to the Second Edition
 
 Suppose you've sped up a function. The tests pass. The new version takes a
 quarter of the time, and you can still read the old one. Which do you keep?
@@ -19,6 +19,14 @@ You can start here without ever having written a proof. If your editor
 lights up halfway through one, leave it that way for a moment. Lean is
 often showing you exactly what remains to be done. Reading that message
 is a skill we'll practice together.
+
+If you read the first edition, try the new opening puzzle even if you
+can already write the proof from memory. Keep your best counterfeit
+in a file. In Chapter 10 we'll see whether it can survive one more
+question. Along the way we've slowed down at some of the places where
+it's easy to lose the thread. In Chapter 9, for instance, we'll spend
+some time with a proof while it still has a hole in it. That's when
+Lean has the most interesting things to tell us.
 
 ## Finding your way
 

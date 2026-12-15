@@ -15,7 +15,7 @@ for f in book/[0-9][0-9]-*.md; do
 done
 common="--from=markdown+smart --toc --toc-depth=2 --number-sections --syntax-highlighting=none
   --metadata=lang:en-US --metadata=rights:CC-BY-4.0"
-title="Functional Programming in Lean for Functional Programmers"
+title="$(python3 -c 'import json; print(json.load(open("book.build.json"))["title"])')"
 # shellcheck disable=SC2086
 pandoc $common --metadata title="$title" --metadata author="Alexy Khrabrov, Compiler" \
   --metadata subtitle="Based on Functional Programming in Lean by David Thrane Christiansen" \

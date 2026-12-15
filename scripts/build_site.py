@@ -14,12 +14,12 @@ Needs pandoc.  The cover is cover/fpilfp-cover.{png,jpg,jpeg,webp}.
 """
 from __future__ import annotations
 
-import argparse, filecmp, functools, html, pathlib, re, shutil, subprocess, sys, tempfile
+import argparse, filecmp, functools, html, json, pathlib, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOOK = ROOT / "book"
 VENDOR = ROOT / "web" / "vendor"
-TITLE = "Functional Programming in Lean for Functional Programmers"
+TITLE = json.loads((ROOT / "book.build.json").read_text())["title"]
 AUTHOR = "Alexy Khrabrov, Compiler"
 REPO = "https://github.com/firstpair/fpilfp"
 ORIGINAL = "https://lean-lang.org/functional_programming_in_lean/"
