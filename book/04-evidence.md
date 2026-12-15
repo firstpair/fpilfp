@@ -99,6 +99,23 @@ way. Adding a rabbit changed the answer to the first question. For the
 second, the caller might already know something useful. We'd like to
 ask for that information as an argument. What type would it have?
 
+> **Dudley checks the mail**
+>
+> “I see the same red underline twice. Am I wrong twice?”
+>
+> For the list on the desk, try to make position 3 valid without
+> changing a single animal or adding one. You can’t. There are only
+> three positions, beginning at zero.
+>
+> For `third`, fill in the unknown `xs` twice. Send an empty list on
+> Monday and four animals on Tuesday. The very same request for position
+> 2 fails on Monday and succeeds on Tuesday.
+>
+> “So on Tuesday I could send you something with the list.”
+>
+> Yes. Write down exactly what Tuesday’s list has going for it. How
+> little could you get away with promising?
+
 Copy the expression after the first turnstile and ask Lean.
 
 ```lean
@@ -290,6 +307,22 @@ but is expected to have type
 ```
 
 `0 + n = n` is true, and provable, but not by computation alone: the proof needs induction on `n`. An equality that holds because someone proved it, as opposed to one the elaborator sees for itself, is a *propositional equality*. The gap between the two is the main source of friction in dependently typed programming, and [*Programming with Dependent Types*](08-dependent.md) returns to it at length.
+
+> **Dudley tries a very large number**
+>
+> “I’ve checked `0 + 37`. How much larger should I go before I see the
+> problem?”
+>
+> Smaller. Try `0 + (k + 1)` with `k` still unknown. Addition can peel
+> off that last successor, so you get `(0 + k) + 1`. Now what? To take
+> another step, Lean would need to know whether `k` is zero or a
+> successor.
+>
+> “Thirty-seven kept volunteering that information.”
+>
+> Exactly. Every numeral you offer will. A proof for arbitrary `k` has
+> to cover both possibilities. Keep that stranded `0 + k` handy for
+> induction.
 
 `rfl` has one more limit. `5 < 18` is true and involves only literals, yet:
 
@@ -496,6 +529,20 @@ def getOr (xs : List α) (i : Nat) (fallback : α) : α :=
 
 Inside the `then` arm the hypothesis `h : i < xs.length` is in scope, and the indexing notation finds it. This is the standard way to turn a runtime check into compile-time evidence, and it is the Lean reading of the pattern that Rust programmers write as `if i < v.len() { v[i] }`, hoping the optimizer drops the second check. Here there is no second check to drop.
 
+> **Dudley asks for the stub**
+>
+> Dudley has written `if i < xs.length then xs[i] else fallback`. “What
+> do you imagine I went to the trouble of asking for?”
+>
+> Put `h :` after `if`. In the first arm, before you try to retrieve
+> anything, write `have ticket : i < xs.length := h`. You can give the
+> evidence a second name. Now try moving that line into the other arm.
+>
+> “The clerk hands me a ticket either way?”
+>
+> Read the type of `h` there. It says `¬ i < xs.length`. The clerk has
+> given you a written refusal.
+
 ## Connectives are data types
 
 Suppose the sender promises two things about a list. It has at
@@ -689,6 +736,23 @@ error: failed to prove index is valid, possible solutions:
   …
 ⊢ 3 < #[10, 20, 30].size
 ```
+
+> **Dudley suspects a standing order**
+>
+> “I thought a default was something you worked out once. Like my
+> breakfast.”
+>
+> Consider two calls to `getAt xs 0`. In one room you know
+> `xs.size = 3`. In the next room you know nothing about `xs`. Each call
+> asks for a proof of `0 < xs.size`. In the first room you can rewrite
+> that to `0 < 3`. In the second, the array might be empty.
+>
+> “So what travels with `getAt`?”
+>
+> The instructions for trying to build the proof. The facts they get to
+> use come from the room you’re in.
+>
+> He orders his usual. They’re out of eggs.
 
 ## Four ways to index
 

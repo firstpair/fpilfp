@@ -120,6 +120,23 @@ If you were writing a property test, `xs` is the argument your
 test generator would supply. Here it stays a variable. Whatever
 we do next has to work for any list the caller hands us.
 
+> **Dudley asks how much equality costs**
+>
+> “Suppose I prove the functions equal. Can I conclude the slow one
+> takes the same time as the fast one?”
+>
+> Point to the two sides after `funext xs`. What sort of thing is
+> `NonTail.sum xs`?
+>
+> “A natural number. That’s all I get back.”
+>
+> Imagine a more talkative pair of programs. Each returns a number and a
+> count of the most stack frames it had in use at once. Would you still
+> offer to prove the pairs equal?
+>
+> “Certainly not. I’d prove the first components equal. For the second
+> components I was rather hoping for an inequality.”
+
 ### The direct induction gets stuck
 
 Both functions recurse on the list, so induction on `xs` is the natural move. It fails the way the first proof about `lenAcc` failed in [*Tactics, Induction, and Proofs*](09-tactics.md).
@@ -282,6 +299,25 @@ There's no room left to cheat. Our two rules determine the answer
 on every list. And `sum_eq` tells us that the faster program gives
 that answer too. At the start of the book we left everything after
 `by` alone. You can now read right through the part that caught us.
+
+> **Dudley settles the check**
+>
+> He’s kept that receipt since the first chapter. The ink has faded
+> except where he circled the 7.
+>
+> “I see how you stopped me charging by the number of dishes. I’m less
+> clear about the cover charge.”
+>
+> Call it `c`. Hand the waiter an empty order. Now split that order
+> between two tables and use `cut`. On the left you owe `c`. On the
+> right you owe `c + c`.
+>
+> “Even if nobody orders a thing?”
+>
+> Especially then. That’s the `nil` case of `onlySum`.
+>
+> He turns the receipt over. “I had written ‘obvious’ here. I wonder how
+> often I’ve done that.”
 
 ### Functional induction
 
@@ -457,6 +493,21 @@ h : i < arr.size
 The hypothesis `h` from the dependent `if` is in the context here too, and the goal is false without it: `Nat` subtraction truncates at zero, so if `i` were already past the end both sides would be `0`. With `h`, it is a fact of linear arithmetic, and `omega` closes it.
 
 When you leave `decreasing_by` out, Lean runs a default tactic, `decreasing_tactic`, which simplifies the goal with the `simp` set and tries a few standard closers, `omega` among them. In Lean 4.36 that is enough for the common shapes: an index climbing toward a fixed bound, a number being halved, a list losing its head, two lists of which one shrinks. So the practical workflow is to write the loop, see whether Lean accepts it, and reach for `termination_by` only when it does not. The next section has a function where it does not.
+
+> **Dudley misses his stop**
+>
+> “Subtract a larger number and the result gets smaller. Why did `omega`
+> need `h`?”
+>
+> His train has five stops. Try the proposed measure at index 4, then at
+> 5. The distance drops from one to zero. Very good. Now go from 5 to 6.
+>
+> “Zero to zero. Oh, it’s that business with the money in my pocket.”
+>
+> Exactly. Subtraction on `Nat` stops at zero. A strict decrease only
+> has to hold when we make a recursive call. The very test that lets you
+> read `arr[i]` keeps you from having to prove a decrease after the last
+> stop.
 
 A search loop has the same shape and is accepted the same way:
 
@@ -663,6 +714,23 @@ theorem splitList_le (lst : List α) :
     omega
 ```
 
+> **Dudley deals from the bottom**
+>
+> “I wanted to prove something about the first pile. Why have you made
+> me responsible for the second?”
+>
+> Try building the split of `[4, 7, 9]` from the split of `[7, 9]`. The
+> latter gives `([7], [9])`. Put your finger on the 9. Where does it go
+> when you put back the 4?
+>
+> “Into the first pile, after the four.”
+>
+> So an upper bound for the new first pile needs an upper bound for the
+> *old second* pile. To keep that fact available on the next round,
+> prove both bounds together.
+>
+> He deals again, watching the nine.
+
 Proving both halves in one conjunction matters, because `splitList` swaps the piles at each step: the bound on the new first pile comes from the hypothesis about the old second one. After `simp [splitList]` in the `cons` case, that swap is visible in the goal:
 
 ```text
@@ -841,6 +909,22 @@ Where other languages stand, for calibration:
 - Clean tracks uniqueness in types, so the guarantee is static, like Rust's, in a pure lazy language.
 - Haskell confines mutation to `ST` or `IO` and to separate mutable array types, so an in-place algorithm is a different program from its pure specification. OCaml arrays are mutable outright.
 - Clojure's transients are an explicit, programmer-managed window of mutability on a persistent structure. Erlang's `array` module is a persistent tree.
+
+> **Dudley requests a carbon copy**
+>
+> “If the sort changes the array under my nose, what becomes of the copy
+> I promised my accountant?”
+>
+> Put the promise into the program. Return a pair containing the
+> original array and the sorted one. Try it on `#[7, 4]`. The accountant
+> expects to see the seven first. You expect to see the four first.
+> Could the two answers occupy the same two slots?
+>
+> “Then I’ve made the sort more expensive by promising to show somebody
+> the original.”
+>
+> Possibly. Try leaving the original out of the result. We’ll shortly
+> have a way to ask the running program whether it had to share.
 
 The Lean bargain is that an in-place algorithm and a pure function are the same text. You write the functional specification, you prove things about it as a functional program, and it runs as the imperative algorithm, as long as you keep the array unique. The compiler will not tell you when you fail to.
 
@@ -1037,6 +1121,24 @@ feldspar
 
 One message. The trace arrives first here because standard output is piped and buffered. In `mainShared` the variable `lines` is still needed after the sort, so the sort receives an array with two references. The first swap copies it. The copy belongs to the sort alone, and the remaining nineteen swaps happen in place: one message, one allocation. This is the behavior you would have coded by hand in an imperative language (clone if the caller still wants the original), except that nobody had to decide. Getting it wrong in the other direction, mutating an array the caller still holds, is not possible.
 
+> **Dudley nearly saves a fortune**
+>
+> “One copy. I’ve been worried about a single copy?”
+>
+> He draws nine little boxes, copies them once and looks pointedly at
+> his watch.
+>
+> Here’s an offer. Give me an array in descending order. Every time the
+> sort swaps two neighbors, I’ll keep a copy of the entire array as it
+> stood immediately before the swap.
+>
+> “For three entries, that’s three swaps. I’ll pay for nine entries
+> copied. For four it’s six swaps, so twenty-four entries. May I see the
+> fine print?”
+>
+> It’s one mention of the old array in the next listing. See if you can
+> find it.
+
 ### How to lose the optimization
 
 One copy per sort is harmless. One copy per *swap* turns a quadratic algorithm into a cubic one, and it takes very little to cause it. Suppose that, to avoid proving anything about sizes, you had let the program check at run time what `Array.size_swap` states:
@@ -1177,6 +1279,25 @@ modest. It earns its place every time the next iteration needs an
 index to be valid. "The result is sorted" would be lovely too,
 though a program returning the empty array every time would pass
 that test. Can you make a counterfeit sort that also preserves length?
+
+> **Dudley sorts the laundry**
+>
+> He hands back two immaculate white shirts. Both are his.
+>
+> “Sorted by collar size,” he says. “Two in, two out.”
+>
+> My blue shirt is missing. Suppose we add a test that every shirt in
+> the output came from the input.
+>
+> “Mine did. Twice.”
+>
+> We could count. Pick *any* shirt description and ask that it occur
+> exactly as often after sorting as before. Try counting blue shirts.
+> Then try counting shirts in Dudley’s size. Which count catches him if
+> we happen to wear the same size?
+>
+> He takes back one shirt. “I think you’re ready to write the
+> specification.”
 
 ## What to keep
 

@@ -166,6 +166,21 @@ If you got the same answer twice on paper, try putting `#check` in front
 of each subtraction on its own. It's often the smallest expression in a
 line that gives the game away.
 
+> **Dudley requests an adjustment**
+>
+> “The answer is an integer either way. Where did my two dollars go?”
+>
+> Try the two accounts side by side. Dudley starts with three dollars
+> and spends five. An account that allows debt shows −2. Deposit four
+> and it shows 2. A counter of dollars left in his pocket stops at zero.
+> Give him four and it reads 4.
+>
+> “If I convert the pocket count to an integer, can’t I recover the
+> debt?”
+>
+> What would you recover if he’d spent six? Both histories left the same
+> zero. The time to choose `Int` was before the subtraction.
+
 `Float` is an IEEE 754 double. A literal with a decimal point is a `Float`, and the same overloading explains the next two lines:
 
 ```lean
@@ -426,6 +441,22 @@ def Point.modifyBoth (f : Float → Float) (p : Point) : Point :=
 
 Here `origin` became `p`, the second parameter, and `Float.exp` became `f`. One caution on syntax: `3.succ` does not parse, since the lexer sees the start of a decimal. Parenthesize numeric receivers.
 
+> **Dudley orders à la carte**
+>
+> Dudley has copied `origin.modifyBoth Float.exp` as
+> `Point.modifyBoth origin Float.exp`. He checks the spelling twice.
+>
+> Write the two slots of `Point.modifyBoth` on a napkin. The first wants
+> a function on floats. The second wants a point. Which slot could
+> possibly take `origin`?
+>
+> “The second. So the longhand is `Point.modifyBoth Float.exp origin`.
+> Could I order the first half now and decide on a point after lunch?”
+>
+> Ask `#check Point.modifyBoth Float.exp`. The remaining job takes a
+> point and returns a point. That’s a function you could hand straight
+> to `map`.
+
 ### Exercises
 
 1. Predict the output of `#eval 3 - 5 + (4 : Int)` and of `#eval (3 - 5 : Nat) + (4 : Int)`, then check. Explain the difference in terms of where each literal's type is decided.
@@ -625,6 +656,23 @@ The last call needed one more look, at `1 < 2`. No budget would have
 saved the middle call. Running out of patience tells us surprisingly
 little about a loop.
 
+> **Dudley counts the visits**
+>
+> “I divided five by two. Two subtractions. You’ve charged me for
+> three.”
+>
+> Keep a finger on the fuel argument. With two units left, we see 5 and
+> call again on 3. With one left, we see 3 and call again on 1. With
+> none left, the first arm returns `none`. We never even ask whether 1
+> is smaller than 2.
+>
+> “Give me one more.”
+>
+> Now that last visit returns `some 0`. Each waiting `map` adds one on
+> the way home. First `some 1`, then `some 2`.
+>
+> He amends the heading in his ledger from *Subtractions* to *Visits*.
+
 Lean insists on termination because of what types are allowed to contain. `SignedThree s` showed a type with a function call in it, and the type checker ran that function. If definitions could loop, type checking could loop. Worse, Lean's types double as logical statements, and a non-terminating definition is an inconsistent axiom. Were `def bad (n : Nat) : Nat := bad n + 1` accepted, the equation `bad 0 = bad 0 + 1` would hold by definition, `0 = 1` would follow by arithmetic, and from there every statement has a proof. So every `def` denotes a total mathematical function, and the equations you write for it are true.
 
 For the original function we still want an answer without a budget. Often you can rearrange a definition so that the recursive call works on part of the input. You can also mark a function `partial`. Lean then compiles it as written and hides its body from the logic so that it can do no harm there. [*Programs, IO, and Lake*](03-programs.md) uses this for loops that read input. Or supply the measure and the proof with `termination_by` and `decreasing_by`, covered in [*Programs, Proofs, and Performance*](10-performance.md), where `div` takes evidence that `k ≠ 0` and is accepted.
@@ -804,6 +852,22 @@ context:
 Read each one from the middle. `@List.nil ?m.3` is the term Lean built, with the implicit argument made explicit and a metavariable where the element type should be; the same unknown is reported once for the list and once for the call. "Don't know how to synthesize" means that unification finished and the hole was still open. A Hindley-Milner language would generalize here and print a polymorphic `none`; Lean has to run compiled code at one concrete type and print it with that type's `Repr` instance, and it has no type to use. `#eval none` fails the same way. Either the ascription above or `[].head? (α := Int)` settles it.
 
 `Option (Option α)` distinguishes `none` from `some none`. Nullable types in other languages cannot.
+
+> **Dudley has no forwarding address**
+>
+> “Surely `some none` is a rather elaborate way to say `none`.”
+>
+> The desk clerk keeps a file of tenants. Each card has a space for a
+> forwarding address. Ask for Dudley’s card. The clerk finds it and the
+> space is blank. Now ask for the card of his imaginary cousin.
+>
+> “Ah. You can still leave a note for me.”
+>
+> Give the address space type `Option String`. Looking up a card adds
+> the outer `Option`. Write down the result if Dudley moves to Queens
+> and remembers to fill in the card.
+>
+> He writes `some (some "Queens")`. The clerk would like a street.
 
 ### `Prod`, `Sum`, `Unit`, `Empty`
 
@@ -986,6 +1050,21 @@ def zip : List α → List β → List (α × β)
 ```text
 [(1, "a"), (2, "b")]
 ```
+
+> **Dudley is short a saucer**
+>
+> “Three cups. Two saucers. Where did the third cup go?”
+>
+> Run the last call of `zip` by itself. After two pairs, the arguments
+> are `[3]` and `[]`. The first arm needs a head on *both* lists. The
+> second returns `[]`. The two calls waiting for it each put a pair in
+> front.
+>
+> “Could I get back the two lists with a function that pulls the pairs
+> apart?”
+>
+> Change `[1, 2, 3]` to `[1, 2, 99]` and try again. What clue would the
+> function have about which cup to return?
 
 Do not substitute a match on a tuple, as you might in ML. It type checks, and for a non-recursive function it is fine, but the termination checker loses the thread:
 
@@ -1253,6 +1332,20 @@ error: Invalid `⟨...⟩` notation: The expected type of this term could not be
 ```
 
 Use field names when a structure has enough fields of the same type to mix up. The brackets earn their keep on small structures, and later on proofs, where the "structure" is a conjunction or an existential and the fields have no names worth writing.
+
+> **Dudley insists on an introduction**
+>
+> “Two numbers in angle brackets. I’d have sworn that was a point.”
+>
+> Give `⟨1, 2⟩` the type `Point`. The constructor is `Point.mk` and the
+> first number goes in `x`. Give it the type `Nat × Nat` instead. The
+> constructor is `Prod.mk` and the first number goes in `fst`. Try
+> projecting `.x` from each.
+>
+> Dudley looks at his failed `#eval`. “I asked Lean to tell me what I
+> made, and it needs me to tell it which constructor to use.”
+>
+> He adds the type. “There. Now we can disagree about the coordinates.”
 
 ### String Interpolation
 

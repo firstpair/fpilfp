@@ -114,5 +114,27 @@ Sometimes getting a program down to that size is enough to see the
 answer. If it isn't, you've given the next person a place to put
 their cursor.
 
+> **Dudley leaves a forwarding address**
+>
+> A note arrives at the café. Someone has tried the reversal puzzle with
+> two sevens. “Does my function work?” she asks. “I reversed the list
+> twice and got back exactly what I started with.”
+>
+> Dudley reaches behind his ear and takes out my pencil.
+>
+> “You chose a particularly interesting list,” he writes. “I’d like to
+> see what happens halfway through. Would you mind trying a four and a
+> seven, and writing down the list after *one* reversal?”
+>
+> He puts his address at the bottom in case she’d like to write again.
+>
+> “Did you ever come round to monads?” I ask.
+>
+> “I still object to the way people explain them.”
+>
+> He reads his note again. Then he slides it across the table to me.
+>
+> “Have I left out a step?”
+
 Keep that first scratch file. It's fun to go back a little later
 and see how far past `by` you can read.

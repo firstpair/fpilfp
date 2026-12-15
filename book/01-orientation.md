@@ -133,6 +133,23 @@ computes to `1`, and `n` could be anything. Put back the original line
 `| x :: xs => x + sum xs`. The left side now computes to `n + 0`, which
 Lean reduces to `n`. The error disappears.
 
+> **Dudley disputes the bill**
+>
+> “Length is a perfectly good sum,” says Dudley. “You’ve added up the
+> wrong column.”
+>
+> He writes two prices, 4 and 7. Beside each he puts a 1. Reduce the
+> prices by addition and the bill is 11. Reduce the ones and we’ve
+> ordered two things. Split the check between us and either column still
+> adds up.
+>
+> “Then what did the proof buy me?”
+>
+> You can total the two halves separately. To find out *which* column
+> the program uses, order one thing that costs more than a dollar.
+>
+> He circles the 7. “I’d like to keep this receipt.”
+
 Here's a puzzle to take along. With both demands in force, is there
 still a way to cheat? Try cutting off the first element. And spare a
 thought for the empty list. We'll come back to this in
@@ -399,6 +416,22 @@ monomorphic.
 [*The Core Language*](02-core.md) covers implicit arguments and
 [*Type Classes*](05-classes.md) covers instance search.
 
+> **Dudley crosses something out**
+>
+> He draws a neat line through `(α := String)`. “There. I’ve given you
+> an empty list. How could you possibly know what I usually keep in it?”
+>
+> Try `#check firstOr [] "none"`. Draw a little square everywhere `α`
+> occurs in `List α → α → α`. The list leaves the square blank. The
+> second argument is a string, so write `String` in *all three* squares.
+> Even the empty list now has a type.
+>
+> “Does it matter that I never get as far as the fallback on a full
+> list?”
+>
+> Try `firstOr [true] "none"`. Both arguments have to fit before we run
+> a single line.
+
 ### Strict evaluation
 
 Arguments are evaluated before a function is called, and `let` bindings are
@@ -643,6 +676,21 @@ lets the expected type supply that namespace. Defining `Shape.area` in the same
 namespace makes `s.area` work on any `s : Shape`, which is how Lean gets
 method-call syntax without methods. And `match` arms have no guards, unlike
 all four languages above: a condition goes in the arm's body.
+
+> **Dudley sees spots**
+>
+> “Excuse me. You’ve moved the dot.”
+>
+> He means `.circle` in `describe (.circle 1)` and `.area` in
+> `(Shape.rect 2 3).area`.
+>
+> Cover up `.circle 1`. What has to fit in the gap? A `Shape`, because
+> that’s what `describe` takes. That gives Lean a place to look for
+> `circle`. Now cover up `.area`. The expression to its left already has
+> type `Shape`. That gives Lean a place to look for `area`.
+>
+> “One takes its hint from the empty chair,” he says. “The other from
+> the gentleman sitting in it.”
 
 Structures, an error monad, and a class with a conditional instance:
 
@@ -938,6 +986,20 @@ shared. The disagreements are about when things are known.
   lives in `IO.Ref` or in a state monad.
 
 ## A few experiments
+
+> **Dudley asks for a smaller table**
+>
+> “I’ve forgotten which language I’m coming from.”
+>
+> There’s a Haskell type signature in his notebook and an ML list on the
+> facing page. He’s written `7 : []` and `7 :: Nat` in his Lean file.
+>
+> Keep the sevens. In Lean, `7 :: []` builds a list and `(7 : Nat)`
+> tells Lean how to read the seven. Combine them in
+> `#check ((7 : Nat) :: [])`. Now erase `:: []` and ask again. Which
+> part of the answer went away?
+>
+> He folds the big table shut. On the back he writes `List`.
 
 Try one in your scratch file. Pick whichever result you feel least sure of.
 

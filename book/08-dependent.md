@@ -222,6 +222,25 @@ but is expected to have type
   Vect β 0
 ```
 
+> **Dudley locates the missing saucer**
+>
+> “I knew you’d eventually have to account for that cup.”
+>
+> Dudley draws our three cups and two saucers again. With lists, `zip`
+> accepted the order and sent back two pairs. With vectors, what number
+> can he write for `n` in `Vect.zip`?
+>
+> “Three, if you ask the cups. Two, if you ask the saucers.”
+>
+> He tries to write both in the one space provided. That’s where the
+> missing case went. The order can’t be placed.
+>
+> “If I count a shipment when it arrives, I still have to compare the
+> two counts.”
+>
+> Yes. Once you’ve established that they agree, everyone using
+> `Vect.zip` gets the benefit.
+
 Calling `zip` on vectors whose lengths are not known to agree fails at the call:
 
 ```lean,nocheck
@@ -391,6 +410,24 @@ AnyVal : Type 1
 AnyValU.{u} : Type (u + 1)
 [{ type := Nat, val := 3 }, { type := String, val := "three" }] : List AnyVal
 ```
+
+> **Dudley unpacks a parcel**
+>
+> “Both parcels have type `AnyVal`. May I add their contents?”
+>
+> Cover up the examples. Open one parcel, call it `a`, and write down
+> what you know about `a.val`. Its type is `a.type`. With the other you
+> get `b.val` of type `b.type`. Nothing on the outside promised the two
+> types would agree.
+>
+> He uncovers the example. There’s a 3 in one and the word “three” in
+> the other.
+>
+> “I see why I can put them on the same shelf. Now I want labels I can
+> actually read. Something with a short list of possibilities.”
+>
+> Keep that request. It’s an excellent reason to invent a little
+> universe.
 
 Living in `Type 1` has practical consequences, because much of the library is written for `Type` alone. `IO : Type → Type`, so `IO AnyVal` is rejected for the reason `IO Type` was: `AnyVal` has type `Type 1` where `Type` is expected. Code that stores types in data tends to stay pure, or to store codes for types instead, which is the subject of the next section.
 
@@ -614,6 +651,22 @@ def waterfallDiary : Table waterfall := [
 ]
 ```
 
+> **Dudley unrolls a row**
+>
+> “Four columns. I’ve counted the commas. Where do you hide the `Unit`?”
+>
+> Take the last column alone. The schema `[⟨"lastVisited", .int⟩]`
+> matches the *second* arm of `Row`. Its row is an `Int`. Put elevation
+> back and you get `Int × Int`. Put location back and you have
+> `String × (Int × Int)`. One more string and you have the row for
+> `peak`.
+>
+> “So I never get down to the empty schema?”
+>
+> Start with a single column and there’s no recursive call left. You
+> reach the `Unit` arm by asking for a row with no columns in the first
+> place.
+
 `Row peak` reduces to `String × String × Int × Int`, so rows are written as ordinary tuples, and a tuple of the wrong shape is a type error. We gave a one-column row a special case so that a query for names
 alone will give us strings without a trailing `Unit`.
 
@@ -809,6 +862,25 @@ false
 Valby Bakke is a little short of the qualifying height. Try 1000 in place of 31, then 1001. The strict comparison earns its keep at the boundary.
 
 The tactic runs at each use site against whatever schema is expected there. The constants needed no annotation: an expected `DBExpr peak .int` makes the argument type `DBType.int.asType`, which reduces to `Int`.
+
+> **Dudley climbs to an altitude of 2023**
+>
+> Dudley changes `"elevation"` to `"lastVisited"` in the height test.
+> “Why am I still allowed to climb this mountain?”
+>
+> Try the Danish row again. The year is 2023. Is it greater than 1000?
+>
+> “Distressingly so.”
+>
+> Follow the evidence. The path has changed, but each path ends at a
+> column marked `.int`. The comparison is entitled to two integers and
+> it gets them.
+>
+> “Then I’d like one code for years and another for meters.”
+>
+> Where would you change `DBType`? And what argument types would you
+> give a comparison that’s meant to work only on heights? He leaves
+> himself room for those two answers.
 
 Queries are indexed by the schema of their result:
 
@@ -1069,6 +1141,24 @@ def Vect.appendFlip : Vect α n → Vect α k → Vect α (k + n)
 ```
 
 In `appendFlip` the `nil` arm needs `Vect α (k + 0)`, which is `Vect α k`, and the `cons` arm needs `Vect α (k + (n' + 1))`, which is `Vect α ((k + n') + 1)`. This is the reason `Vect.drop` in the earlier exercise was given the type `Vect α (k + n) → Vect α k`.
+
+> **Dudley reverses a sum**
+>
+> “You switched the lengths to `k + n`. I’m anxious about the order of
+> the passengers.”
+>
+> Give `appendFlip` a vector containing A and a second containing B and
+> C. Trace the *values*. The first arm you visit keeps A at the front.
+> The recursive call has an empty first vector, so it returns B and C
+> undisturbed.
+>
+> “Now the lengths?”
+>
+> The result index started at `2 + 1`. It reduces to `(2 + 0) + 1`. The
+> last one accounts for the A we put at the front.
+>
+> He checks the passenger list. “The arithmetic went backward.
+> Everybody’s in the right seat.”
 
 In ordinary programming, `plusL`, `plusR` and `+` are interchangeable: same inputs, same outputs. Used in a type, they are three different interfaces, and a client's code compiles or fails according to which argument the implementation inspects first. Refactoring a function that appears in types can break every caller without changing a single result. `Row` showed the same effect: its special case for one-column schemas forced a three-way split on every function over rows. And `Vect.ofList` compiled only because `List.length` is defined by the obvious recursion.
 

@@ -20,6 +20,29 @@ lights up halfway through one, leave it that way for a moment. Lean is
 often showing you exactly what remains to be done. Reading that message
 is a skill we'll practice together.
 
+> **Dudley takes the table by the window**
+>
+> ![Dudley has come prepared.](art/dudley.png){width=58% alt="Dudley searches his suit pockets for the pencil behind his ear."}
+>
+> At a café on West Seventy-Second Street a gentleman in pinstripes is
+> going through his pockets. He’s twenty minutes early, as usual, and
+> terribly afraid he’s kept us waiting. His pencil has disappeared.
+>
+> “I know `map`,” he says. “I know `reduce`. How the rest of it hangs
+> together I couldn’t tell you. I knew what a monad was for almost the
+> whole of a train ride. I thought very little of it.”
+>
+> This is Dudley. He can spot a mistake in a column of figures from the
+> next table. What worries him is the distance between two consecutive
+> lines of a proof.
+>
+> “Would you mind putting in the line you left out? I’ve read those two
+> six times. I can recite them.”
+>
+> I point to the pencil behind his ear.
+>
+> “Exactly,” he says. “That sort of thing.”
+
 If you read the first edition, try the new opening puzzle even if you
 can already write the proof from memory. Keep your best counterfeit
 in a file. In Chapter 10 we'll see whether it can survive one more

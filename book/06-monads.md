@@ -154,6 +154,27 @@ special case of the transformer `StateT` from
 the pair the other way round, `σ → α × σ`. The hand-made one here keeps the
 machinery visible.
 
+> **Dudley registers an objection**
+>
+> “I knew it. Four perfectly good functions, and now they’ll want to
+> call the lot a monad. May I go on using `map`?”
+>
+> Very well. Suppose `tenant` is an `Option Tenant` and `address` has
+> type `Tenant → Option String`. What do you get from
+> `tenant.map address`?
+>
+> He remembers the blank card. “An `Option (Option String)`. I went to
+> considerable trouble to explain why I wanted both layers.”
+>
+> Today the messenger wants one answer. Can he deliver a letter? Try
+> `andThenO tenant address`. No tenant gives `none`. A tenant with a
+> blank card also gives `none`. Otherwise he gets `some` with the
+> address inside.
+>
+> “I see. I get a say in whether the distinction survives.”
+>
+> He writes `bind` under `andThenO`, in very small letters.
+
 The four `andThen` functions have one shape, `t α → (α → t β) → t β`, where
 `t` is `Option`, `Except ε`, `WithLog w` or `State σ`. Each type also has a
 way to wrap a plain value that does nothing else: `some`, `.ok`, an empty log,
@@ -397,6 +418,21 @@ some [2, 4, 6]
 none
 (13, [(10, "a"), (11, "b"), (12, "c")])
 ```
+
+> **Dudley files a minority report**
+>
+> “Look at that zero in the second list. What happened to the perfectly
+> respectable three after it?”
+>
+> Give the little doubling function the name `f`. Ordinary `map f` on
+> `[1, 0, 3]` gives `[some 2, none, some 6]`. You can still find out how
+> the third applicant did.
+>
+> Now read the result type of `mapM' f` from the outside in. It owes us
+> an `Option`. Inside a success there must be a whole list of numbers.
+> When the zero fails, the `Option` bind never asks for the tail.
+>
+> “Good for a party reservation,” he says. “Appalling for exam results.”
 
 The library versions are namespaced by collection rather than global:
 `List.mapM`, `Array.mapM`, `List.filterM`, `List.foldlM`, `Option.mapM`, used
@@ -649,6 +685,22 @@ In the first run both zeros disappeared in the division. They'd
 been hiding an extra trip through the left side of the outer
 `choose`. If you want to see that trip without any repeated numbers
 in the input, try `divide90 3`. Look for the two thirties.
+
+> **Dudley counts the thirties**
+>
+> “I thought a choice between three numbers would give me three chances.
+> You’ve sold me four tickets.”
+>
+> For `divisors 3`, write the inner answers on separate slips, 2 and 5.
+> On the first slip the outer choice offers 3 or 2. On the second it
+> offers 3 or 5. Now divide 90 by each entry, keeping the slips apart.
+>
+> “Thirty and forty-five. Thirty and eighteen. If I throw out one thirty
+> I get the right set of answers.”
+>
+> You do. Could you then tell me how many ways there were to get thirty?
+>
+> He puts the slip back.
 
 **Tracing.** A special operator can wrap an ordinary one and record its
 operands on the way through:
@@ -939,6 +991,23 @@ In `checkName` the `else` arm has `h : ¬name = ""`, which is what `n ≠ ""`
 unfolds to, so `⟨name, h⟩` type checks as written. In `checkBirthYear` the
 conjunction is proved by `simp [*]`, which uses every hypothesis in scope.
 
+> **Dudley returns to the complaints desk**
+>
+> “Didn’t we agree that two failures could mean the same thing?”
+>
+> We did, for the messenger. Sit down on this side of the counter. Your
+> name is missing and your birth year reads `"syzygy"`. If I send the
+> form back for the name alone, how many trips will you make?
+>
+> “Two. Possibly three. I forget things.”
+>
+> Draw an arrow from parsing the year to checking whether it’s in the
+> future. The second job needs the number from the first. Now try to
+> draw an arrow from checking the name to parsing the year. What would
+> you write on it?
+>
+> He takes his pencil off the paper.
+
 ### Press Submit
 
 The year checks have to run in sequence. There is no number to
@@ -1210,6 +1279,25 @@ some 3
 (3, 1)
 ```
 
+> **Dudley takes a number**
+>
+> He’s already asked twice whether they called his number. Now he’d like
+> to know which number is his.
+>
+> The machine starts at zero. Each `increment` hands you the number
+> showing and advances the dial. Lay the tickets on the counter in
+> order, 0, 1, 2. What does the dial say now?
+>
+> “Three. I’ve got the first half of `(3, 1)`.”
+>
+> For `*>`, keep the ticket on the right. For `<*`, keep the one on the
+> left. Cross out the two you surrender.
+>
+> “One. And even the fellow who throws his ticket away has moved the
+> dial.”
+>
+> He numbers the three tickets again, to be on the safe side.
+
 An `Applicative` instance needs `pure` and `seq`, and gets `map` as `pure f
 <*> x`. In Haskell the superclass instances must be written out separately
 (`instance Functor`, `instance Applicative`, then `instance Monad`). In Lean
@@ -1454,6 +1542,25 @@ instance : Alternative Many where
 some 2
 ```
 
+> **Dudley tries to legislate**
+>
+> “That second chance with `<|>` has given me an idea. Suppose I write a
+> special `bind` that asks for the other errors anyway.”
+>
+> I give him a failed name check and a function that expects a *valid*
+> name. This particular function checks whether the name is already
+> taken.
+>
+> “Whose name shall I look up?”
+>
+> That’s the difficulty. The second check lives inside a function. You
+> need an argument to reach it. On the form, the year check is sitting
+> out in the open. You can run it whenever you please.
+>
+> “I withdraw my amendment. I’d still like both errors.”
+>
+> Then keep the accumulating applicative. He underlines *keep* twice.
+
 The library function to know is `guard`, which fails unless a condition
 holds. Its argument is a decidable proposition such as `k % 2 = 0`; a `Bool` test
 with `==` is also accepted, by coercion:
@@ -1633,6 +1740,22 @@ in place of `Type → Type`.
 5. Without running it, give the universe level of each of `Nat → Nat`,
    `List Type`, `Type → Type`, `(α : Type) → α → α`, and `∀ n : Nat, n = n`.
    Check with `#check`.
+
+> **Dudley forgets which floor**
+>
+> “`IO Nat` is all right. `IO Type` is an outrage. Yet you told me a
+> type was a value.”
+>
+> Write `#check Nat` and `#check Type` on successive lines. Under the
+> first write `Type`. Under the second write `Type 1`. The slot in `IO`
+> asks for something of type `Type`. Which of your two candidates fits?
+>
+> “`Nat`. Suppose I want the customer to choose between natural numbers
+> and strings at the keyboard?”
+>
+> Have the action return a tag with two possible values. A separate
+> function can turn the tag into a type. Put a bookmark here. We’ll do
+> exactly that sort of conversion for database columns.
 
 ## What to keep
 

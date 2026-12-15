@@ -50,6 +50,21 @@ give you a similar way to name a set of operations. In Lean the compiler
 chooses an instance using types. Sometimes it even uses a value, such as
 the very number you wrote in your program.
 
+> **Dudley asks to see the function**
+>
+> “You’ve printed 42. I asked to see the function.”
+>
+> Quite right. Try the same repair on `fun (_ : Nat) => 42`. Apply it to
+> 41 and you’ll get the very same string. Apply both functions to 0 and
+> the resemblance ends.
+>
+> “I’d settle for a little table.”
+>
+> Then choose your inputs. Map each `n` in `[0, 41]` to `(n, f n)` and
+> print the resulting list. You’ve made a choice about how to display a
+> function. Lean can take it from there with the instances for pairs and
+> lists.
+
 ## Classes Are Structures, Instances Are Values
 
 A class declaration looks like a structure declaration with a different keyword:
@@ -275,6 +290,23 @@ error(lean.synthInstanceFailed): failed to synthesize instance of type class
 ```
 
 A list of positive numbers has no sum when empty, and the type of `sumOfContents` says as much.
+
+> **Dudley takes attendance**
+>
+> “I can add two positive numbers. Why should an empty list of them
+> prevent me from adding a full one?”
+>
+> Cover the first arm of `List.sumOfContents` and trace the call on a
+> list containing only the positive number 7. Even that call wants to
+> add 7 to the sum of the empty tail. What value of `Pos` could play the
+> part of zero?
+>
+> “Start with my seven. Give me the rest of the list and I’ll reduce it
+> from there.”
+>
+> Good. Now you have to guarantee a first element. He’s traded a
+> requirement on the element type for a requirement on the shape of the
+> input.
 
 Instances can have instance-implicit arguments of their own. A polymorphic point adds componentwise whenever its coordinates add:
 
@@ -510,6 +542,24 @@ instAddPPoint
 
 Both commands answer `instAddPPoint`, and the trace of the second follows. Each `instances` line lists the candidates for a goal, to be tried from the right. The two `Lean.Grind` entries are library instances that derive `Add` from richer algebraic classes; they come last here and are never reached. `apply @instAddPPoint` succeeds and leaves the subgoal `Add Pos`, which `instAddPos` closes.
 
+> **Dudley opens a smaller envelope**
+>
+> He reads `Add (PPoint (PPoint Pos))` from the outside in, then from
+> the inside out. “We never taught it to add those.”
+>
+> Start with the outer coordinates. To add the two `x` fields, we need
+> addition on `PPoint Pos`. To add *their* `x` fields, we need addition
+> on `Pos`. There’s an instance for that.
+>
+> “Do we start all over for `y`?”
+>
+> Both coordinates have the same type. The point instance takes one set
+> of instructions for adding coordinates and uses it twice. Work back
+> out through the envelopes. How many additions of positive numbers will
+> one addition of these big points perform?
+>
+> “Four. I’d been counting envelopes.”
+
 In a term, `inferInstance` is the function that asks for an instance of whatever type is expected. Its definition is the identity on an instance-implicit argument:
 
 ```lean
@@ -647,6 +697,21 @@ def NonEmptyList.get (xs : NonEmptyList α) (i : Nat)
 ```
 
 The inner `xs.tail[n]` is itself a bounds-checked access, into a `List`. Its obligation is `n < xs.tail.length`, and the tactic discharges it from `ok`, which in the second arm reads `n + 1 ≤ xs.tail.length`. `inBounds` is an `abbrev` and not a `def` so that the tactic sees through the name to the inequality it knows how to solve.
+
+> **Dudley objects to the last spider**
+>
+> “You’ve allowed an index equal to the length. I believe we’ve lost an
+> animal this way before.”
+>
+> Draw a head and a tail of length two. Label the whole row 0, 1, 2.
+> Under the tail alone write 0, 1. Now put your finger on the last
+> spider. Its top label is 2, which equals the length of the *tail*. Its
+> bottom label is 1, which is strictly smaller.
+>
+> “And if the tail is empty?”
+>
+> The top row still has position 0. The first arm returns the head. You
+> never need a bottom label.
 
 The instance hands the pieces to the class:
 
@@ -854,6 +919,22 @@ instance : Functor NonEmptyList where
 
 Two details differ from Haskell, and [*Functors, Applicatives, and Monads*](06-monads.md) treats both, along with the two universe levels in the type above. The class has a second method, `mapConst` (Haskell's `<$`), with a default definition in terms of `map`; class fields may have defaults, written `field : T := value`. And the functor laws are a second class, `LawfulFunctor f`, whose fields are proofs. `Functor` itself demands none, so an unlawful instance compiles.
 
+> **Dudley recognizes an old friend**
+>
+> “`map`! At last. Although I seem to remember it had fewer dollar
+> signs.”
+>
+> Write `Functor.map toString` and leave the collection blank. If the
+> collection is a `NonEmptyList Nat`, what should the result be? Keep
+> the head and tail arrangement. Change the type of every occupant. You
+> get a `NonEmptyList String`.
+>
+> “Then why does the instance say `Functor NonEmptyList`? I was going to
+> write `Functor (NonEmptyList Nat)`.”
+>
+> Leave a space for the element type. The very same space has to take
+> `Nat` on the way in and `String` on the way out.
+
 ### `Inhabited`
 
 `Inhabited α` supplies one element, `default`, and no promise about which. It is how Lean keeps partial-looking operations total: `xs[i]!` and `partial def` both require the result type to be inhabited, so that there is a value for the logic to assign when the run-time behavior is a panic or a loop. The method takes no arguments, so the instance is selected by the expected type alone, a dispatch on result type that Clojure and Elixir protocols cannot perform.
@@ -998,6 +1079,23 @@ def foldMap (M : Monoid) (f : α → M) (xs : List α) : M :=
 ```
 
 In `f : α → M` and `soFar : M`, the value `M` stands where a type must be, and the coercion turns it into `M.Carrier`. OCaml and SML readers will see a first-class module with an abstract type member, and a function whose result type depends on which module it was given.
+
+> **Dudley finds the other half**
+>
+> “Map, reduce. I used to make my living at this. Why must I bring a
+> monoid to work?”
+>
+> Keep `[1, 2, 3]` and `(· + 1)`. The mapped numbers are 2, 3 and 4. Now
+> try `foldMap natAddMonoid (· + 1) [1, 2, 3]`. Start at zero and add.
+> You get 9. The multiplication version started at one and got 24.
+>
+> “Same input type. Same answer type. Different instructions.”
+>
+> He writes *monoid* beside the starting value and the operation. Then
+> he checks the spelling against the next chapter.
+>
+> “Oh, good,” he says. “For a moment there I thought I’d been using a
+> monad.”
 
 The library has one `CoeSort` instance that every program uses: from `Bool` to `Prop`, sending `b` to `b = true`. It is the coercion that [*Propositions, Proofs, and Indexing*](04-evidence.md) showed letting `if` take a `Bool`.
 

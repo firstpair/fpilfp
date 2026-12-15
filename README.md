@@ -20,6 +20,11 @@ line and see if you can fool both the test and the proof. Chapter 1
 guides you through the experiment. Chapter 10 settles how much mischief
 you can get away with.
 
+In the [preface](book/00-preface.md) you'll meet Dudley, a regular at a
+West Side café. He knows `map` and `reduce`, distrusts monads and would
+like to see the line you left out of the proof. His questions turn up
+every three to five pages in the PDF.
+
 ## Read
 
 | | Chapter |
@@ -42,6 +47,7 @@ you can get away with.
 
 ```sh
 scripts/check_lean.py          # compile every checked Lean listing in the book
+python3 scripts/check_dudley.py  # check spacing in the built PDF (needs pdftotext)
 scripts/build_epub.sh          # build/fpilfp.epub and build/fpilfp.html (needs pandoc)
 (cd examples/feline && lake build)   # each directory under examples/ is a Lake project
 ```

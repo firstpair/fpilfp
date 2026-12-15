@@ -208,6 +208,9 @@ def number_headings(fragment: str, prefix: str, level: int) -> tuple[str, list[t
 
 
 def relink(fragment: str, chapters: dict[str, Chapter], root: str) -> str:
+    asset_root = "" if root == "#" else root
+    fragment = fragment.replace('src="art/', f'src="{asset_root}assets/art/')
+
     def one(m: re.Match) -> str:
         ch = chapters.get(m.group(1))
         return f'href="{root}{ch.slug}/"' if ch else m.group(0)
@@ -304,6 +307,10 @@ main th { background: #f6f7f6; }
 main li, main blockquote { font-family: var(--verso-text-font-family); line-height: 1.45; }
 .titlepage .cover { display: block; max-width: 22rem; width: 100%; margin: 1rem auto; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
 .titlepage .basis { text-align: center; font-family: var(--verso-structure-font-family); }
+blockquote { margin: 1.5em 0; padding: .3em 1.2em; border-left: 3px solid #786998;
+             background-color: rgba(119, 99, 158, .08); break-inside: avoid; }
+blockquote img { display: block; margin: 1em auto 0; max-width: 22rem; }
+blockquote figcaption { text-align: center; font-style: italic; }
 .downloads { font-family: var(--verso-structure-font-family); }
 .page-credit { margin-top: 3rem; border-top: 1px solid #ddd; font-size: 85%; color: #555; max-width: var(--verso-content-max-width); }
 @media print {
@@ -371,6 +378,7 @@ def build(out: pathlib.Path, single: pathlib.Path | None, downloads: bool) -> No
     by_stem = {c.stem: c for c in chapters}
     final, out = out, pathlib.Path(tempfile.mkdtemp(prefix="fpilfp-site-")) / "site"
     (out / "assets").mkdir(parents=True)
+    shutil.copytree(BOOK / "art", out / "assets" / "art")
     for f in VENDOR.iterdir():
         if f.is_dir():
             shutil.copytree(f, out / "assets" / f.name)

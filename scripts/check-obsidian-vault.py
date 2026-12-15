@@ -41,6 +41,9 @@ def main(directory: str) -> int:
             if m.group(1).strip() not in names:
                 bad.append(f"{p.name}: link to missing note [[{m.group(1)}]]")
         for m in re.finditer(r"\]\(([^)\s]+)\)", prose):
+            asset = p.parent / m[1]
+            if m[1].startswith("art/") and ".." not in asset.parts and asset.is_file():
+                continue
             if not re.match(r"(https?:|mailto:|#)", m.group(1)):
                 bad.append(f"{p.name}: relative link {m.group(1)}")
     if json.loads((d / ".obsidian/community-plugins.json").read_text() or "[]"):

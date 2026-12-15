@@ -205,6 +205,23 @@ You write `MonadLift` instances, one per transformer, each for a single layer. Y
 
 A lift should be a monad morphism: lifting `pure x` gives `pure x`, and lifting commutes with `bind`. Lean does not check this. The class `LawfulMonadLift` states the two laws, for instances whose proofs someone has written.
 
+> **Dudley finds his name in the greeting**
+>
+> “Lifting ignores the environment. I’ve underlined it. Then how does
+> the printer know my name?”
+>
+> Supply `"Dudley"` to `greet`. The `read` action gets the string.
+> Substitute it for `name` in the next line. You now have
+> `IO.println "Hello, Dudley!"`. The lift wraps *that whole action* in a
+> function that can ignore its argument.
+>
+> “Change only the argument to that last function to `"Gertrude"`.”
+>
+> It will still say hello to Dudley. To greet Gertrude, give her name to
+> `greet` at the start.
+>
+> He crosses out the underline. Then he puts it back.
+
 ### `read`, `withReader`, and the Final Program
 
 From here on the chapter uses the library's `ReaderT`. The program's monad gets a name:
@@ -399,6 +416,23 @@ instance [Monad m] : Alternative (OptionT m) where
     | some result => pure (some result)
     | none => y ()
 ```
+
+> **Dudley puts the question mark outside**
+>
+> He writes `IO (Option String)` and `Option (IO String)` on his cuff.
+> “Do I have to make the telephone call?”
+>
+> In the first case you have an action. Run it to find out whether
+> there’s a message. In the second case you can inspect the outer
+> `Option` right now. If it’s `none`, you haven’t even got a call to
+> make.
+>
+> “And `OptionT IO String`?”
+>
+> Unfold it once. The `IO` is on the outside. The call may already have
+> cost you a dime by the time you learn there’s no message.
+>
+> Dudley inspects his other cuff. “I wrote that down yesterday.”
 
 ### `ExceptT` and `StateT`
 
@@ -654,6 +688,22 @@ Except.error (Err.notALetter '!')
 
 Unfold the types and the reason is on the page. `M1 α` is `LetterCounts → Except Err (α × LetterCounts)`: the state is inside the `Except`, so an error has no state to return. `M2 α` is `LetterCounts → Except Err α × LetterCounts`: a state always comes back, next to either an error or a value.
 
+> **Dudley audits a catastrophe**
+>
+> “I’ve written five perfectly good letters. I admit to the exclamation
+> point. Where are my five letters?”
+>
+> Cover everything to the right of `Except Err` in the first type. If
+> the result is an error, you have an `Err`. Uncover the success type.
+> The counts are *inside* it. Now find the comma in the second result.
+> The counts have a seat of their own beside the error.
+>
+> “Does that mean an error can take back the message I printed before I
+> failed?”
+>
+> Try drawing the result type with a place for the paper to go back into
+> the printer. The state here is the pair of counts.
+
 We can make the difference visible even on a successful run. On an
 error the handler counts the letters in `"Fallback"`. That word has
 two vowels and six consonants. Write down the two final tallies before
@@ -889,6 +939,24 @@ def sumList' (xs : List Nat) : Nat :=
   Id.run (forIn xs 0 fun x total => pure (ForInStep.yield (total + x)))
 ```
 
+> **Dudley recognizes the loop**
+>
+> “May I do this one? Add up `[4, 7, 1]`. Start at zero. Hand the next
+> fellow 4, then 11, then 12. That’s my old reduce.”
+>
+> Now stop as soon as the total reaches ten. Which message do you send
+> on seeing the 7?
+>
+> “`.done 11`. I nearly said `.done 4`.”
+>
+> Why?
+>
+> “I thought I was declining the seven. I’m declining the rest of the
+> list.”
+>
+> Try `.yield 11` at that same point. The last fellow gets to put in his
+> one. Both messages carry a total. Only one asks for another visit.
+
 An early `return` inside a loop adds a slot to the accumulator. The `#print` of `findFirst?` shows `forIn xs (none, ())` with a body that answers `ForInStep.done (some (some x), ())` when it hits the `return`, and a `match` after the loop that returns the stored value if there is one and otherwise carries on.
 
 The design is easiest to remember in terms of this chapter's transformers, which is how its authors present it (Sebastian Ullrich and Leonardo de Moura, "'`do`' Unchained: Embracing Local Imperativity in a Purely Functional Language", ICFP 2022). A block with `let mut x : σ` runs in `StateT σ m`, where `m` is the block's own monad: assignment is `set`, reading is `get`. A block with `return` runs in `ExceptT α m`, with `return` as `throw` and a handler around the block that turns the thrown value into the result. `break` and `continue` are two more exception layers around the loop and around its body. The existing actions of `m` are lifted into the temporary stack by the automatic lifting you have already seen. Here are both loops in that style:
@@ -1049,6 +1117,23 @@ def sumTo (n : Nat) : Nat := runST fun σ => do
 ```text
 5050
 ```
+
+> **Dudley attempts to leave with the key**
+>
+> “`acc.get` at the end. Couldn’t I return `acc` and look up the answer
+> tomorrow?”
+>
+> Write the type of what you’d take home. The number is a `Nat`. The
+> cell is an `ST.Ref σ Nat`. Circle the `σ`. Where did you get it?
+>
+> “Inside `fun σ =>`.”
+>
+> The result type of `runST` has to be settled outside that function. It
+> has to work for *any* fresh `σ` the function is given. `Nat` works.
+> The type you wrote for the cell still mentions the private `σ`.
+>
+> He copies the number, checks it against the original, and hands back
+> the key.
 
 `StateRefT σ m` is a state transformer implemented with a reference. It unfolds to a `ReaderT` whose environment is an `ST.Ref`, and it has the same `MonadState` instance as `StateT`, so code written against `get`, `set` and `modify` runs unchanged. It needs a base monad that can host references: `IO`, `ST σ`, or a stack over one of them. Lean's own elaborator monads are built this way. Use it for the state of a long-running `IO` application. Being a reference, its state survives exceptions whatever the order of the layers.
 

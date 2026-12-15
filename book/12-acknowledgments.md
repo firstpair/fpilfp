@@ -23,8 +23,9 @@ which a programmer can ask the compiler to check an argument and get a useful
 answer.
 
 The initial drafting and checking of this adaptation were done with
-Claude, Anthropic's AI model. OpenAI's Codex assisted with the revision
-and the new experiments. The voice charter is in `STYLE.md`. The build
+Claude, Anthropic's AI model. OpenAI's Codex assisted with the revision,
+the new experiments and the Dudley vignettes. OpenAI's image generator
+made the portrait in the preface. The voice charter is in `STYLE.md`. The build
 compiles the checked Lean listings with the pinned toolchain, and the
 prose was compared with the original using the lexical-overlap guard
 from the litvoice toolkit.

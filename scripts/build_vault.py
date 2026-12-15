@@ -53,12 +53,15 @@ def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / BOOK_DIR / "_data").mkdir(parents=True)
+    shutil.copytree(ROOT / "book" / "art", OUT / BOOK_DIR / "art")
     (OUT / ".obsidian").mkdir()
 
     units, n = [], 0
     for i, (stem, nn, title, name, text) in enumerate(chapters):
         n += nn not in UNNUMBERED
         body = text.replace("```lean,nocheck", "```lean")
+        body = re.sub(r'!\[[^\]]*\]\((art/[^)]+)\)\{width=\d+% alt="([^"]+)"\}',
+                      r'![\2](\1)', body)
         body = re.sub(r"\[([^\]]+)\]\((\d\d-[a-z-]+)\.md\)",
                       lambda m: f"[[{name_of[m.group(2)]}|{m.group(1).strip('*')}]]", body)
         if re.search(r"\]\([^)]*\.md[)#]", body):

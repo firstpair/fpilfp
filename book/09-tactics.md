@@ -91,6 +91,23 @@ If two goals became one, that was a successful edit. The theorem
 can stay red while you finish the other half. Try it before looking
 at the finished script.
 
+> **Dudley leaves a proof open overnight**
+>
+> He comes in early. “It’s still red.”
+>
+> Yesterday there were two goals, `q` and `p`. Put the cursor after the
+> first bullet. Which one is still there?
+>
+> “Only `p`. I thought the first half had gone bad overnight.”
+>
+> Delete the bullet and its `exact` for a moment. There’s `q` again.
+> Undo the deletion. See it disappear? The unfinished proof contains a
+> perfectly good answer to one question. Lean will keep checking it
+> while you work on the other.
+>
+> He writes *one to go* on a slip of paper. In the morning he’ll know
+> where to put the cursor.
+
 ### The finished pair
 
 ```lean
@@ -275,6 +292,21 @@ a list, look for a fact about the tail in the same place.
 
 Orientation will come up again. An equation is a fact with no direction, but every use of it as a rewrite rule has one, and the statement `k = Nat.plusR 0 k` puts the complicated side on the right, which is the unhelpful way round for a rule.
 
+> **Dudley edits the wrong line**
+>
+> “I replaced `rw [ih]` with `rw [← ih]` and it worked. How would I have
+> thought of that?”
+>
+> He’s got two copies of the goal. On the first he circles every `n`. On
+> the second he draws a box around each whole `Nat.plusR 0 n`. There are
+> two circles on the first sheet and one box on the second.
+>
+> “Replace the box by `n` and I’m home. Replace both circles by boxes
+> and I’ll be here till Christmas.”
+>
+> When you’re unsure which way to rewrite, do the circling first. It’s
+> cheaper than trying to read a much larger goal.
+
 ### What `induction` compiles to
 
 You can go straight to *Golfing a proof* if you're curious how
@@ -420,6 +452,31 @@ h : [] ≠ []
 and `contradiction` closes it: the context contains an absurd hypothesis, so the case cannot occur and nothing needs to be produced. This is the tactic counterpart of an impossible match arm.
 
 For code that branches with `if` or `match`, `split` breaks the goal into one goal per arm and records the condition as a hypothesis in each.
+
+> **Dudley works backward**
+>
+> He turns back to `apply`. “I have a proof of `p`. Now I’ve typed
+> `apply hpq` and the machine wants a proof of `p`. Why did I bring one
+> if I have to prove it again?”
+>
+> On the back of his slip I write `hpq (    )`.
+>
+> “What goes in the space?”
+>
+> “`hp`.”
+>
+> “And the type of the whole thing?”
+>
+> “`q`. Oh. That was the original question.”
+>
+> Put `exact hp` in the script. Then try replacing *both* lines with
+> `exact hpq hp`. The goal that appeared in the middle was the label on
+> the blank.
+>
+> “Wait. That last case had `h : [] ≠ []`. So `h` is a function too?”
+>
+> Yes. It takes a proof of `[] = []` and returns a proof of `False`.
+> Fill in `h (    )`. For once, `rfl` gets you into a contradiction.
 
 ### Equations: `rfl`, `rw`, `unfold`, `show`
 
@@ -610,6 +667,22 @@ Now the left-hand sides of `ihl` and `ihr` appear, and `rw [ihl, ihr]` uses them
 
 This is true by commutativity and associativity of addition, and proving it from `Nat.add_comm` and `Nat.add_assoc` by hand is exactly the busywork `omega` exists to remove.
 
+> **Dudley takes the mirror down**
+>
+> “Why `omega`? After the two rewrites, haven’t I finished the
+> induction?”
+>
+> Pretend the left subtree contains two entries and the right contains
+> five. His last line now says `1 + 5 + 2 = 1 + 2 + 5`. Both sides
+> compute to eight. Erase the numerals and put `r.count` and `l.count`
+> back.
+>
+> “Ah. They may agree, but I can’t do the addition yet.”
+>
+> The two hypotheses have disposed of every mention of mirroring. The
+> remaining question is about rearranging a sum. You could give it to
+> someone who has never seen a tree.
+
 The golfing goes as before. The hypotheses can go into the `simp` call as extra rewrite rules, and `*` stands for all of them, so nothing case-specific is left and the script collapses:
 
 ```lean
@@ -772,6 +845,20 @@ maximum recursion depth has been reached
 ```
 
 The orientation problem from `plusR_zero_left` is an instance. Its hypothesis `ih : n = Nat.plusR 0 n` has a bare variable on the left, and as a left-to-right rule it rewrites `n` to `Nat.plusR 0 n`, then the `n` inside that, and so on. `induction k <;> simp_all [Nat.plusR]` fails on that theorem with the same recursion-depth error. Stated the other way round, `Nat.plusR 0 k = k`, the hypothesis would be a well-behaved rule and the one-liner would work. State equations with the side you want to eliminate on the left.
+
+> **Dudley requests a longer lunch**
+>
+> “What if I raise the recursion limit?”
+>
+> Take the rule `f x = f (x + 1)`. Apply it once to `f 0`. You have
+> `f (0 + 1)`. Even if the arithmetic is tidied up immediately, you have
+> `f 1`. Try another step. Will the expression ever lose the `f` at the
+> front?
+>
+> He closes the menu. “We could have dinner here too.”
+>
+> If you want the one step, ask for `rw [h 0]`. The equation can be
+> useful even when it makes a terrible standing instruction.
 
 **Commutativity.** A rule such as `Nat.add_comm : n + m = m + n` matches its own output. `simp` detects such permutation rules and applies them only when the result is smaller in a fixed term ordering, so it terminates, but the sorted form it reaches may not be the one that closes your goal. `simp [Nat.add_comm]` on `1 + a + b = 1 + b + a` stops at `b + (a + 1) = a + (b + 1)`. For arithmetic, use `omega` or `simp +arith`, which normalize linear expressions properly.
 

@@ -67,6 +67,20 @@ the language and tells you what you need in the order you need it.
   Let a familiar example return when a new skill changes what we can do
   with it.
 
+### Dudley's questions
+
+Dudley is a sharp, anxious New Yorker who knows more functional programming
+than he can put together on a good day. Give him a specific reason to stop
+the lesson. Let him try a smaller input, ask where a value went, or spot a
+promise the type never made. Sometimes he has the better explanation.
+His doubts about monads deserve a fair hearing. He can forget a name and
+still recognize a pattern from three chapters ago.
+
+Use a Markdown block quote headed by a short bold line beginning with
+`Dudley`. Keep each exchange together, clear of listings and their output.
+Space the openings three to five pages apart in the typeset PDF. Keep the
+main lesson readable for someone skimming past the conversations.
+
 ### Forbidden
 
 - Filler and throat-clearing: "It's worth noting", "It is important to

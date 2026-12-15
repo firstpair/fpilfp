@@ -152,6 +152,22 @@ Hello
 
 In a strict language with unrestricted effects, `nTimes (print "Hello") 3` would print once, while evaluating the argument, and then repeat nothing three times; you would have to pass a thunk. In Lean the argument is evaluated once, to an action, and that action is executed three times. `IO α` is the thunk, and the type records it.
 
+> **Dudley would prefer one coffee**
+>
+> “Suppose I give this thing the instruction to charge my card. Do I pay
+> once, when I make the instruction, or three times?”
+>
+> Try it with `IO.println "Charged"`. Bind the action to `bill` with
+> `let bill := IO.println "Charged"` inside a `do` block. End the block
+> with `nTimes bill 0`. Run it. Now change only the zero to a three.
+>
+> “Three charges. And if I write `let receipt ← bill`?”
+>
+> You run the action there and then. All you get to keep in `receipt` is
+> `()`.
+>
+> “That,” he says, “is an exceptionally poor receipt.”
+
 Here comes the launch sequence. Before you run the last line, write
 down everything you expect to see in the output, in order.
 
@@ -368,6 +384,23 @@ import Greeting
 def main : IO Unit :=
   IO.println s!"Hello, {hello}!"
 ```
+
+> **Dudley follows a name home**
+>
+> “I looked in `Greeting.lean`. Nobody there has heard of `hello`.”
+>
+> Start at the use of `hello` in `Main.lean` and follow each `import`
+> with your finger. The first takes you to `Greeting.lean`. The next
+> takes you to `Greeting/Basic.lean`. There it is.
+>
+> “Then why can’t I address it as `Greeting.Basic.hello`?”
+>
+> Look for a `namespace` around the definition. There isn’t one. The
+> dots in the import told us how to find the file. The name the file
+> gave the definition is `hello`.
+>
+> He writes the café’s address on the envelope and my name on the
+> letter.
 
 `lake build` compiles everything, and `lake exe` runs an executable target, building it first if it is out of date:
 
@@ -589,6 +622,20 @@ error: Tactic `rfl` failed: The left-hand side
 is not definitionally equal to the right-hand side
   0
 ```
+
+> **Dudley produces a witness**
+>
+> “I was here when it printed zero. I’m prepared to sign something.”
+>
+> His claim is quite modest, `loop 0 = 0`. Ask instead for
+> `loop 0 = loop 0`. This time `rfl` works. You can check that the
+> expressions agree without ever opening `loop`.
+>
+> “Suppose I put the zero test outside, in an ordinary function?”
+>
+> Try `def guarded (n : Nat) := if n == 0 then 0 else loop n`. Now
+> `example : guarded 0 = 0 := rfl` works. The checker can take the first
+> branch. Nobody has to testify about the second.
 
 Two consequences follow. First, `partial` is a decision to give up proving things about that function, and about any property of its callers that depends on what it computes. Use it where termination is false or beside the point, as in a read loop or a server's main loop, and prefer a real termination argument (see [*Programs, Proofs, and Performance*](10-performance.md)) for functions you will want to reason about. Second, for an opaque constant to be consistent, its type must have at least one value, so Lean requires that the type of a `partial` function be provably nonempty. It is whenever the result type has a known value, as `IO Unit` and `Nat` do. A partial function of type `(n : Nat) → Fin n` is refused, because `Fin 0` is empty.
 
