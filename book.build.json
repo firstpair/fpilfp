@@ -6,7 +6,7 @@
   "metadata": "book/metadata.yaml",
   "cover": "book/cover.md",
   "stem": "fpilfp",
-  "title": "Functional Programming in Lean for Functional Programmers, Second Edition",
+  "title": "Functional Programming in Lean for Functional Programmers, Edition 2D (D for Dudley)",
   "subtitle": "Based on Functional Programming in Lean by David Thrane Christiansen",
   "author": "Alexy Khrabrov, Compiler",
   "headboardImage": "cover/fpilfp-headboard.png",

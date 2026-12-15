@@ -1,4 +1,4 @@
-# Preface to the Second Edition
+# Preface to Edition 2D
 
 Suppose you've sped up a function. The tests pass. The new version takes a
 quarter of the time, and you can still read the old one. Which do you keep?
@@ -32,9 +32,9 @@ is a skill we'll practice together.
 > together I couldn’t tell you. I knew what a monad was for almost the
 > whole of a train ride. I thought very little of it.”
 >
-> This is Dudley. He can spot a mistake in a column of figures from the
-> next table. What worries him is the distance between two consecutive
-> lines of a proof.
+> The D in 2D is for Dudley. He can spot a mistake in a column of
+> figures from the next table. What worries him is the distance between
+> two consecutive lines of a proof.
 >
 > “Would you mind putting in the line you left out? I’ve read those two
 > six times. I can recite them.”

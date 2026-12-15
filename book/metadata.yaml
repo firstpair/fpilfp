@@ -1,14 +1,13 @@
 ---
-title: "Functional Programming in Lean for Functional Programmers, Second Edition"
+title: "Functional Programming in Lean for Functional Programmers, Edition 2D (D for Dudley)"
 title_stem: "fpilfp"
 subtitle: "Based on Functional Programming in Lean by David Thrane Christiansen"
 author: "Alexy Khrabrov, Compiler"
 description: >-
-  Can you break a program and still get Lean to accept its proof? In this
-  second edition, a one-line change to a sum leads from a passing test to
-  a proof about every list. A hands-on introduction to Lean 4 for functional
-  programmers, adapted from Functional Programming in Lean by David Thrane
-  Christiansen.
+  Edition 2D adds 54 conversations with Dudley to the Second Edition.
+  He knows map and reduce, distrusts monads and wants to see the step
+  you skipped. Learn Lean 4 alongside him in this adaptation of Functional
+  Programming in Lean by David Thrane Christiansen.
 cover_image: "cover/fpilfp-cover.png"
 headboard_image: "cover/fpilfp-headboard.png"
 publisher: "First Pair Press"

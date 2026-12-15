@@ -1,6 +1,6 @@
 # Dudley
 
-Dudley appears in the preface and throughout the second edition. His
+Dudley appears in the preface and throughout Edition 2D. His
 [portrait](../book/art/dudley.png) was generated with OpenAI's built-in
 image generation tool. The book uses the original PNG.
 

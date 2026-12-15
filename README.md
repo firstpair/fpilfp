@@ -1,6 +1,7 @@
 # Functional Programming in Lean for Functional Programmers
 
-**[Second Edition](https://firstpair.org/read/fpilfp/second-edition/)** ·
+**[2D · Dudley](https://firstpair.org/read/fpilfp/2d/)** ·
+[Second Edition](https://firstpair.org/read/fpilfp/second-edition/) ·
 [First Edition](https://firstpair.org/read/fpilfp/) ·
 [Original FPIL](https://firstpair.org/read/fpilfp/original/)
 
@@ -29,7 +30,7 @@ every three to five pages in the PDF.
 
 | | Chapter |
 |---|---|
-| | [Preface to the Second Edition](book/00-preface.md) |
+| | [Preface to Edition 2D](book/00-preface.md) |
 | 1 | [Lean from Where You Stand](book/01-orientation.md) |
 | 2 | [The Core Language](book/02-core.md) |
 | 3 | [Programs, IO, and Lake](book/03-programs.md) |
@@ -91,10 +92,12 @@ copyright holders have not reviewed or endorsed this adaptation.
 
 ## Editions and formats
 
-[First Pair](https://firstpair.org/books/fpilfp/) hosts both editions of
-the adaptation and Christiansen's original. This branch builds the second
-edition. The [first edition source](https://github.com/firstpair/fpilfp/tree/eebaeb904ad9ddb569ecda8d915e55c2584116c3)
-matches the first edition on First Pair.
+[First Pair](https://firstpair.org/books/fpilfp/) offers four ways to read the book.
+
+- David Thrane Christiansen's original teaches functional programming and Lean together.
+- The [First Edition](https://github.com/firstpair/fpilfp/tree/eebaeb904ad9ddb569ecda8d915e55c2584116c3) is a concise introduction to Lean for experienced functional programmers.
+- The [Second Edition](https://github.com/firstpair/fpilfp/tree/a38a683fc051917cdcba9f7841effa83beb898ef) slows down for experiments and worked proofs, beginning with the counterfeit sum.
+- **2D** adds 54 conversations with Dudley to the Second Edition. This branch builds 2D.
 
 `scripts/build_all.sh` checks the listings and builds all formats.
 
